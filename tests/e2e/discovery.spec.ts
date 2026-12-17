@@ -82,3 +82,19 @@ test('rejects cross-origin requests and extra event fields', async ({ request, b
   })
   expect(response.status()).toBe(400)
 })
+
+test('a missing creator script cannot submit a native form or lose input', async ({ page }) => {
+  const posts: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST') posts.push(request.url())
+  })
+  await page.route('**/*.js', (route) => route.abort())
+  await page.goto('/')
+  await page.getByLabel('GitHub username').fill('octocat')
+  await page.getByLabel('GitHub username').press('Enter')
+  expect(posts).toEqual([])
+  await expect(page.getByLabel('GitHub username')).toHaveValue('octocat')
+  await expect(page.getByRole('button', { name: 'Make my video' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Import my calendar' })).toBeDisabled()
+  await expect(page.getByText(/reload the page/i)).toBeVisible()
+})

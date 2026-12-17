@@ -67,19 +67,19 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
         <p id="file-info" role="status"></p>
       </div>
       <p id="error" role="alert"></p>
-      <button class="primary" type="submit" id="create">
+      <button class="primary" type="submit" id="create" disabled>
         <span>Make my video</span>
         <Fragment set:html={icons['arrow-right'].toSVG({ height: 20 })} />
       </button>
       <p class="source" id="source">
-        Uses activity visible on your GitHub profile.
+        If loading stalls, reload the page.
       </p>
       <p role="status" class="sr-only" id="loading"></p>
       <div class="alternatives">
         <a href="/example" class="example-link">
           <Fragment set:html={icons.play.toSVG({ height: 20 })} /> Try 6 styles
         </a>
-        <button id="switch-source" type="button" class="link">
+        <button id="switch-source" type="button" disabled class="link">
           <Fragment set:html={icons.upload.toSVG({ height: 18 })} /> <span>Import my calendar</span>
         </button>
       </div>

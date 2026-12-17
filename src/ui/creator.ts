@@ -45,13 +45,16 @@ function begin() {
   busy(true)
   return operation.signal
 }
+function showSource() {
+  get('source').textContent = importing
+    ? 'Your file stays on this device.'
+    : 'Uses activity visible on your GitHub profile.'
+}
 sourceSwitch.onclick = () => {
   importing = !importing
   get('profile-field').hidden = username.disabled = importing
   get('file-field').hidden = get('import-help').hidden = file.disabled = !importing
-  get('source').textContent = importing
-    ? 'Your file stays on this device.'
-    : 'Uses activity visible on your GitHub profile.'
+  showSource()
   sourceSwitch.querySelector('span')!.textContent = importing
     ? 'Use my username'
     : 'Import my calendar'
@@ -182,3 +185,5 @@ form.onsubmit = async (event) => {
 }
 for (const link of document.querySelectorAll('.example-link'))
   link.addEventListener('click', () => track('example_opened'))
+showSource()
+submit.disabled = sourceSwitch.disabled = false

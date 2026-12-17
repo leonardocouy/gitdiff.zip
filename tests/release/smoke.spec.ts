@@ -53,7 +53,8 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
   await page.goto(origin + '/')
   await page.getByLabel('GitHub username').fill('torvalds')
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
-  const activity = page.waitForResponse('**/api/calendar')
+  await expect(page.getByRole('button', { name: 'Make my video' })).toBeEnabled({ timeout: 15000 })
+  const activity = page.waitForResponse('**/api/calendar', { timeout: 20000 })
   await page.getByRole('button', { name: 'Make my video' }).click()
   expect((await activity).status()).toBe(200)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your 2025 video', {
@@ -64,7 +65,7 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
   await page.getByRole('link', { name: 'Download MP4' }).click({ timeout: 85000 })
   const file = await pending
   try {
-    inspectVideo(await file.path())
+    inspectVideo(await file.path(), 'skyline')
   } finally {
     await file.delete()
   }
