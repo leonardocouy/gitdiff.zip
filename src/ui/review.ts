@@ -3,7 +3,7 @@ import { describe } from '../story/transcript'
 import { track } from '../analytics/track'
 import type { EventName } from '../analytics/events'
 import { loadFonts, player } from './player'
-import { styleFor, type Soundtrack } from '../story/styles'
+import { styleFor, selection, mixHash, type Soundtrack } from '../story/styles'
 
 export async function review(
   story: Story,
@@ -30,7 +30,8 @@ export async function review(
   const options = { signal: listeners.signal }
   const preview = player(story, listeners.signal)
   const example = source === 'Example data'
-  let style = styleFor(example ? location.hash.slice(1) : 'skyline')
+  const initial = selection(location.hash)
+  let style = initial.style
   let controller: AbortController | undefined
   let fileUrl = ''
   function discard() {
@@ -49,34 +50,35 @@ export async function review(
     root.hidden = true
     customize.disabled = false
   }
-  function select() {
+  function select(song: Soundtrack, remember = true) {
     discard()
-    soundtrack.value = style.id
+    soundtrack.value = song
+    const hash = mixHash(style, song)
+    if (remember) history.replaceState(null, '', hash)
+    if (example) get<HTMLAnchorElement>('make').href = '/' + hash
     for (const input of radios) input.checked = input.value === style.id
     get('transcript').textContent = describe(story, style).transcript
-    return preview.select(style, style.id)
+    return preview.select(style, song)
   }
   for (const input of radios)
     input.addEventListener(
       'change',
       () => {
         style = styleFor(input.value)
-        if (example) history.replaceState(null, '', '#' + style.id)
-        select()?.catch(preview.failed)
+        select(style.id)?.catch(preview.failed)
       },
       options,
     )
   soundtrack.addEventListener(
     'change',
     () => {
-      discard()
-      preview.select(style, soundtrack.value as Soundtrack)?.catch(preview.failed)
+      select(soundtrack.value as Soundtrack)?.catch(preview.failed)
     },
     options,
   )
   signal?.addEventListener('abort', close, { once: true })
   try {
-    await select()
+    await select(initial.track, false)
     signal?.throwIfAborted()
   } catch (error) {
     close()

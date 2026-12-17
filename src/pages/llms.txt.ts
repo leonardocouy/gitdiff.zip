@@ -19,7 +19,7 @@ export const GET: APIRoute = ({ site }) => {
       '): See the rules for dates, streaks, private activity and MP4 export.',
     '- [Example](' +
       new URL('/example', site) +
-      '): Watch a synthetic calendar and read the transcript.',
+      '): Try six animated styles and six original tracks. Read the example transcript.',
     '- [Privacy](' + new URL('/privacy', site) + '): Learn which data stays on the device.',
     '',
   ]

@@ -64,5 +64,17 @@ export function audioPath(id: Soundtrack) {
 export function styleFor(id: string) {
   return styles.find((style) => style.id === id) ?? styles[0]
 }
+export function selection(hash: string) {
+  const [id, song] = hash.slice(1).split('/')
+  const style = styleFor(id ?? '')
+  const track: Soundtrack =
+    song === 'effects' ? 'effects' : (styles.find((item) => item.id === song)?.id ?? style.id)
+  return { style, track }
+}
+
+export function mixHash(style: Style, song: Soundtrack) {
+  return '#' + style.id + (style.id === song ? '' : '/' + song)
+}
+
 export const posterPath = (id: StyleId) =>
   id === 'skyline' ? '/example.webp' : '/posters/' + id + '.webp'

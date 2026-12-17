@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { ownerFile } from '../fixtures/profile'
 
 test('the example waits for a gesture, plays music and keeps sound in sync', async ({ page }) => {
   const audioRequests: string[] = []
@@ -49,4 +50,26 @@ test('changes style and music independently without exposing a calendar in the U
   await expect(audio).toHaveAttribute('src', '/story.m4a')
   await page.getByText('Video transcript').click()
   await expect(page.getByText(/One petal/)).toContainText('294 days out of 365')
+})
+
+test('carries a custom mix into a local video and resets only the calendar', async ({ page }) => {
+  await page.goto('/example#bloom')
+  await page.getByLabel('Soundtrack').selectOption('rally')
+  await page.getByRole('link', { name: 'Make my video' }).click()
+  await expect(page).toHaveURL(/\/#bloom\/rally$/)
+  await page.getByRole('button', { name: 'Import my calendar' }).click()
+  await page.getByLabel('Year', { exact: true }).selectOption('2025')
+  const file = page.getByLabel('Calendar file')
+  const make = page.getByRole('button', { name: 'Make my video' })
+  await file.setInputFiles(ownerFile)
+  await make.click()
+  await expect(page.getByRole('radio', { name: 'Bloom' })).toBeChecked()
+  await expect(page.getByLabel('Soundtrack')).toHaveValue('rally')
+  await page.getByRole('radio', { name: 'Orbit' }).check()
+  await page.getByRole('button', { name: 'Change year' }).click()
+  await expect(file).toHaveValue('')
+  await file.setInputFiles(ownerFile)
+  await make.click()
+  await expect(page.getByRole('radio', { name: 'Orbit' })).toBeChecked()
+  await expect(page.getByLabel('Soundtrack')).toHaveValue('orbit')
 })

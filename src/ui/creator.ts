@@ -2,6 +2,7 @@ import { track } from '../analytics/track'
 import { exportCommand } from '../calendar/command'
 import { importCalendar } from '../calendar/import'
 import { isRecord, validateCalendar, yearRange, type Day } from '../calendar/validate'
+import { selection, mixHash, posterPath } from '../story/styles'
 import { compose, shortDate } from '../story/compose'
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -117,7 +118,19 @@ async function lookup(year: number, signal: AbortSignal) {
   if (!isRecord(payload)) throw new Error('GitHub returned an incomplete calendar. Try again.')
   return validateCalendar(payload.days, payload.total, yearRange(year))
 }
+function syncExample() {
+  const { style, track } = selection(location.hash)
+  const poster = root.querySelector<HTMLImageElement>('.poster img')!
+  poster.src = posterPath(style.id)
+  poster.alt = style.name + ' video with an example GitHub calendar'
+  for (const link of root.querySelectorAll<HTMLAnchorElement>('.example-link')) {
+    link.href = '/example' + (location.hash ? mixHash(style, track) : '')
+  }
+}
+if (location.hash) syncExample()
+
 function back() {
+  syncExample()
   reset()
   root.hidden = false
   year.focus()
