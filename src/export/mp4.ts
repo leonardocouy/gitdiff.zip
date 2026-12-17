@@ -15,17 +15,19 @@ import { createRenderer } from '../story/draw'
 import { duration, fps, frames, height, soundtrack, width } from '../story/timeline'
 import type { Story } from '../story/compose'
 
-export class UnsupportedEncoder extends Error {}
-
 export async function exportMovie(
   story: Story,
   signal: AbortSignal,
   onFrame: (frame: number) => void,
 ) {
   const quality = new Quality({ bitrate: 8_000_000 })
-  if (!(await canEncodeVideo('avc', { width, height, frameRate: fps, quality }))) {
-    throw new UnsupportedEncoder(
+  if (
+    typeof VideoEncoder === 'undefined' ||
+    !(await canEncodeVideo('avc', { width, height, frameRate: fps, quality }))
+  ) {
+    throw new DOMException(
       'This browser can preview the video but cannot save H.264. Try a current version of Chrome or Safari.',
+      'NotSupportedError',
     )
   }
   signal.throwIfAborted()

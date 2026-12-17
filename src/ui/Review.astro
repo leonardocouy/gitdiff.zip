@@ -1,29 +1,36 @@
 ---
 import icons from '@primer/octicons'
+import { compose } from '../story/compose'
+import { exampleDays } from '../story/example'
+import { describe } from '../story/transcript'
+import { frames, width, height, duration } from '../story/timeline'
+
+interface Props {
+  example?: boolean
+}
 const { example = false } = Astro.props
+const info = example ? describe(compose(exampleDays())) : undefined
 ---
 
-<section id="review" hidden={!example} aria-labelledby="review-title">
+<section id="review" class="stage" hidden={!example} aria-labelledby="review-title">
   <div class="review-copy">
     <h1 id="review-title" tabindex="-1">
       {example ? 'Example video' : 'Your video'}
     </h1>
-    <p id="summary"></p>
-    <details>
-      <summary>Video transcript</summary>
-      <p id="transcript"></p>
-    </details>
+    <p id="summary">{info?.total}</p>
+    <p class="period">
+      <span id="dates">{info?.dates}</span> ·{' '}
+      <span id="origin">{example ? 'Example data' : ''}</span>
+    </p>
     <div class="actions">
       <button class="primary" type="button" id="save" disabled>
-        <Fragment set:html={icons.download.toSVG()} />
-        Save MP4
+        <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Save MP4
       </button>
       <a class="primary" id="download" hidden>
-        <Fragment set:html={icons.download.toSVG()} />
-        Download MP4
+        <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Download MP4
       </a>
       <button type="button" class="secondary" id="share" hidden>
-        Share
+        <Fragment set:html={icons.share.toSVG({ height: 18 })} /> Share
       </button>
       <button type="button" class="secondary" id="cancel" hidden>
         Cancel
@@ -38,33 +45,41 @@ const { example = false } = Astro.props
         </button>
       )}
     </div>
-    <progress hidden id="progress" max="450" aria-label="Video rendering progress"></progress>
+    <progress hidden id="progress" max={frames} aria-label="Video rendering progress"></progress>
     <p id="result" role="status"></p>
+    <details>
+      <summary>Video transcript</summary>
+      <p id="transcript">{info?.transcript}</p>
+    </details>
   </div>
   <div class="movie">
     <canvas
       id="film"
-      width="1080"
-      height="1920"
+      width={width}
+      height={height}
       aria-label="GitHub year in review"
       role="img"
       aria-describedby="transcript"
-    ></canvas>
+    >
+      {info?.transcript}
+    </canvas>
     <div class="controls">
       <button type="button" id="play" aria-label="Play">
-        <Fragment set:html={icons.play.toSVG({ height: 24 })} />
+        <Fragment set:html={icons['triangle-right'].toSVG({ height: 24 })} />
+        <Fragment set:html={icons.pause.toSVG({ height: 20 })} />
       </button>
       <input
         type="range"
         id="scrub"
         aria-label="Video position"
         min="0"
-        max="15"
+        max={duration}
         step="0.033333333"
         value="0"
       />
       <button type="button" id="sound" aria-label="Unmute">
-        <Fragment set:html={icons.mute.toSVG({ height: 24 })} />
+        <Fragment set:html={icons.mute.toSVG({ height: 21 })} />
+        <Fragment set:html={icons.unmute.toSVG({ height: 21 })} />
       </button>
       <audio id="mix" muted preload="none"></audio>
     </div>

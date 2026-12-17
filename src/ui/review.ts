@@ -1,9 +1,19 @@
 import type { Story } from '../story/compose'
-import { countLabel } from '../story/compose'
+import { describe } from '../story/transcript'
+import { track } from '../analytics/track'
+import type { EventName } from '../analytics/events'
 import { createRenderer } from '../story/draw'
 import { duration, frames, fps, soundtrack } from '../story/timeline'
 
-export async function review(story: Story, back?: () => void) {
+export async function review(
+  story: Story,
+  source: 'Public profile' | 'Local file' | 'Example data',
+  back?: () => void,
+  signal?: AbortSignal,
+) {
+  function measure(event: EventName) {
+    if (source === 'Public profile') track(event)
+  }
   const root = document.querySelector<HTMLElement>('#review')!
   const get = <T extends HTMLElement>(id: string) => root.querySelector<T>('#' + id)!
   const canvas = get<HTMLCanvasElement>('film')
@@ -23,31 +33,16 @@ export async function review(story: Story, back?: () => void) {
     document.fonts.load('700 60px StoryInter'),
     document.fonts.load('32px StoryMono'),
   ])
+  signal?.throwIfAborted()
   const draw = createRenderer(canvas, story)
-  const { summary, days, run, runRange } = story
-  const total = countLabel(summary.total, 'GitHub contribution')
-  const runText =
-    story.focus === 'streak'
-      ? countLabel(run.length, 'day') +
-        ' in a row, ' +
-        runRange +
-        '. ' +
-        (story.ongoing ? 'Still going.' : 'My longest streak.')
-      : story.focus === 'busiest'
-        ? 'My busiest day was ' + runRange + '.'
-        : 'Every streak starts with one.'
-  const highlight = story.highlights.map((group) => group.title).join(' and ')
-  const summaryText = story.daysLabel + ' out of ' + days.length + ' ' + story.period + '.'
+  const info = describe(story)
   title.textContent = back ? 'Your ' + story.year + ' video' : 'Example video'
-  get('summary').textContent = story.dateRange + ', ' + story.year + ' · ' + total
-  get('transcript').textContent = [
-    'One green square. One day I worked on software.',
-    summaryText,
-    story.highlightLabel + ' ' + highlight + '.',
-    runText,
-    total + '.',
-    story.focus === 'first' ? 'Just getting started.' : 'What a year.',
-  ].join(' ')
+  get('origin').textContent = source
+  get('dates').textContent = info.dates
+  get('summary').textContent = info.total
+  get('transcript').textContent = info.transcript
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  root.querySelector('details')!.open = reduced
   result.textContent = ''
   root.hidden = false
   save.hidden = false
@@ -142,6 +137,8 @@ export async function review(story: Story, back?: () => void) {
     controller?.abort()
     if (fileUrl) URL.revokeObjectURL(fileUrl)
     download.removeAttribute('href')
+    download.onclick = null
+    if (back) get('edit').onclick = null
     audio.removeAttribute('src')
     audio.load()
     root.hidden = true
@@ -173,9 +170,11 @@ export async function review(story: Story, back?: () => void) {
     pause()
     controller = new AbortController()
     const { signal } = controller
+    measure('export_started')
     save.hidden = true
     cancel.hidden = progress.hidden = false
     progress.value = 0
+    cancel.focus()
     result.textContent = 'Creating your MP4…'
     try {
       const { exportMovie } = await import('../export/mp4')
@@ -186,6 +185,8 @@ export async function review(story: Story, back?: () => void) {
       fileUrl = URL.createObjectURL(file)
       download.href = fileUrl
       download.download = file.name
+      download.onclick = () => measure('download_requested')
+      measure('export_completed')
       download.hidden = false
       result.textContent = 'Your video is ready.'
       if (navigator.canShare?.({ files: [file] })) {
@@ -193,6 +194,7 @@ export async function review(story: Story, back?: () => void) {
         share.onclick = async () => {
           try {
             await navigator.share({ files: [file] })
+            measure('share_completed')
           } catch (error) {
             if (
               !listeners.signal.aborted &&
@@ -207,9 +209,12 @@ export async function review(story: Story, back?: () => void) {
       if (listeners.signal.aborted) return
       save.hidden = false
       save.focus()
-      if (signal.aborted) result.textContent = 'Export cancelled.'
-      else {
-        const unsupported = error instanceof Error && error.message.startsWith('This browser')
+      if (signal.aborted) {
+        measure('export_cancelled')
+        result.textContent = 'Export cancelled.'
+      } else {
+        const unsupported = error instanceof DOMException && error.name === 'NotSupportedError'
+        measure(unsupported ? 'export_unsupported' : 'export_failed')
         result.textContent = unsupported
           ? error.message
           : 'Could not save the video. Close other apps and try again.'
@@ -220,7 +225,7 @@ export async function review(story: Story, back?: () => void) {
   }
   seek(0)
   updateControls()
-  if (back) title.focus()
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) start()
+  if (back) title.focus({ preventScroll: true })
+  if (!reduced) start()
   return close
 }

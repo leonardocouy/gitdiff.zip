@@ -1,24 +1,20 @@
 ---
+import Base from '../layouts/Base.astro'
 import Review from '../ui/Review.astro'
-import '../styles/global.css'
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Example video | RetroGH</title>
-  </head>
-  <body>
-    <main>
-      <Review example />
-    </main>
-    <script>
-      import { review } from '../ui/review'
-      import { compose } from '../story/compose'
-      import { exampleDays } from '../story/example'
-      void review(compose(exampleDays()))
-    </script>
-  </body>
-</html>
+<Base
+  title="Example GitHub video"
+  description="Watch a sample 15-second GitHub recap. See how active days, weekend contributions and a streak become a shareable MP4."
+>
+  <Review example />
+</Base>
+<script>
+  import { review } from '../ui/review'
+  import { compose } from '../story/compose'
+  import { exampleDays } from '../story/example'
+  void review(compose(exampleDays()), 'Example data').catch(() => {
+    document.getElementById('result')!.textContent =
+      'This browser could not load the preview. Read the transcript below.'
+  })
+</script>

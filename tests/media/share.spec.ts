@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test'
+import { openReview } from '../fixtures/profile'
+
+test('cancelled native sharing preserves the file until the profile changes', async ({ page }) => {
+  test.setTimeout(150000)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      value: (data: ShareData) => data.files?.[0]?.type === 'video/mp4',
+    })
+    Object.defineProperty(navigator, 'share', {
+      value: (data: ShareData) => {
+        if (data.files?.[0]?.type !== 'video/mp4') throw new Error('Missing MP4')
+        return Promise.reject(new DOMException('Cancelled', 'AbortError'))
+      },
+    })
+  })
+  await openReview(page)
+  await page.getByRole('button', { name: 'Save MP4' }).click()
+  await page.getByRole('button', { name: 'Share', exact: true }).click({ timeout: 90000 })
+  const download = page.getByRole('link', { name: 'Download MP4' })
+  await expect(download).toBeVisible()
+  await expect(page.getByText('Your video is ready.')).toBeVisible()
+  const url = await download.getAttribute('href')
+  await page.getByRole('button', { name: 'Change year' }).click()
+  await expect(download).toHaveCount(0)
+  expect(
+    await page.evaluate(
+      async (url) =>
+        fetch(url!).then(
+          () => true,
+          () => false,
+        ),
+      url,
+    ),
+  ).toBe(false)
+  await page.getByLabel('GitHub username').fill('another-user')
+  await page.getByRole('button', { name: 'Make my video' }).click()
+  await expect(page.getByRole('button', { name: 'Save MP4' })).toBeEnabled()
+  await expect(download).toHaveCount(0)
+})
