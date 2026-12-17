@@ -1,9 +1,10 @@
+import './skip'
 import { track } from '../analytics/track'
 import { exportCommand } from '../calendar/command'
 import { importCalendar } from '../calendar/import'
 import { isRecord, validateCalendar, yearRange, type Day } from '../calendar/validate'
 import { selection, mixHash, posterPath } from '../story/styles'
-import { compose, shortDate } from '../story/compose'
+import { compose, countLabel, shortDate } from '../story/compose'
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const root = get('creator')
@@ -103,8 +104,18 @@ file.onchange = async () => {
 const errors: Record<number, string> = {
   400: 'Check your GitHub username and year.',
   404: 'We could not find this public profile. Check the username or import your calendar.',
-  429: 'Too many requests. Wait a minute before trying again.',
   504: 'GitHub took too much time. Try again.',
+}
+function retryMessage(header: string | null) {
+  const seconds =
+    header && /^\d+$/.test(header)
+      ? Number(header)
+      : Math.ceil((Date.parse(header ?? '') - Date.now()) / 1000)
+  if (!Number.isSafeInteger(seconds) || seconds <= 0)
+    return 'Too many requests. Wait before trying again.'
+  const unit = seconds % 60 === 0 ? 'minute' : 'second'
+  const count = unit === 'minute' ? seconds / 60 : seconds
+  return 'Too many requests. Wait ' + countLabel(count, unit) + ' before trying again.'
 }
 async function lookup(year: number, signal: AbortSignal) {
   const response = await fetch('/api/calendar', {
@@ -113,6 +124,7 @@ async function lookup(year: number, signal: AbortSignal) {
     body: JSON.stringify({ username: username.value, year }),
     signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
   })
+  if (response.status === 429) throw new Error(retryMessage(response.headers.get('Retry-After')))
   if (!response.ok)
     throw new Error(
       errors[response.status] ?? 'GitHub is unavailable. Try again or import your calendar.',

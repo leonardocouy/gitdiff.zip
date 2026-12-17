@@ -113,3 +113,24 @@ test('a retired editor chunk leaves the form intact with reload instructions', a
   await expect(page.getByLabel('GitHub username')).toHaveValue('octocat')
   await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2025')
 })
+test('explains the wait supplied by the server for a limited lookup', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-17T11:00:00Z'))
+  await enterProfile(page)
+  for (const [retry, wait] of [
+    ['300', '5 minutes'],
+    ['Thu, 17 Dec 2026 11:00:17 GMT', '17 seconds'],
+  ] as const) {
+    await page.route(
+      '**/api/calendar',
+      (route) =>
+        route.fulfill({
+          status: 429,
+          headers: { 'Retry-After': retry },
+          json: { error: 'limited' },
+        }),
+      { times: 1 },
+    )
+    await page.getByRole('button', { name: 'Make my video' }).click()
+    await expect(page.getByRole('alert')).toContainText(wait)
+  }
+})

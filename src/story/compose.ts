@@ -29,6 +29,7 @@ function placeDays(days: Day[]) {
       ...day,
       index,
       weekday,
+      week,
       band,
       x: 540 + ((week % columns) - (columns - 1) / 2) * step,
       y: startY + (band * 7.5 + weekday) * step,

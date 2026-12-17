@@ -71,12 +71,12 @@ Use a six-tile row of actual final-frame details. The selected tile has a green 
 
 | Style | Motion and data | Type and color | Score |
 | --- | --- | --- | --- |
-| Skyline | Each square becomes a block in the city. | Inter, graphite and calendar green | Green Lights · synth pop · 128 BPM |
+| Skyline | Each square becomes a city block. If most days are empty, fit the full city into the frame. | Inter, graphite and calendar green | Green Lights · synth pop · 128 BPM |
 | Orbit | Active dates light up a rotating sphere. Highlighted stars move onto separate paths. | Inter, midnight and lavender | Night Flight · ambient · 128 BPM |
 | Arcade | A pixel powers a lightning bolt. The year fills a grid before the trophy appears. | Silkscreen, violet and cyan | New High · chiptune · 128 BPM |
 | Vinyl | Daily grooves spin under a tonearm. The record splits for the highlights. | Oswald, peach and plum | Side A · funk · 96 BPM |
 | Bloom | Each active month grows a flower with one petal per active date. The streak forms a wreath. | Fraunces, cream and ultramarine | First Light · acoustic · 96 BPM |
-| Rally | A red racer follows a winding track. Weekly activity sets the rev bars. | Slanted Oswald, red and asphalt | Full Tilt · drum and bass · 160 BPM |
+| Rally | A red racer follows a winding track. One rev bar shows each Sunday-based calendar week. | Slanted Oswald, red and asphalt | Full Tilt · drum and bass · 160 BPM |
 
 Keep the app's controls consistent across styles. Only the canvas changes its visual language. Each preset owns its cue times. A custom track changes the sound and preserves the visuals. Every score ends at the same edit point. The audio clock drives normal and muted playback. On the public example, seek or play replaces the generated poster with live frames.
 

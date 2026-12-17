@@ -53,6 +53,7 @@ export function player(story: Story, signal: AbortSignal) {
         if (signal.aborted || ready !== loading) return
         draw = createRenderer(canvas, story, style)
         paint()
+        if (playing) playReady()
       },
     )
     loading = ready
@@ -90,18 +91,30 @@ export function player(story: Story, signal: AbortSignal) {
   function failed(error: unknown) {
     if (signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return
     pause()
+    if (error instanceof DOMException && error.name === 'NotAllowedError') {
+      listen.hidden = false
+      listen.focus({ preventScroll: true })
+      return
+    }
     if (!draw) loading = undefined
     result.textContent = 'Could not play this preview. Check your connection and reload the page.'
+  }
+  function playReady() {
+    position(time)
+    audio.currentTime = time
+    void audio.play().catch(failed)
+    request = requestAnimationFrame(tick)
   }
   function start() {
     listen.hidden = true
     if (time >= duration - 1 / fps) time = 0
     playing = true
-    audio.currentTime = time
-    void audio.play().catch(failed)
-    void prepare().catch(failed)
     updateControls()
-    request = requestAnimationFrame(tick)
+    if (draw) playReady()
+    else {
+      canvas.setAttribute('aria-busy', 'true')
+      void prepare().catch(failed)
+    }
   }
   function toggle() {
     if (playing) pause()
@@ -153,7 +166,7 @@ export function player(story: Story, signal: AbortSignal) {
     () => {
       listen.hidden = true
       position(Number(scrub.value))
-      if (playing) audio.currentTime = time
+      if (playing && draw) audio.currentTime = time
       void prepare().catch(failed)
     },
     options,

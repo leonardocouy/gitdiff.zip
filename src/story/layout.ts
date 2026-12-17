@@ -34,13 +34,17 @@ export function arrange(story: Story) {
       groups.set(day.index, { position, order: groups.size, first })
     }
   }
+  const skylineColumns = Math.min(27, days.length)
+  const rows = Math.ceil(days.length / skylineColumns)
+  // Keep the approved full-bleed city for busy calendars. Give sparse ones a margin on every side.
+  const span = (skylineColumns + rows - 2) * 40 + 70
+  const zoom = story.summary.active * 2 < days.length ? Math.min(1, (width - 112) / span) : 1
   const skyline = days
     .map((day) => {
-      const rows = Math.ceil(days.length / 27)
-      const column = (day.index % 27) - (Math.min(days.length, 27) - 1) / 2
-      const row = Math.floor(day.index / 27) - (rows - 1) / 2
-      const x = width / 2 + 40 * (column - row)
-      const y = height - 460 + 20 * (column + row)
+      const column = (day.index % skylineColumns) - (skylineColumns - 1) / 2
+      const row = Math.floor(day.index / skylineColumns) - (rows - 1) / 2
+      const x = width / 2 + 40 * zoom * (column - row)
+      const y = height - 460 + 20 * zoom * (column + row)
       return {
         day,
         x,
@@ -50,5 +54,5 @@ export function arrange(story: Story) {
       }
     })
     .sort((a, b) => a.y - b.y)
-  return { groups, runPoints, skyline }
+  return { groups, runPoints, skyline, halfWidth: 35 * zoom }
 }

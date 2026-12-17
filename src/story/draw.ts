@@ -12,7 +12,7 @@ export function createRenderer(canvas: HTMLCanvasElement, story: Story) {
   if (!context) throw new Error('This browser cannot draw the video.')
   const c = context
   const { days, run, summary, highlights, selected } = story
-  const { groups, runPoints, skyline } = arrange(story)
+  const { groups, runPoints, skyline, halfWidth } = arrange(story)
   const branch = new Path2D(import.meta.env.BRANCH_PATH)
   const pointer = new Path2D('M0 0 L0 112 L28 84 L48 130 L72 119 L51 75 L91 75 Z')
   const glow = c.createRadialGradient(540, 1130, 40, 540, 1130, 940)
@@ -286,7 +286,7 @@ export function createRenderer(canvas: HTMLCanvasElement, story: Story) {
       const delay = (day.index / days.length) * 1.25
       const grow = arrive(t, 11.93 + delay, 12.78 + delay)
       const h = bar.rise * grow
-      const w = 35 * (from ? 1 : morph),
+      const w = halfWidth * (from ? 1 : morph),
         v = w * 0.5
       if (from && morph < 1) layer(1 - morph, () => tile(x, y, from.size * (1 - morph), bright))
       if (!w) continue

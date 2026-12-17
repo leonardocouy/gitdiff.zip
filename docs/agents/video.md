@@ -37,7 +37,7 @@ The scores span exactly 15 seconds. At 96, 128 and 160 BPM, that gives 24, 32 an
 
 The audio check decodes each score as mono and measures one-second windows for gaps. It also verifies loudness, peak, stereo and sample rate. Export tests compare the decoded PCM hash against the chosen source over 15 seconds. Check the edit list and last packet if timing drifts.
 
-A style change resets the preview and selects its track. A song change keeps the style. Either invalidates a completed file. Muting changes playback only. A fragment like `#orbit/vinyl` carries a style and soundtrack, never dates or a handle.
+Start the audio clock only after the opening frame can be drawn. Keep **Cancel** usable during the first encoder download. A style change resets the preview and selects its track. A song change keeps the style. Either invalidates a completed file. Muting changes playback only. A fragment like `#orbit/vinyl` carries a style and soundtrack, never dates or a handle.
 
 ## Phone release checks
 

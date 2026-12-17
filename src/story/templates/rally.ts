@@ -120,9 +120,7 @@ export const rally: Art = (c, story) => {
     { length: 45 },
     (_, i) => story.days[Math.floor((i * story.days.length) / 45)]!,
   )
-  const weeks = Array.from({ length: Math.ceil(story.days.length / 7) }, (_, i) =>
-    story.days.slice(i * 7, i * 7 + 7),
-  )
+  const weeks = Array.from(Map.groupBy(story.days, (day) => day.week).values())
   const highlights = story.highlights.flatMap((group) => group.cells)
   return ({ t, since, scene, pulse }) => {
     c.fillStyle = sky

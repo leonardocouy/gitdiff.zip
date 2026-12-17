@@ -122,7 +122,14 @@ export async function review(
       cancel.focus()
       result.textContent = 'Creating your MP4…'
       try {
-        const [{ exportMovie }] = await Promise.all([import('../export/mp4'), loadFonts(style)])
+        // A dynamic import cannot be aborted. Stop waiting before an old save can start encoding.
+        const cancelled = new Promise<never>((_, reject) => {
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+        })
+        const [{ exportMovie }] = await Promise.race([
+          Promise.all([import('../export/mp4'), loadFonts(style)]),
+          cancelled,
+        ])
         const file = await exportMovie(
           story,
           style,
