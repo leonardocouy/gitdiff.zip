@@ -58,7 +58,7 @@
         5
       ],
       "description": "See the plan under Task 6 for the steps, files and verification command.",
-      "evidence": "Revision 2508835 passed 24 local Lighthouse runs at 100 in every category. Maximum LCP 1,827 ms and maximum CLS under 0.001. Search performance, VoiceOver and a muted comprehension check require real-world validation."
+      "evidence": "Revision aa39301 passed 24 local Lighthouse runs at 100 in every category. Maximum LCP was 1,827 ms. CLS was zero. Search performance, VoiceOver and a muted comprehension check require real-world validation."
     },
     {
       "id": 7,
@@ -68,8 +68,8 @@
         6
       ],
       "description": "See the plan under Task 7 for the steps, files and verification command.",
-      "evidence": "Revision 2508835 is on Cloudflare staging. A clean checkout passed the full suite, native development and Docker. Rehearsed rollback and restoration with real MP4 exports. Verified 18 additional checks against deployed styles and the PostHog event sequence. See docs/releases/2026-12-17.md. Production identity, hosted workflows and real-device checks remain open."
+      "evidence": "Revision aa39301 is on Cloudflare staging. A clean checkout passed the full suite, native development and Docker. Rehearsed rollback and restoration with real MP4 exports. Verified 18 additional checks against deployed styles. All five PostHog timestamps matched Chrome after rollout. See docs/releases/2026-12-17.md. Production identity, hosted workflows and real-device checks remain open."
     }
   ],
-  "lastUpdated": "2026-12-17T21:00:47.840537+00:00"
+  "lastUpdated": "2026-12-17T21:14:26.561470+00:00"
 }

@@ -4,6 +4,8 @@ Run `hog --no-telemetry setup status`. Expect a connected CLI linked by `posthog
 
 The staging smoke test prints UTC action times in event order. Match each timestamp to the stored event to the millisecond. Keep the one-minute check in the Worker. It bounds the client time before the SDK disables [PostHog clock correction](https://posthog.com/docs/api/capture-v1#event-options).
 
+Matching browser files cannot confirm a Worker update. If timestamps differ during rollout, check traffic and repeat the export after propagation. Record both results in the release report.
+
 ## Event contract
 
 The browser sends `event`, `at` and `visit` to `POST /api/event`. A visit is one random UUID per page load. The timestamp preserves action order across concurrent requests. The Worker accepts times within one minute of its clock and sets the environment.
