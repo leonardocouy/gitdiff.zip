@@ -1,0 +1,17 @@
+{
+  "singleQuote": true,
+  "semi": false,
+  "printWidth": 100,
+  "ignorePatterns": [
+    "docs/superpowers/**",
+    "DESIGN.md",
+    ".reference/**",
+    ".superpowers/**",
+    ".astro/**",
+    ".cloudflare/**",
+    ".lighthouse/**",
+    "test-results/**",
+    "playwright-report/**",
+    "dist/**"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", ".cloudflare/types/index.d.ts", "**/*"],
+  "exclude": ["dist", ".reference", "test-results", "playwright-report", ".lighthouse"],
+  "compilerOptions": {
+    "types": ["bun"],
+    "noUncheckedIndexedAccess": true
+  }
+}

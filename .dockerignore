@@ -1,0 +1,11 @@
+*
+!package.json
+!bun.lock
+!.bun-version
+!astro.config.ts
+!cloudflare.config.ts
+!tsconfig.json
+!src/
+!src/**
+!public/
+!public/**
