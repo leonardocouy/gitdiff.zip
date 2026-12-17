@@ -1,3 +1,4 @@
+import icons from '@primer/octicons'
 import cloudflare from '@astrojs/cloudflare'
 import sitemap from '@astrojs/sitemap'
 import { defineConfig } from 'astro/config'
@@ -12,5 +13,12 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'compile' }),
   integrations: [sitemap()],
   build: { inlineStylesheets: 'always' },
-  vite: { define: { 'import.meta.env.INDEXABLE': JSON.stringify(target.indexable) } },
+  vite: {
+    define: {
+      'import.meta.env.BRANCH_PATH': JSON.stringify(
+        icons['git-branch'].heights[16]!.path.split('"')[1],
+      ),
+      'import.meta.env.INDEXABLE': JSON.stringify(target.indexable),
+    },
+  },
 })

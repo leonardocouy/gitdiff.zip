@@ -11,6 +11,8 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "bun test tests/unit",
+    "test:media": "playwright test --project media",
+    "test:e2e": "playwright test --project chromium",
     "check": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {
