@@ -50,6 +50,10 @@ test('changes style and music independently without exposing a calendar in the U
   await expect(audio).toHaveAttribute('src', '/story.m4a')
   await page.getByText('Video transcript').click()
   await expect(page.getByText(/One petal/)).toContainText('294 days out of 365')
+  await expect(
+    page.getByRole('img', { name: 'GitHub year in review' }),
+  ).toHaveAccessibleDescription(/One petal/)
+  await expect(page.getByRole('main')).not.toContainText('One green square.')
 })
 
 test('carries a custom mix into a local video and resets only the calendar', async ({ page }) => {
