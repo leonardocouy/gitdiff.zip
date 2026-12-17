@@ -1,0 +1,79 @@
+import { test, expect } from '@playwright/test'
+import { gzipSync } from 'node:zlib'
+
+const paths = ['/', '/example', '/how-it-works', '/privacy']
+
+test('public content, summaries and navigation work without JavaScript', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
+  const page = await context.newPage()
+  const titles = new Set<string>()
+  for (const path of paths) {
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(200)
+    expect(response?.request().redirectedFrom()).toBeNull()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    titles.add(await page.title())
+    const canonical = new URL((await page.locator('link[rel=canonical]').getAttribute('href'))!)
+    expect(canonical.pathname).toBe(path)
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.{40,}/)
+    const img = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!)
+    const image = await context.request.get(img.pathname)
+    expect(image.headers()['content-type']).toContain('image/png')
+    const schema = JSON.parse(
+      (await page.locator('script[type="application/ld+json"]').textContent())!,
+    )
+    expect(schema['@graph'].map((entry: { url: string }) => entry.url)).toContain(canonical.href)
+    if (path === '/example') await expect(page.locator('main')).toContainText('294 days')
+    if (path === '/how-it-works')
+      await expect(page.locator('main')).toContainText(/three contributions/i)
+    if (path === '/privacy') await expect(page.locator('main')).toContainText('PostHog')
+  }
+  expect(titles.size).toBe(paths.length)
+  await context.close()
+})
+test('machine-readable pages contain only public routes', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap-0.xml')).text()
+  const summary = await (await request.get('/llms.txt')).text()
+  const robots = await (await request.get('/robots.txt')).text()
+  expect(robots).toMatch(/Sitemap: .*sitemap-index.xml/)
+  expect(
+    [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname).sort(),
+  ).toEqual(paths)
+  expect(summary).toMatch(/^# /)
+  const links = [...summary.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map(
+    (match) => new URL(match[1]!),
+  )
+  expect(links.map((link) => link.pathname).sort()).toEqual(paths)
+  for (const link of links) expect(link.search + link.hash + link.username + link.password).toBe('')
+  expect(summary + sitemap).not.toMatch(/\/api\/|[?&]username=|\.reference|localhost.*@/)
+})
+test('no media, tracking or encoder bytes before intent', async ({ page, baseURL }) => {
+  const requests: string[] = []
+  page.on('request', (req) => requests.push(req.url()))
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  expect(requests.every((url) => url.startsWith(baseURL!))).toBe(true)
+  expect(requests.join(' ')).not.toMatch(/posthog|\/api\/|\.m4a|\.mp4|\/mp4\.|\/review\./)
+  const scripts = await Promise.all(
+    requests
+      .filter((url) => url.endsWith('.js'))
+      .map(async (url) => gzipSync(await (await page.request.get(url)).body()).byteLength),
+  )
+  expect(scripts.reduce((a, b) => a + b, 0)).toBeLessThan(30 * 1024)
+})
+test('rejects cross-origin requests and extra event fields', async ({ request, baseURL }) => {
+  const invalid = await request.post('/api/calendar', {
+    headers: { origin: 'https://other.example' },
+    data: { username: 'test', year: 2025 },
+  })
+  expect(invalid.status()).toBe(400)
+  expect(invalid.headers()['cache-control']).toBe('private, no-store')
+  const response = await request.post('/api/event', {
+    headers: { origin: baseURL! },
+    data: { event: 'export_completed', visit: crypto.randomUUID(), email: 'unexpected' },
+  })
+  expect(response.status()).toBe(400)
+})

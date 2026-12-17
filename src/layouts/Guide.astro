@@ -1,0 +1,62 @@
+---
+import Base from './Base.astro'
+import icons from '@primer/octicons'
+interface Props {
+  title: string
+  description: string
+}
+const { title, description } = Astro.props
+---
+
+<Base title={title} description={description}>
+  <article>
+    <a href="/" class="back">
+      <Fragment set:html={icons['arrow-left'].toSVG({ height: 17 })} /> Back to creator
+    </a>
+    <h1>{title}</h1>
+    <slot />
+  </article>
+</Base>
+<style>
+  article {
+    width: min(100%, 690px);
+    margin: clamp(32px, 6vw, 76px) auto 84px;
+  }
+  .back {
+    font-size: 0.94rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-bottom: 26px;
+    color: var(--gray);
+    text-decoration: none;
+  }
+  .back:hover {
+    color: var(--mint);
+  }
+  article :global(p) {
+    color: #c4cdd7;
+    line-height: 1.72;
+    margin-top: 14px;
+  }
+  article :global(h2) {
+    font-size: clamp(1.3rem, 2.5vw, 1.58rem);
+    letter-spacing: -0.034em;
+    line-height: 1.26;
+    margin-top: 38px;
+  }
+  article :global(strong) {
+    font-weight: 620;
+    color: var(--ink);
+  }
+  article :global(.lead) {
+    font-size: clamp(1.13rem, 2.2vw, 1.3rem);
+    line-height: 1.55;
+    color: var(--ink);
+    margin-top: 23px;
+  }
+  article :global(.primary) {
+    margin-top: 36px;
+  }
+</style>

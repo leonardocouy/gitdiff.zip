@@ -12,9 +12,10 @@ interface Props {
 const { title = site.title, description = site.description, noindex = false } = Astro.props
 const origin = Astro.site!
 const pageTitle = title + ' · ' + site.name
-const canonical = new URL(Astro.url.pathname, origin)
+const path = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+const canonical = new URL(path, origin)
 const image = new URL('/social.png', origin)
-const home = Astro.url.pathname === '/'
+const home = path === '/'
 const metadata = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -91,10 +92,7 @@ const metadata = {
           <img src="/favicon.svg" width="34" height="34" alt="" />
           {site.name}
         </a>
-        <a
-          href="/how-it-works"
-          aria-current={Astro.url.pathname === '/how-it-works' ? 'page' : undefined}
-        >
+        <a href="/how-it-works" aria-current={path === '/how-it-works' ? 'page' : undefined}>
           How it works
         </a>
       </nav>

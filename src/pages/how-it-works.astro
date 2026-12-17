@@ -1,0 +1,122 @@
+---
+import Guide from '../layouts/Guide.astro'
+import { site } from '../config/site'
+import { levels } from '../story/theme'
+import icons from '@primer/octicons'
+---
+
+<Guide
+  title="How it works"
+  description="Learn what each GitHub square means, how the video counts active days and streaks, and how to use your own calendar."
+>
+  <p class="lead">
+    {site.name} turns a year of GitHub activity into a free 15-second video. Enter a GitHub username
+    and a year, or import a calendar file.
+  </p>
+  <figure>
+    <div class="week" aria-hidden="true">
+      {[0, 1, 0, 3, 1, 0, 0].map((level, i) => (
+        <div>
+          <span style={'background:' + levels[level]}></span>
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]}
+        </div>
+      ))}
+    </div>
+    <figcaption>One sample week. Monday, Wednesday and Thursday were active.</figcaption>
+  </figure>
+  <h2>What does a green square mean?</h2>
+  <p>
+    One green square means <strong>one day with activity</strong>. Three contributions on Wednesday
+    count as one active day. Another on Thursday makes two days in a row.
+  </p>
+  <p>
+    GitHub counts work such as saving code changes, opening issues and reviewing changes. Its
+    calendar cannot show hours worked or the impact of that work.{' '}
+    <a href="https://docs.github.com/en/account-and-profile/concepts/contributions-on-your-profile">
+      See what GitHub counts
+    </a>
+    .
+  </p>
+  <h2>Which days go into my video?</h2>
+  <p>
+    We keep the dates GitHub gives us. Each year starts on January 1. The current year runs through
+    today in UTC. Completed years end on December 31.
+  </p>
+  <p>
+    The video shows how often you were active, including weekends. If you have no weekend activity,
+    it features the month with the most active days.
+  </p>
+  <p>
+    A streak means consecutive active dates. We show your current streak if it includes today and
+    lasts at least two days. Otherwise, we show the earliest longest streak, or your busiest day if
+    there is no streak.
+  </p>
+  <h2>Why might the numbers look different?</h2>
+  <p>
+    We read what a signed-out visitor can see. Your profile settings can hide activity or show
+    private contributions as counts. Dates can differ when you sign in. Recent work can take time to
+    appear.
+  </p>
+  <p>
+    For your own view, choose <strong>Import my calendar</strong> and select the year. Follow the
+    GitHub CLI instructions there. You choose a JSON file up to 256 KiB. It stays on your device.
+  </p>
+  <h2>How do I save or share it?</h2>
+  <p>
+    Review the dates and play the preview. Choose <strong>Save MP4</strong> and keep this tab open.
+    Choose <strong>Download MP4</strong> when it finishes, or <strong>Share</strong> if your device
+    supports file sharing.
+  </p>
+  <p>
+    The file is vertical, 1080 × 1920 at 30 frames per second. It includes sound even when the
+    preview is muted. Export requires a browser and device that can encode H.264 with WebCodecs. Try
+    current Chrome or Safari.
+  </p>
+  <p>
+    <a href="/example">Watch an example</a> with invented activity or read{' '}
+    <a href="/privacy">how we handle your data</a>.
+  </p>
+  <a class="primary" href="/">
+    Make my video <Fragment set:html={icons['arrow-right'].toSVG({ height: 18 })} />
+  </a>
+</Guide>
+<style>
+  figure {
+    margin: 32px 0 48px;
+    padding: clamp(14px, 4vw, 28px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .week {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    max-width: 434px;
+    margin: 0 auto 18px;
+  }
+  .week div {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 10px;
+    font:
+      500 clamp(0.7rem, 2vw, 0.84rem) StoryMono,
+      monospace;
+    color: var(--gray);
+  }
+  .week span {
+    display: block;
+    width: min(98%, 39px);
+    aspect-ratio: 1;
+    border: 1px solid #ffffff21;
+    border-radius: 17%;
+  }
+  figcaption {
+    font-size: 0.94rem;
+    color: var(--gray);
+    text-align: center;
+    text-wrap: balance;
+  }
+</style>

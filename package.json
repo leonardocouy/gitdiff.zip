@@ -12,8 +12,13 @@
     "format:check": "oxfmt --check",
     "test": "bun test tests/unit",
     "calendar": "bun scripts/export-calendar.ts",
-    "test:media": "playwright test --project media",
-    "test:e2e": "playwright test --project chromium --project webkit",
+    "artwork": "bun scripts/with-preview.ts bun scripts/artwork.ts",
+    "licenses": "bun scripts/licenses.ts",
+    "test:media": "bun scripts/with-preview.ts bunx playwright test --project media",
+    "test:media:webkit": "bun scripts/with-preview.ts bunx playwright test --project media-webkit",
+    "test:e2e": "bun scripts/with-preview.ts bunx playwright test --project chromium --project webkit",
+    "lighthouse": "bun scripts/with-preview.ts node scripts/lighthouse.ts",
+    "verify": "bun run check && bun run test:e2e && bun run test:media && bun run lighthouse",
     "check": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {

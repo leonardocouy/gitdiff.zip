@@ -50,7 +50,7 @@ export async function review(
   progress.hidden = download.hidden = share.hidden = cancel.hidden = true
   audio.src = soundtrack
   audio.muted = true
-  let frame = 0
+  let frame = -1
   let playing = false
   let request = 0
   let started = 0
@@ -60,8 +60,10 @@ export async function review(
   const options = { signal: listeners.signal }
 
   function seek(time: number) {
-    frame = Math.min(frames - 1, Math.floor(time * fps))
-    draw(frame)
+    const next = Math.min(frames - 1, Math.floor(time * fps))
+    if (frame === next && time !== duration) return
+    if (frame !== next) draw(next)
+    frame = next
     scrub.value = String(time)
     scrub.setAttribute('aria-valuetext', Math.round(time) + ' of 15 seconds')
   }
@@ -97,6 +99,7 @@ export async function review(
       void audio.play().catch(() => {
         if (playing && !audio.muted) {
           audio.muted = true
+          started = performance.now() - (frame / fps) * 1000
           updateControls()
           result.textContent = 'Sound could not play. The preview is muted.'
         }

@@ -4,6 +4,7 @@ let visit: string | undefined
 
 export function track(event: EventName) {
   if (
+    !import.meta.env.DEPLOYED ||
     import.meta.env.DEV ||
     !canMeasure(location.origin, new URL(import.meta.env.SITE).origin, navigator)
   )

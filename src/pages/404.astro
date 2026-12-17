@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base
+  title="Page not found"
+  description="This page does not exist. Return to the creator to make a GitHub recap."
+  noindex
+>
+  <div class="missing">
+    <h1>Page not found</h1>
+    <a class="secondary" href="/">
+      Back to creator
+    </a>
+  </div>
+</Base>
+<style>
+  .missing {
+    text-align: center;
+  }
+  .secondary {
+    margin-top: 28px;
+  }
+</style>

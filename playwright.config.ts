@@ -27,6 +27,16 @@ export default defineConfig({
       testIgnore: '**/media/**',
     },
     {
+      name: 'media-webkit',
+      use: {
+        browserName: 'webkit',
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      },
+      testMatch: '**/media/**',
+    },
+    {
       name: 'media',
       use: {
         browserName: 'chromium',

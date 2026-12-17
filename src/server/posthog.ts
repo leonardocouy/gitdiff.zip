@@ -14,6 +14,6 @@ export async function capture(token: string, { event, visit }: VisitEvent) {
     event,
     distinctId: visit,
     options: { process_person_profile: false },
-    properties: { environment: import.meta.env.INDEXABLE ? 'production' : 'staging' },
+    properties: { environment: import.meta.env.PRODUCTION ? 'production' : 'staging' },
   })
 }

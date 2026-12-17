@@ -1,0 +1,56 @@
+---
+import Guide from '../layouts/Guide.astro'
+import { site } from '../config/site'
+---
+
+<Guide
+  title="Privacy"
+  description="Learn what happens to GitHub usernames, imported calendars and videos, which anonymous actions PostHog receives and how to clear a result."
+>
+  <p class="lead">
+    {site.name} creates the video in your browser. Your imported calendar and finished MP4 stay on
+    your device unless you choose to share them.
+  </p>
+  <h2>Public lookups</h2>
+  <p>
+    When you submit a username and year, our Cloudflare Worker requests the public calendar from
+    GitHub. It sends back dates, activity levels and counts. A public calendar can include private
+    contribution counts if the owner enabled them.
+  </p>
+  <p>
+    The app has no database, account system or public results page. It does not log handles or save
+    calendars. Cloudflare processes web requests and uses your IP address to limit repeated
+    requests.
+  </p>
+  <h2>Imported calendars</h2>
+  <p>
+    The export command talks to GitHub through your own GitHub CLI. You never enter a GitHub token
+    here. The app reads your file locally and skips analytics for the imported video.
+  </p>
+  <h2>Anonymous analytics</h2>
+  <p>
+    We use <a href="https://posthog.com/privacy">PostHog</a> to see when people open the example
+    from the creator, request a public recap, encounter a problem, export, download or share. The
+    app sends an action name and a random ID that lasts for this page load. The Worker labels the
+    environment.
+  </p>
+  <p>
+    We do not send usernames, URLs, dates from your calendar, totals, files or error messages to
+    PostHog. We use no analytics cookies, visitor profiles or session recordings. We skip events
+    when your browser sends Do Not Track or Global Privacy Control.
+  </p>
+  <h2>Clearing your result</h2>
+  <p>
+    Choose <strong>Change year</strong> to discard the preview and its download link. Reload or
+    close this tab to clear the form and page memory. Delete downloaded files and calendar exports
+    from your device separately.
+  </p>
+  <p>
+    Sharing opens your device’s share menu. You choose the destination. Its own privacy policy
+    applies.
+  </p>
+  <p>
+    <a href="/how-it-works">How the video works</a> ·{' '}
+    <a href="/licenses.txt">Software, fonts and audio credits</a>
+  </p>
+</Guide>

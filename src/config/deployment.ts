@@ -8,7 +8,10 @@ export function deployment(target = 'local', siteUrl?: string) {
   return {
     origin: url.origin,
     deployed: target !== 'local',
-    indexable: target === 'production',
+    production: target === 'production',
+    indexable:
+      target === 'production' ||
+      (target === 'local' && ['localhost', '127.0.0.1'].includes(url.hostname)),
     worker: target === 'production' ? 'github-wrapped' : 'github-wrapped-preview',
   }
 }

@@ -12,13 +12,15 @@ export default defineConfig({
   trailingSlash: 'never',
   adapter: cloudflare({ imageService: 'compile' }),
   integrations: [sitemap()],
-  build: { inlineStylesheets: 'always' },
+  build: { format: 'file', inlineStylesheets: 'always' },
   vite: {
     define: {
       'import.meta.env.BRANCH_PATH': JSON.stringify(
         icons['git-branch'].heights[16]!.path.split('"')[1],
       ),
       'import.meta.env.INDEXABLE': JSON.stringify(target.indexable),
+      'import.meta.env.DEPLOYED': JSON.stringify(target.deployed),
+      'import.meta.env.PRODUCTION': JSON.stringify(target.production),
     },
   },
 })
