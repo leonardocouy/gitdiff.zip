@@ -1,0 +1,46 @@
+import { deployment } from '../src/config/deployment'
+import project from '../posthog.json' with { type: 'json' }
+
+const { DEPLOY_TARGET, SITE_URL, POSTHOG_PROJECT_TOKEN } = process.env
+const target = deployment(DEPLOY_TARGET, SITE_URL)
+const args = process.argv.slice(2)
+if (!target.deployed || args.some((arg) => !['--publish', '--from-hog'].includes(arg)))
+  throw new Error('Set DEPLOY_TARGET and SITE_URL. Usage: bun run deploy [--from-hog] [--publish]')
+const output = '.cloudflare/output/v1/workers/default/'
+const manifest = await Bun.file(output + 'worker.config.json').json()
+const html = await Bun.file(output + 'assets/index.html').text()
+if (
+  manifest.name !== target.worker ||
+  manifest.env.POSTHOG_PROJECT_TOKEN?.type !== 'secret' ||
+  !html.includes('rel="canonical" href="' + target.origin + '/"') ||
+  html.includes('name="robots" content="noindex') === target.production
+)
+  throw new Error(
+    'Build output does not match this deployment. Rebuild with the intended settings.',
+  )
+
+function tokenFromHog() {
+  const result = Bun.spawnSync(['hog', '--no-telemetry', 'api', 'call', 'project-get'])
+  if (!result.success) throw new Error('Check hog setup status before deploying.')
+  const info = JSON.parse(result.stdout.toString())
+  if (info.id !== project.projectId || info.api_host !== 'https://us.i.posthog.com')
+    throw new Error('Unexpected PostHog project or region.')
+  return info.api_token as string | undefined
+}
+const token = args.includes('--from-hog') ? tokenFromHog() : POSTHOG_PROJECT_TOKEN
+if (!token) throw new Error('Supply POSTHOG_PROJECT_TOKEN or use --from-hog.')
+const revision = Bun.spawnSync(['git', 'rev-parse', '--short', 'HEAD']).stdout.toString().trim()
+const flags = [
+  '--prebuilt',
+  '--secrets-file',
+  'scripts/worker-secrets.env',
+  '--message',
+  'Git revision ' + revision,
+]
+if (!args.includes('--publish')) flags.push('--dry-run')
+console.log('Deploy target', target.worker, target.origin, revision)
+const run = Bun.spawn(['bunx', 'cf', 'deploy', ...flags], {
+  env: { ...process.env, RETROGH_INGEST_KEY: token },
+  stdio: ['ignore', 'inherit', 'inherit'],
+})
+process.exitCode = await run.exited

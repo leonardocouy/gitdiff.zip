@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "smoke": "BASE_URL=$SITE_URL playwright test --project release",
     "dev": "astro dev",
+    "deploy": "bun scripts/deploy.ts",
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "bunx cf workers types && astro check",

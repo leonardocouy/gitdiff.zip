@@ -12,9 +12,22 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'release',
+      testMatch: '**/release/**',
+      use: {
+        browserName: 'chromium',
+        channel: 'chrome',
+        isMobile: true,
+        hasTouch: true,
+        viewport: { width: 390, height: 844 },
+        trace: 'off',
+        screenshot: 'off',
+      },
+    },
+    {
       name: 'chromium',
       use: { browserName: 'chromium', channel: 'chrome' },
-      testIgnore: '**/media/**',
+      testIgnore: ['**/media/**', '**/release/**'],
     },
     {
       name: 'webkit',
@@ -24,7 +37,7 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
       },
-      testIgnore: '**/media/**',
+      testIgnore: ['**/media/**', '**/release/**'],
     },
     {
       name: 'media-webkit',
