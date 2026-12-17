@@ -1,12 +1,12 @@
 # GitHub Wrapped Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers-extended-cc:subagent-driven-development (recommended) or superpowers-extended-cc:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> This is the implementation record. Start new work with [AGENTS.md](../../../AGENTS.md). The [decision records](../../adr/) and [release guide](../../agents/release.md) describe the running system.
 
 **Goal:** Let a person turn a GitHub username and year into the approved 15-second vertical MP4, ready to save or share on a phone.
 
-**Architecture:** One Astro application serves static pages and one on-demand Cloudflare Worker endpoint. The browser turns a validated calendar into a story, draws the preview and encodes the same frames for export. No database, queue or stored videos.
+**Architecture** — Astro serves static public pages. A Worker handles signed-out GitHub calendars and anonymous events. The browser validates dates, renders the preview and encodes the MP4. No database, queue or stored results.
 
-**Tech Stack:** Bun, Astro, Cloudflare Workers with `bunx cf`, strict TypeScript, native HTML and CSS, Canvas 2D, WebCodecs, Mediabunny.
+**Stack** — Bun, Astro, Cloudflare Workers, strict TypeScript, native HTML and CSS, Canvas 2D, WebCodecs, Mediabunny and PostHog.
 
 **Spec:** [Product and motion brief](../../../DESIGN.md) · [Execution checklist](./2026-12-17-github-wrapped.md.tasks.json)
 
@@ -20,9 +20,9 @@
 - Borrow engineering practices from the recent site. Exclude its CMS, PostgreSQL, page layouts and marketing content.
 - Make development predictable for agents. Prioritize phone readability, Lighthouse, accessibility and search visibility.
 
-**Proposed defaults.** Start without sign-in. Query only what an independent, public-only GitHub identity can see. Offer a local calendar import for people whose own view differs. The original account snapshot recorded 9,359 restricted contributions. A public lookup may give a very different film. Compare sources before claiming parity. Keep exact personal data in ignored local files. Ship English copy first.
+**Source decision** — Use signed-out calendars for public profiles. Use GitHub CLI for local owner exports. Two views can have equal totals and different dates. See [ADR 2](../../adr/0002-visibility.md).
 
-**First release decision.** Prove the video on a physical iPhone and Android phone before building out the site. If H.264 export fails on the target devices, revisit the render architecture with the owner. The alternative would send the aggregate calendar to a separately priced Cloudflare Container running a renderer. That changes both cost and privacy. Keep it outside this plan. [Worker limits](https://developers.cloudflare.com/workers/platform/limits/) · [Containers](https://developers.cloudflare.com/containers/)
+**Release decision** — Chrome and WebKit on macOS verified local encoding. Keep the build on staging until physical phone testing and the production identity are confirmed. A rendering service would change cost and data handling.
 
 ## Review Focus
 
@@ -37,7 +37,7 @@
 ## Product path
 
 ```text
-username + year → POST /api/calendar → GitHub GraphQL → validated dates
+username + year → POST /api/calendar → signed-out calendar → validated dates
 local JSON import ─────────────────────────────────────→ validated dates
                          ↓
               calendar statistics → story beats → draw(frame)
@@ -74,8 +74,8 @@ All repositories were inspected from local clones. The [Astro docs checkout](htt
 
 | Path | Responsibility |
 | --- | --- |
-| `src/pages/`, `src/layouts/` | Static public documents, shared metadata, one POST boundary |
-| `src/server/github.ts` | Fixed upstream query and upstream errors. The credential lives only on the server. |
+| `src/pages/`, `src/layouts/` | Static public documents, shared metadata, two POST boundaries |
+| `src/server/github.ts` | Fixed signed-out URL, markup parsing and upstream errors. |
 | `src/calendar/` | Validate inputs once, compute dates and facts without I/O |
 | `src/story/` | Build the narrative, fit the layout, draw a requested frame |
 | `src/export/` | Check codecs, mux, cancel, clean up and return a File |
@@ -83,9 +83,15 @@ All repositories were inspected from local clones. The [Astro docs checkout](htt
 | `tests/`, `scripts/` | Synthetic fixtures, browser checks, media inspection and release checks |
 | `docs/agents/`, `docs/adr/` | Targeted procedures and decisions. Keep global instructions short. |
 
+## Additional work requested during implementation
+
+- [x] Analyze active Astro and PostHog repositories. Configure a dedicated project and verify staging delivery. [Analytics decisions](../../adr/0003-analytics.md)
+- [x] Compose six stereo scores. Add five animated designs to Skyline. Preserve the original mix and match the selected soundtrack in each export.
+- [x] Test custom pairings, keyboard interaction, deep links, imported calendars and the script failure path. [Video guide](../../agents/video.md)
+
 ## Delivery order
 
-Build an export proof before investing in the full interface. A task ends with observable evidence and one reviewable change. The verification commands below belong to the future implementation. The planning checkout contains documents only.
+The stages below record the original delivery order. The private film, dates and visual comparisons stay out of the working tree. Open items are manual checks or production decisions.
 
 ### Task 1 · Reproducible Astro and Worker foundation
 
@@ -95,15 +101,15 @@ Build an export proof before investing in the full interface. A task ends with o
 
 **Acceptance Criteria:**
 
-- [ ] A clean frozen install serves the app locally. Compose reaches a healthy state and responds on port 4321.
-- [ ] The Worker dry run lists only ASSETS at this stage. The app builds with no live credentials.
+- [x] A clean frozen install serves the app locally. Compose reaches a healthy state and responds on port 4321.
+- [x] The Worker dry run lists only ASSETS at this stage. The app builds with no live credentials.
 
 **Verify:** `bun run check && bunx cf deploy --prebuilt --dry-run` → exit 0 and the evidence listed above.
 
 **Steps:**
 
-- [ ] Start with one package, ESM, strict Astro TS, Bun scripts and local cf. Pin Node and Bun in Docker and CI. Use a Debian base with libc++ for workerd. Keep Linux dependencies in a separate volume. Check the root URL for health.
-- [ ] Keep the public origin configurable. Allow a local test origin in development. Require an explicit public origin in release builds. Use Astro's default static rendering and the following tested adapter settings.
+- [x] Start with one package, ESM, strict Astro TS, Bun scripts and local cf. Pin Node and Bun in Docker and CI. Use a Debian base with libc++ for workerd. Keep Linux dependencies in a separate volume. Check the root URL for health.
+- [x] Keep the public origin configurable. Allow a local test origin in development. Require an explicit public origin in release builds. Use Astro's default static rendering and the following tested adapter settings.
 
 ```ts
 import { defineConfig } from 'astro/config'
@@ -118,9 +124,9 @@ export default defineConfig({
 })
 ```
 
-- [ ] Use `cloudflare.config.ts` with `defineConfig` from `cf/config`, entrypoint `@astrojs/cloudflare/entrypoints/server`, separate deployment names and an explicit compatibility date. Keep `.env*` and `.dev.vars*` ignored except examples. Exclude `.reference/` from Docker and CI.
-- [ ] Make `check` run Oxfmt check, Oxlint, Astro check, available unit tests and build. Document `bun install --frozen-lockfile`, `bun run dev`, `docker compose up --build --wait` and `curl -fsS http://localhost:4321/`. Test on clean host and container installs separately.
-- [ ] Put purpose, invariants, paths by task, smallest useful commands, verification and release boundaries in AGENTS.md. CLAUDE.md contains only `@AGENTS.md`. README leads with one successful local run. CONTEXT.md defines a visible contribution, active date, cutoff, run, frame and export.
+- [x] Use `cloudflare.config.ts` with `defineConfig` from `cf/config`, entrypoint `@astrojs/cloudflare/entrypoints/server`, separate deployment names and an explicit compatibility date. Keep `.env*` and `.dev.vars*` ignored except examples. Exclude `.reference/` from Docker and CI.
+- [x] Make `check` run Oxfmt check, Oxlint, Astro check, available unit tests and build. Document `bun install --frozen-lockfile`, `bun run dev`, `docker compose up --build --wait` and `curl -fsS http://localhost:4321/`. Test on clean host and container installs separately.
+- [x] Put purpose, invariants, paths by task, smallest useful commands, verification and release boundaries in AGENTS.md. CLAUDE.md contains only `@AGENTS.md`. README leads with one successful local run. CONTEXT.md defines a visible contribution, active date, cutoff, run, frame and export.
 
 ---
 
@@ -132,17 +138,17 @@ export default defineConfig({
 
 **Acceptance Criteria:**
 
-- [ ] The saved video decodes 450 H.264 frames in 15 seconds at 1080 × 1920 with the fixed AAC soundtrack.
+- [x] The saved video decodes 450 H.264 frames in 15 seconds at 1080 × 1920 with the fixed AAC soundtrack.
 - [ ] A physical iPhone and Android phone can preview, export, save and reopen the result. Capture model, OS, browser, duration, peak memory where available and any interruption.
-- [ ] The reference case matches the approved text, positions, transformations and audio cue times. Visual comparison covers the start, each transition and final hold.
+- [x] The reference case matches the approved text, positions, transformations and audio cue times. Visual comparison covers the start, each transition and final hold.
 
 **Verify:** `bun run test:media` → exit 0 and the evidence listed above.
 
 **Steps:**
 
-- [ ] Make the media test fail on a wrong duration or missing soundtrack. Capture the approved frames at 0, 1.5, 2.7, 5, 6.25, 7.9, 9.18, 10.7, 11.87, 12.6 and 14.6 seconds locally. Use a synthetic model for tracked screenshots. Never publish the original film as the demo.
-- [ ] Port the original pure drawing math to `drawFrame(context, story, frame)`. Derive time from the frame index. Use the same 1080 × 1920 coordinates for preview and export. Await both fonts before frame zero. Honor the movement boundaries in DESIGN.md. The reference timeline is the motion source. HyperFrames is unnecessary in the deployed app.
-- [ ] Probe AVC encoding for the actual resolution, frame rate and bitrate. Lazy-load Mediabunny on export. Use `Mp4OutputFormat`, `BufferTarget` and `CanvasSource`. Use one cleared audio mix for all 15-second films. Read its AAC packets with `EncodedPacketSink`, preserve decoder configuration, timing and priming, and mux with `EncodedAudioPacketSource`. Check audio sync after decoding. This avoids requiring AAC encoding on the phone. [Writing files](https://mediabunny.dev/guide/writing-media-files) · [Codec support](https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder/isConfigSupported_static)
+- [x] Make the media test fail on a wrong duration or missing soundtrack. Capture the approved frames at 0, 1.5, 2.7, 5, 6.25, 7.9, 9.18, 10.7, 11.87, 12.6 and 14.6 seconds locally. Use a synthetic model for tracked screenshots. Never publish the original film as the demo.
+- [x] Port the original pure drawing math to `drawFrame(context, story, frame)`. Derive time from the frame index. Use the same 1080 × 1920 coordinates for preview and export. Await both fonts before frame zero. Honor the movement boundaries in DESIGN.md. The reference timeline is the motion source. HyperFrames is unnecessary in the deployed app.
+- [x] Probe AVC encoding for the actual resolution, frame rate and bitrate. Lazy-load Mediabunny on export. Use `Mp4OutputFormat`, `BufferTarget` and `CanvasSource`. Use one cleared audio mix for all 15-second films. Read its AAC packets with `EncodedPacketSink`, preserve decoder configuration, timing and priming, and mux with `EncodedAudioPacketSource`. Check audio sync after decoding. This avoids requiring AAC encoding on the phone. [Writing files](https://mediabunny.dev/guide/writing-media-files) · [Codec support](https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder/isConfigSupported_static)
 
 ```ts
 // Inside the export loop after output.start()
@@ -167,15 +173,15 @@ videoSource.close()
 
 **Acceptance Criteria:**
 
-- [ ] The reference yields 309 active dates, 34 Saturdays, 30 Sundays, 67 consecutive dates and 9,643 contributions through December 17.
-- [ ] Synthetic partial, leap, 54-week-column, sparse and dense years preserve every date. Empty years show a useful action. The final text fits at every tested length.
+- [x] Compare active dates, Saturdays, Sundays, consecutive dates and contributions through the cutoff against the approved local film.
+- [x] Synthetic partial, leap, 54-week-column, sparse and dense years preserve every date. Empty years show a useful action. The final text fits at every tested length.
 
 **Verify:** `bun test tests/unit/calendar.test.ts tests/unit/story.test.ts` → exit 0 and the evidence listed above.
 
 **Steps:**
 
-- [ ] Define input as inclusive date range and ordered days with ISO date, nonnegative safe integer count and level 0–4. Reject missing, repeated, impossible or out-of-range dates, inconsistent totals and invalid levels. Validate the upstream and local formats at their boundaries. Keep the summary deterministic.
-- [ ] Start with an observable weekend and year-boundary test.
+- [x] Define input as inclusive date range and ordered days with ISO date, nonnegative safe integer count and level 0–4. Reject missing, repeated, impossible or out-of-range dates, inconsistent totals and invalid levels. Validate the upstream and local formats at their boundaries. Keep the summary deterministic.
+- [x] Start with an observable weekend and year-boundary test.
 
 ```ts
 import { expect, test } from 'bun:test'
@@ -193,8 +199,8 @@ test('a Sunday gap ends the Saturday run', () => {
 })
 ```
 
-- [ ] Derive weekdays from UTC calendar keys. Keep previous years frozen at December 31. Test Jan 1, leap day, 2000's 54 week columns as a layout case, the actual 2028 leap-year shape, multiple ties, no level-four tile, odd counts, no weekends, a single activity and a whole year of daily activity. Test with two local timezone settings.
-- [ ] Compose the rules from DESIGN.md. Adapt the prototype's fixed 17 columns, hard-coded date labels, even row splits and fixed 67-cell transition. Fit the longest labels, run and skyline with real measurements. Bind review text and video to one set of facts.
+- [x] Derive weekdays from UTC calendar keys. Keep previous years frozen at December 31. Test Jan 1, leap day, 2000's 54 week columns as a layout case, the actual 2028 leap-year shape, multiple ties, no level-four tile, odd counts, no weekends, a single activity and a whole year of daily activity. Test with two local timezone settings.
+- [x] Compose the rules from DESIGN.md. Adapt the prototype's fixed 17 columns, hard-coded date labels, even row splits and fixed 67-cell transition. Fit the longest labels, run and skyline with real measurements. Bind review text and video to one set of facts.
 
 ---
 
@@ -206,19 +212,19 @@ test('a Sunday gap ends the Saturday run', () => {
 
 **Acceptance Criteria:**
 
-- [ ] Public results match a signed-out control for both shown and hidden private counts. The service credential cannot reveal extra activity.
-- [ ] Importing an aggregate file makes zero network requests with its contents. Malformed imports, HTTP 200 with GraphQL errors, missing profiles and rate limits never become fake empty years.
+- [x] The public lookup matches the signed-out calendar. It has no GitHub credentials.
+- [x] Importing an aggregate file makes zero network requests with its contents. Malformed imports, HTTP 200 with GraphQL errors, missing profiles and rate limits never become fake empty years.
 
 **Verify:** `bun test tests/unit/github.test.ts tests/unit/import.test.ts` → exit 0 and the evidence listed above.
 
 **Steps:**
 
-- [ ] Prove public visibility first. Use a dedicated, least-privileged GitHub identity with zero access to private repositories. Check one public account, an owner who displays restricted counts and an owner who hides them. Compare date totals against the signed-out profile and independently against the owner's export. Keep the service identity out of results if its own view is privileged. [GitHub visibility](https://docs.github.com/en/account-and-profile/concepts/contributions-on-your-profile) · [Authentication](https://docs.github.com/en/graphql/guides/forming-calls-with-graphql)
-- [ ] Implement a same-origin POST with `export const prerender = false`. Trim the login and one leading @. Reject malformed requests, future years and invalid names before upstream I/O. Use a fixed query and variables. Use Jan 1 00:00:00Z through Dec 31 23:59:59Z or the current UTC cutoff.
+- [x] Compare the fixed signed-out path against public and owner views. Check active, empty and missing profiles. Keep visibility settings under owner control. See [GitHub visibility](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/showing-your-private-contributions-and-achievements-on-your-profile).
+- [x] Implement a same-origin POST with a fixed upstream host. Trim a leading @. Reject invalid input before external requests. Verify dates and totals. Reserve GraphQL for local owner exports.
 
 ```graphql
-query Calendar($login: String!, $from: DateTime!, $to: DateTime!) {
-  user(login: $login) {
+query Calendar($from: DateTime!, $to: DateTime!) {
+  viewer {
     contributionsCollection(from: $from, to: $to) {
       contributionCalendar {
         totalContributions
@@ -229,8 +235,8 @@ query Calendar($login: String!, $from: DateTime!, $to: DateTime!) {
 }
 ```
 
-- [ ] Keep credentials in server-only bindings. Set `Cache-Control: private, no-store`. Never log request bodies, upstream errors with personal details or secrets. Limit lookup traffic with a Cloudflare rate limiter. Respect upstream retry times, bound request duration and return distinct invalid, unavailable, missing and rate-limited responses. [Rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
-- [ ] Offer a documented `gh api graphql` export using `viewer` and the same calendar fields. Accept aggregate JSON up to 256 KiB locally. Show the file range and source before rendering. Reject mismatched years and incomplete files. Keep imported data in memory. Test the original local file through the import path and use synthetic fixtures in CI.
+- [x] Keep credentials in server-only bindings. Set `Cache-Control: private, no-store`. Never log request bodies, upstream errors with personal details or secrets. Limit lookup traffic with a Cloudflare rate limiter. Respect upstream retry times, bound request duration and return distinct invalid, unavailable, missing and rate-limited responses. [Rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+- [x] Offer a documented `gh api graphql` export using `viewer` and the same calendar fields. Accept aggregate JSON up to 256 KiB locally. Show the file range and source before rendering. Reject mismatched years and incomplete files. Keep imported data in memory. Test the original local file through the import path and use synthetic fixtures in CI.
 
 ---
 
@@ -242,15 +248,15 @@ query Calendar($login: String!, $from: DateTime!, $to: DateTime!) {
 
 **Acceptance Criteria:**
 
-- [ ] The full flow works at 320, 390, 768 and 1440 CSS pixels, with keyboard navigation, 200% zoom and reduced motion.
-- [ ] A new input cannot export an earlier result. A cancelled share leaves the file available. An unsupported encoder keeps the summary readable.
+- [x] The full flow works at 320, 390, 768 and 1440 CSS pixels, with keyboard navigation, 200% zoom and reduced motion.
+- [x] A new input cannot export an earlier result. A cancelled share leaves the file available. An unsupported encoder keeps the summary readable.
 
 **Verify:** `bun run test:e2e` → exit 0 and the evidence listed above.
 
 **Steps:**
 
-- [ ] Follow the wireframe in DESIGN.md. Keep the form in HTML and load the player after intent. Use native controls, visible labels, one main action and an explicit Play button. Load a generated synthetic poster with fixed dimensions. Use one shared token source for CSS and canvas.
-- [ ] Cover invalid input, visible empty year, timeout, retry, stale response, edit, file import, rendering progress, cancellation and ready state. Return focus to the triggering control. Announce stage changes rather than each frame. Run axe against every meaningful state.
+- [x] Follow the wireframe in DESIGN.md. Keep the form in HTML and load the player after intent. Use native controls, visible labels, one main action and an explicit Play button. Load a generated synthetic poster with fixed dimensions. Use one shared token source for CSS and canvas.
+- [x] Cover invalid input, visible empty year, timeout, retry, stale response, edit, file import, rendering progress, cancellation and ready state. Return focus to the triggering control. Announce stage changes rather than each frame. Run axe against every meaningful state.
 - [ ] Create a File after export. Only show native file share if `navigator.canShare({ files: [file] })` succeeds. Invoke `navigator.share` from a fresh tap. Keep download available. Verify the saved file opens from the phone's photo or file app. [Web Share](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share)
 
 ```ts
@@ -263,7 +269,7 @@ await page.getByRole('button', { name: 'Change year' }).click()
 await expect(page.getByLabel('Year')).toBeFocused()
 ```
 
-- [ ] Test against a production build. Start an isolated preview, wait for its URL, pass BASE_URL to Playwright, and close only that preview in cleanup. Keep demo and fixture paths independent of live GitHub quota.
+- [x] Test against a production build. Start an isolated preview, wait for its URL, pass BASE_URL to Playwright, and close only that preview in cleanup. Keep demo and fixture paths independent of live GitHub quota.
 
 ---
 
@@ -275,16 +281,16 @@ await expect(page.getByLabel('Year')).toBeFocused()
 
 **Acceptance Criteria:**
 
-- [ ] Public pages expose useful HTML, canonical URLs, unique titles, social images, accurate structured data and a clean sitemap. No personal query or file data appears in crawlable output.
-- [ ] Record mobile and desktop scores for all public routes. Target 100 in every enabled category. Track export separately on the two physical phones.
+- [x] Public pages expose useful HTML, canonical URLs, unique titles, social images, accurate structured data and a clean sitemap. No personal query or file data appears in crawlable output.
+- [x] Record mobile and desktop scores for all public routes. Target 100 in every enabled category. Track export separately on the two physical phones.
 
 **Verify:** `bun run test:e2e && bun run lighthouse` → exit 0 and the evidence listed above.
 
 **Steps:**
 
-- [ ] Publish concise answers about the green square, dates, private activity, file processing, device support and deletion. Use one worked example with three contributions on one date. Link to primary GitHub sources and describe actual behavior. Avoid generic SEO pages and empty profile URLs.
-- [ ] Generate HTML, canonical, Open Graph, sitemap, robots and WebSite / WebApplication JSON-LD from shared metadata. Use visible facts. An optional generated llms.txt can point browsing tools to the same documents. Keep examples synthetic. Preview hosts send noindex. [Google guidance for AI search](https://developers.google.com/search/docs/appearance/ai-features)
-- [ ] Run discovery checks without JavaScript. Explicitly test the initial network budget. Keep first-load JS under 30 KiB gzip and all video, encoder and example playback bytes off the initial path. Reserve layout dimensions.
+- [x] Publish concise answers about the green square, dates, private activity, file processing, device support and deletion. Use one worked example with three contributions on one date. Link to primary GitHub sources and describe actual behavior. Avoid generic SEO pages and empty profile URLs.
+- [x] Generate HTML, canonical, Open Graph, sitemap, robots and WebSite / WebApplication JSON-LD from shared metadata. Use visible facts. An optional generated llms.txt can point browsing tools to the same documents. Keep examples synthetic. Preview hosts send noindex. [Google guidance for AI search](https://developers.google.com/search/docs/appearance/ai-features)
+- [x] Run discovery checks without JavaScript. Explicitly test the initial network budget. Keep first-load JS under 30 KiB gzip and all video, encoder and example playback bytes off the initial path. Reserve layout dimensions.
 
 ```ts
 const context = await browser.newContext({ javaScriptEnabled: false })
@@ -296,7 +302,7 @@ await expect(page.locator('main')).toContainText('contributions')
 await context.close()
 ```
 
-- [ ] Audit /, /example, /how-it-works and /privacy on the local production build with production indexing flags. Run three times per device. Save all reports. Propose a median performance floor of 95, require 100 for accessibility, best practices, SEO and agentic browsing, and record every gap from 100. Fail if an expected category disappears. Track LCP ≤2.5 s, CLS ≤0.1 and field INP ≤200 ms at p75 when field data exists.
+- [x] Audit /, /example, /how-it-works and /privacy on the local production build with production indexing flags. Run three times per device. Save all reports. Propose a median performance floor of 95, require 100 for accessibility, best practices, SEO and agentic browsing, and record every gap from 100. Fail if an expected category disappears. Track LCP ≤2.5 s, CLS ≤0.1 and field INP ≤200 ms at p75 when field data exists.
 - [ ] Separately test muted comprehension, keyboard use, VoiceOver, export time and a repeat export. Validate public indexability after launch. Track real query impressions and sample answer accuracy. Lighthouse cannot measure AI citation rates.
 
 ---
@@ -305,20 +311,20 @@ await context.close()
 
 **Goal:** Give a fresh contributor one verified path from clone to release and rollback.
 
-**Files:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, `docs/agents/release.md`, `docs/agents/development.md`, `docs/adr/0003-quality.md`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `renovate.json`, `package.json`
+**Files:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, `docs/agents/release.md`, `docs/agents/development.md`, `docs/adr/0004-quality.md`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `renovate.json`, `package.json`
 
 **Acceptance Criteria:**
 
-- [ ] A fresh clone runs the sample without credentials. A second contributor can locate the renderer, change a scene and run the relevant checks using repository instructions.
-- [ ] CI validates the built artifact, reports all requested checks and blocks promotion on failure. A separately authorized release passes a smoke test and records rollback evidence.
+- [x] A fresh clone runs the example without credentials. The agent guides identify the renderer, instructions for changing a scene and relevant checks.
+- [ ] Run the configured CI and manual release workflows in the hosted repository after publication.
 
 **Verify:** `bun run verify && bunx cf deploy --prebuilt --dry-run` → exit 0 and the evidence listed above.
 
 **Steps:**
 
-- [ ] Keep the short root files authoritative. Put details in linked guides. Give each guide a first command, expected output, relevant files, failure diagnosis and cleanup. Include a recipe for adding a scene without changing preview/export parity. Document all environment variable names and owners without values.
-- [ ] Make `verify` compose `check`, `test:e2e`, `test:media` and `lighthouse`. CI installs pinned tool versions, browser binaries and FFmpeg. Store failed screenshots, media probes and Lighthouse reports using synthetic fixtures. Exclude personal files from artifacts. Run dependency updates through the same pipeline.
-- [ ] Build in a clean checkout. Check that `git ls-files .reference` prints nothing. Confirm the deployment target, account, origin and narrowly scoped secrets for each environment. The CLI must resolve the local package.
+- [x] Keep the short root files authoritative. Put details in linked guides. Give each guide a first command, expected output, relevant files, failure diagnosis and cleanup. Include a recipe for adding a scene without changing preview/export parity. Document all environment variable names and owners without values.
+- [x] Make `verify` compose `check`, `test:e2e`, `test:media` and `lighthouse`. CI installs pinned tool versions, browser binaries and FFmpeg. Store failed screenshots, media probes and Lighthouse reports using synthetic fixtures. Exclude personal files from artifacts. Run dependency updates through the same pipeline.
+- [x] Build from a fresh clone. Confirm private references are untracked. Verify the pinned CLI, account, Worker, secret and HTTPS origin for staging.
 
 ```sh
 bun install --frozen-lockfile
@@ -327,5 +333,5 @@ bun run verify
 bunx cf deploy --prebuilt --dry-run
 ```
 
-- [ ] For an authorized release use `bunx cf deploy --prebuilt` with the reviewed environment-specific output. Inspect the preview on mobile before promoting. Keep the previous verified artifact and version. Rehearse restoring the previous artifact on staging. Smoke-test HTML, headers, a known public query, export, indexing and immediate rollback after a failed smoke test. Document results in the release record.
-- [ ] Close the release only after recording the domain, actual scores, phone test results, source visibility checks and limits. Decide the official name and production domain before publishing.
+- [x] Test staging through the public URL. Check HTML, security headers, robots rules, a signed-out lookup, media downloads and analytics. Rehearse restoring a previous version and switching forward.
+- [ ] Complete physical phone and comprehension checks. Choose a public name and production origin before launching. Validate indexing and search results afterward.

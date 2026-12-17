@@ -1,30 +1,41 @@
 # Working on RetroGH
 
-Start with [README.md](README.md). Read [CONTEXT.md](CONTEXT.md) for the meaning of each number. Use [DESIGN.md](DESIGN.md) for visual decisions.
+Make a 15-second story from a validated calendar. Someone unfamiliar with GitHub should understand it with the sound off.
 
-- Use English, strict TypeScript, Bun and the committed bun.lock. Keep modules in their feature folder.
-- Run `bun install --frozen-lockfile` on a fresh checkout. Use `bun run dev` for local work.
-- Run `bun run check` before review. Use `bun run format` to fix formatting.
-- Test observable behavior with synthetic calendars. Keep personal files, exports and credentials out of Git.
-- Serve public copy as static HTML. Load the renderer and encoder on demand.
-- Keep the entire date series on the device after lookup. Imported data stays local.
-- Use `bunx cf` for Cloudflare. Only deploy when requested. Confirm the target and inspect the dry run first.
-- Stage specific paths only. Preserve unrelated edits and omit attribution footers.
+## Start here
+
+1. Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for the numbers.
+2. Check `git status --short`. Preserve unrelated files. Use English and strict TypeScript.
+3. Run `bun install --frozen-lockfile` on a fresh checkout. Start `bun run dev` and open `/example`. No secrets are needed.
+4. Read the guide for your task. Reproduce the issue with a synthetic example before editing.
+
+| Task                              | Start in                                    | Guide                                     |
+| --------------------------------- | ------------------------------------------- | ----------------------------------------- |
+| Toolchain, local server, Docker   | `package.json`, `astro.config.ts`           | [Development](docs/agents/development.md) |
+| Lookup, import or calendar counts | `src/calendar/`, `src/server/github.ts`     | [GitHub](docs/agents/github.md)           |
+| Story, soundtrack, MP4            | `src/story/render.ts`, `src/export/mp4.ts`  | [Video](docs/agents/video.md)             |
+| Form, player or visual direction  | `src/ui/`, `src/styles/`                    | [Design](DESIGN.md)                       |
+| Metadata, access and speed        | `src/layouts/`, `src/pages/`                | [Quality](docs/agents/quality.md)         |
+| Public events                     | `src/analytics/`, `src/server/posthog.ts`   | [PostHog](docs/agents/analytics.md)       |
+| Staging, production or recovery   | `cloudflare.config.ts`, `scripts/deploy.ts` | [Release](docs/agents/release.md)         |
+
+## Constraints
+
+- Keep one Bun package and the checked-in lockfile. Use `bunx cf` for Cloudflare.
+- Keep public answers in HTML. Load the renderer on demand and the encoder on save.
+- Use one drawing function for a given frame in preview and export. Keep motion deterministic.
+- Preserve the approved Skyline option. Update the transcript, thumbnails and tests with a new style.
+- Keep imported dates and completed videos on the device. Never put identity or calendar data into a URL or event.
+- Exclude real calendars, recordings, tokens and local environments from Git, Docker, logs and CI artifacts.
+- Use `src/config/site.ts` for the working brand. Until a name and domain are confirmed, use staging.
+- Publish only when authorized. Check the target, inspect the dry run and record the previous version.
+
+## Verify
+
+Use `bun run format`, then `bun run check`. Run relevant browser or media tests after building. Run `bun run verify` before release. Include what you tested, what failed and any remaining manual checks. Stage explicit paths only. Keep commits free of attribution footers.
 
 <!-- posthog:setup:start -->
 
-## PostHog
-
-This folder sends data to PostHog project 294719 on https://us.posthog.com, set in `posthog.json`. Start PostHog tasks with these commands:
-
-- Adding tracking for a new feature: `hog skills read instrument-product-analytics`
-- Feature flags and experiments: `hog skills read instrument-feature-flags`, `hog skills read instrument-experiments`
-- Debugging errors (error tracking): `hog skills read instrument-error-tracking`
-- Logs, metrics, and tracing (APM): `hog skills read instrument-logs`, `hog skills search metrics`, `hog skills read instrument-tracing`
-- Querying data from other tools (data warehouse): `hog skills read instrument-data-warehouse`
-- Tracking how agents use an MCP server (MCP analytics): `hog skills read instrument-mcp-analytics`
-- Checking metrics or answering product questions: `hog query run "<HogQL>"` (see `hog skills search query data` for how to write HogQL)
-- Sending PostHog's browser requests through the app's own domain (reverse proxy): `hog skills read instrument-reverse-proxy`
-- Anything else: `hog skills search <keywords>`
+The local Hog CLI targets project 294719. Check `hog --no-telemetry setup status` first. Read the [event contract](docs/agents/analytics.md) before changing instrumentation.
 
 <!-- posthog:setup:end -->

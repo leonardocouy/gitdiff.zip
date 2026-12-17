@@ -1,0 +1,68 @@
+# Release and recover a Worker
+
+Start with `bun run verify` on a clean local build. Read the [quality checks](quality.md) and confirm authorization for the target. Staging is public to anyone with the URL. Its pages and robots rules discourage indexing.
+
+## Targets
+
+| Target     | Worker                   | Configuration                                                 |
+| ---------- | ------------------------ | ------------------------------------------------------------- |
+| Local      | Loopback preview         | No secrets. Local audits allow indexing.                      |
+| Staging    | `github-wrapped-preview` | HTTPS origin, `noindex` and staging events.                   |
+| Production | `github-wrapped`         | Approved HTTPS origin, crawlable pages and production events. |
+
+Use `src/config/deployment.ts` and `cloudflare.config.ts` as the source of truth. Before production, confirm the name, origin, routing and [phone results](video.md#phone-release-checks). A site URL configures metadata and origin checks. It does not attach a DNS route.
+
+| Setting                                         | Owner and purpose                                                                                                                                      |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DEPLOY_TARGET`                                 | Release operator or workflow input. Choose staging or production explicitly.                                                                           |
+| `SITE_URL`                                      | Release operator or environment variable in GitHub Actions. Use the exact HTTPS origin.                                                                |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Protected deployment environment for CI. Use the intended account and minimum Worker release permissions. Local users can use their authenticated CLI. |
+| `POSTHOG_PROJECT_TOKEN`                         | Worker secret from the release environment. Local deployment can read the linked project through Hog.                                                  |
+| `RETROGH_INGEST_KEY`                            | Internal to the deployment child process. Keep only the placeholder in `scripts/worker-secrets.env`.                                                   |
+| `BASE_URL`                                      | Browser test runner. The preview runner and smoke script set it.                                                                                       |
+| `PORT`                                          | Optional local Compose port.                                                                                                                           |
+
+## Staging
+
+```sh
+export DEPLOY_TARGET=staging
+export SITE_URL=https://github-wrapped-preview.leofcouy.workers.dev
+bunx cf --version
+worker=$(bun scripts/target.ts)
+bunx cf workers deployments list --worker "$worker" | jq '.deployments[0] | {created_on,versions}'
+bun run check
+bun run test:e2e
+bun run test:media
+bun run deploy --from-hog
+```
+
+Verify a local, pinned CLI. Record the current 100% version as `PREVIOUS`. A first deployment has no rollback target. Stop if another release or a traffic split is active. Review the Worker name, canonical URL, rate limits, assets and hidden secret. Never paste credential values.
+
+```sh
+bun run deploy --from-hog --publish
+bun run smoke
+```
+
+Use the same checkout and prebuilt output for both steps. The deployment script rejects mismatched targets. It uses `bunx cf deploy --prebuilt` and defaults to a dry run. Omit `--from-hog` when the release environment supplies the secret. Only the deployment step needs credentials.
+
+Check all four public routes, the example with sound, a signed-out public lookup, the downloaded MP4 and [staging events](analytics.md). The smoke test uses a public fixture and disables analytics in production. Before lookup, the test compares the deployed pages and files with `index.html`, `example.html` and `_astro/*` in the same prebuilt output. A dropped connection gets two retries. Chrome also checks the page bytes and form readiness before submitting. Any lasting difference fails the check.
+
+During the rehearsal, a new page reached the edge before its script. Read the [Cloudflare version skew guide](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/) and [Vite guidance for dynamic imports](https://vite.dev/guide/build#load-error-handling). If the form stays disabled, check its module request. Keep the last verified build and version until checks pass.
+
+## Restore an existing version
+
+Use the verified version from this Worker. Inspect current traffic first to avoid overwriting a later release. If the prior secret or bindings are incompatible, resolve the difference before recovery. Do not bypass deployment checks.
+
+```sh
+bunx cf workers deployments list --worker "$worker" | jq '.deployments[0].versions'
+versions=$(jq -cn --arg id "${PREVIOUS:?Supply the verified version}" '[{version_id:$id,percentage:100}]')
+bunx cf workers deployments create --worker "$worker" --strategy percentage --versions "$versions" --dry-run
+```
+
+After reviewing the target and version, repeat the last command without `--dry-run`. Recheck traffic. For every switch, run the smoke test against the build for that version and origin. Record versions, source revisions, time and result. For a rehearsal, restore the new verified version and check again. Unset release variables before local Lighthouse checks.
+
+## Repository workflow
+
+`.github/workflows/ci.yml` checks pull requests and main. The manual release workflow verifies the local build first. It builds again for the selected environment, reads the previous version and publishes the reviewed output. A failed smoke test requests restoration when a previous 100% version exists.
+
+Before using hosted Actions, configure environment protection, variables and secrets for each target. Inspect deployment state after any failure. CI cannot prove device sharing or search visibility.
