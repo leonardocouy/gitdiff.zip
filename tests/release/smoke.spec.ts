@@ -1,3 +1,4 @@
+import { hash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { inspectVideo } from '../../scripts/inspect-video'
@@ -12,42 +13,45 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
   if (!target.deployed) throw new Error('Set DEPLOY_TARGET and SITE_URL for the deployed Worker.')
   const origin = target.origin
   const assets = '.cloudflare/output/v1/workers/default/assets/'
+  const home = await readFile(assets + 'index.html')
   const files = [
-    'index.html',
     'example.html',
+    'story.m4a',
     ...(await readdir(assets + '_astro')).map((file) => '_astro/' + file),
+    ...(await readdir(assets + 'music')).map((file) => 'music/' + file),
   ]
   const expected = await Promise.all(
     files.map(async (file) => ({
-      path: file === 'index.html' ? '/' : '/' + file.replace(/\.html$/, ''),
-      bytes: await readFile(assets + file),
+      path: '/' + file.replace(/\.html$/, ''),
+      digest: hash('sha256', await readFile(assets + file)),
     })),
   )
-  // HTML can switch versions before its lazy chunks reach the same edge.
-  await expect
-    .poll(
-      async () => {
-        const mismatches = await Promise.all(
-          expected.map(async ({ path, bytes }) => {
-            const response = await request.get(origin + path, {
-              maxRedirects: 0,
-              maxRetries: 2,
-              timeout: 10000,
-            })
-            const match = response.ok() && bytes.equals(await response.body())
-            await response.dispose()
-            return match ? null : path
-          }),
-        )
-        return mismatches.filter(Boolean)
-      },
-      {
-        timeout: 90000,
-        intervals: [1000, 2000, 4000],
-        message: 'Waiting for exact release assets',
-      },
-    )
-    .toEqual([])
+  if (target.production)
+    await page.addInitScript(() => Object.defineProperty(navigator, 'doNotTrack', { value: '1' }))
+
+  // Check the same browser connection that will import the renderer and encoder.
+  await expect(async () => {
+    const response = await page.goto(origin + '/', { timeout: 15000 })
+    expect(response?.ok()).toBe(true)
+    expect(home.equals(await response!.body()), 'Chrome received stale HTML').toBe(true)
+    await expect(page.getByRole('button', { name: 'Make my video' })).toBeEnabled()
+    const mismatches = await page.evaluate(async (files) => {
+      const results = await Promise.all(
+        files.map(async ({ path, digest }) => {
+          const asset = await fetch(path, {
+            cache: 'reload',
+            redirect: 'error',
+            signal: AbortSignal.timeout(10000),
+          })
+          if (!asset.ok) return path + ' ' + asset.status
+          const data = await crypto.subtle.digest('SHA-256', await asset.arrayBuffer())
+          return new Uint8Array(data).toHex() === digest ? null : path
+        }),
+      )
+      return results.filter(Boolean)
+    }, expected)
+    expect(mismatches, 'Waiting for exact release assets').toEqual([])
+  }).toPass({ timeout: 110000, intervals: [1000, 2000, 4000] })
   const robots = await (await request.get(origin + '/robots.txt')).text()
   expect(robots.includes('Allow: /')).toBe(target.production)
   const sitemap = await (await request.get(origin + '/sitemap-0.xml')).text()
@@ -68,8 +72,6 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
   expect(invalid.headers()['cache-control']).toBe('private, no-store')
   const received: string[] = []
   const responses: Promise<number>[] = []
-  if (target.production)
-    await page.addInitScript(() => Object.defineProperty(navigator, 'doNotTrack', { value: '1' }))
   page.on('request', (request) => {
     if (request.url() === origin + '/api/event') {
       const data = request.postDataJSON()
@@ -78,14 +80,6 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
       responses.push(request.response().then((response) => response?.status() ?? 0))
     }
   })
-  // Chrome can reach a different edge from the release runner's HTTP client.
-  const home = expected.find(({ path }) => path === '/')!
-  await expect(async () => {
-    const response = await page.goto(origin + '/', { timeout: 15000 })
-    expect(response?.ok()).toBe(true)
-    expect(home.bytes.equals(await response!.body()), 'Chrome received stale HTML').toBe(true)
-    await expect(page.getByRole('button', { name: 'Make my video' })).toBeEnabled()
-  }).toPass({ timeout: 60000, intervals: [1000, 2000, 4000] })
   await page.getByLabel('GitHub username').fill('torvalds')
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
   const activity = page.waitForResponse('**/api/calendar', { timeout: 20000 })
@@ -95,8 +89,11 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
     timeout: 15000,
   })
   await page.getByRole('button', { name: 'Save MP4' }).click()
-  const pending = page.waitForEvent('download', { timeout: 85000 })
-  await page.getByRole('link', { name: 'Download MP4' }).click({ timeout: 85000 })
+  const result = page.getByRole('status')
+  await expect(result).not.toHaveText('Creating your MP4…', { timeout: 85000 })
+  await expect(result).toHaveText('Your video is ready.')
+  const pending = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download MP4' }).click()
   const file = await pending
   try {
     inspectVideo(await file.path(), 'skyline')

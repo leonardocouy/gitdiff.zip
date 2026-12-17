@@ -45,7 +45,7 @@ bun run smoke
 
 Use the same checkout and prebuilt output for both steps. The deployment script rejects mismatched targets. It uses `bunx cf deploy --prebuilt` and defaults to a dry run. Omit `--from-hog` when the release environment supplies the secret. Only the deployment step needs credentials.
 
-Check all four public routes, the example with sound, a signed-out public lookup, the downloaded MP4 and [staging events](analytics.md). The smoke test uses a public fixture and disables analytics in production. Before lookup, the test compares the deployed pages and files with `index.html`, `example.html` and `_astro/*` in the same prebuilt output. A dropped connection gets two retries. Chrome also checks the page bytes and form readiness before submitting. Any lasting difference fails the check.
+Check all four public routes, the example with sound, a signed-out public lookup, the downloaded MP4 and [staging events](analytics.md). The smoke test uses a public fixture and disables analytics in production. Before lookup, Chrome compares the deployed pages, scripts, fonts and audio with `index.html`, `example.html`, `_astro/*`, `music/*` and `story.m4a` in the same prebuilt output. It waits for matching content and an enabled form. Any lasting difference fails the check. The lookup and export each run once.
 
 During the rehearsal, a new page reached the edge before its script. Read the [Cloudflare version skew guide](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/) and [Vite guidance for dynamic imports](https://vite.dev/guide/build#load-error-handling). If the form stays disabled, check its module request. Keep the last verified build and version until checks pass.
 
