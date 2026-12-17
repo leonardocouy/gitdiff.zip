@@ -1,0 +1,7 @@
+{
+  "host": "https://us.posthog.com",
+  "projectId": 294719,
+  "cli": {
+    "telemetry": false
+  }
+}

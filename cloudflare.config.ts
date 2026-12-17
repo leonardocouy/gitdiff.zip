@@ -8,7 +8,13 @@ export default defineConfig({
     compatibilityDate: '2026-12-17',
     entrypoint: '@astrojs/cloudflare/entrypoints/server',
     workersDev: true,
+    compatibilityFlags: ['nodejs_compat'],
     env: {
+      ...(target.deployed ? { POSTHOG_PROJECT_TOKEN: bindings.secret() } : {}),
+      EVENT_LIMIT: bindings.rateLimit({
+        namespace: target.indexable ? '87043' : '87044',
+        simple: { limit: 100, period: 60 },
+      }),
       CALENDAR_LIMIT: bindings.rateLimit({
         namespace: target.indexable ? '87041' : '87042',
         simple: { limit: 20, period: 60 },

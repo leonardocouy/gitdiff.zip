@@ -6,14 +6,14 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "typecheck": "astro check",
+    "typecheck": "bunx cf workers types && astro check",
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "bun test tests/unit",
     "calendar": "bun scripts/export-calendar.ts",
     "test:media": "playwright test --project media",
-    "test:e2e": "playwright test --project chromium",
+    "test:e2e": "playwright test --project chromium --project webkit",
     "check": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {

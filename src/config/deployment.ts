@@ -7,6 +7,7 @@ export function deployment(target = 'local', siteUrl?: string) {
   }
   return {
     origin: url.origin,
+    deployed: target !== 'local',
     indexable: target === 'production',
     worker: target === 'production' ? 'github-wrapped' : 'github-wrapped-preview',
   }
