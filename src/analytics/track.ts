@@ -15,7 +15,7 @@ export function track(event: EventName) {
     headers: { 'Content-Type': 'application/json' },
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
-    body: JSON.stringify({ event, visit }),
+    body: JSON.stringify({ event, visit, at: Date.now() }),
     keepalive: true,
   }).catch(() => {})
 }

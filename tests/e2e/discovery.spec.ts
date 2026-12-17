@@ -73,7 +73,12 @@ test('rejects cross-origin requests and extra event fields', async ({ request, b
   expect(invalid.headers()['cache-control']).toBe('private, no-store')
   const response = await request.post('/api/event', {
     headers: { origin: baseURL! },
-    data: { event: 'export_completed', visit: crypto.randomUUID(), email: 'unexpected' },
+    data: {
+      event: 'export_completed',
+      visit: crypto.randomUUID(),
+      at: Date.now(),
+      email: 'unexpected',
+    },
   })
   expect(response.status()).toBe(400)
 })

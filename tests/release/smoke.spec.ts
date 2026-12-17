@@ -45,7 +45,7 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
   page.on('request', (request) => {
     if (request.url() === origin + '/api/event') {
       const data = request.postDataJSON()
-      expect(Object.keys(data).sort()).toEqual(['event', 'visit'])
+      expect(Object.keys(data).sort()).toEqual(['at', 'event', 'visit'])
       received.push(data.event)
       responses.push(request.response().then((response) => response?.status() ?? 0))
     }

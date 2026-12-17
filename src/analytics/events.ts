@@ -16,19 +16,22 @@ const events = [
 ] as const
 
 export type EventName = (typeof events)[number]
-export type VisitEvent = { event: EventName; visit: string }
+export type VisitEvent = { event: EventName; visit: string; at: number }
 
 export function readEvent(input: unknown): VisitEvent | null {
-  if (!isRecord(input) || Object.keys(input).length !== 2) return null
+  if (!isRecord(input) || Object.keys(input).length !== 3) return null
   const event = events.find((name) => name === input.event)
-  const visit = input.visit
+  const { visit, at } = input
   if (
     !event ||
+    typeof at !== 'number' ||
+    !Number.isSafeInteger(at) ||
+    Math.abs(Date.now() - at) > 60_000 ||
     typeof visit !== 'string' ||
     !/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(visit)
   )
     return null
-  return { event, visit }
+  return { event, visit, at }
 }
 
 export function canMeasure(

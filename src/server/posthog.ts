@@ -1,7 +1,7 @@
 import { PostHog } from 'posthog-node'
 import type { VisitEvent } from '../analytics/events'
 
-export async function capture(token: string, { event, visit }: VisitEvent) {
+export async function capture(token: string, { event, visit, at }: VisitEvent) {
   const client = new PostHog(token, {
     host: 'https://us.i.posthog.com',
     disableGeoip: true,
@@ -13,6 +13,7 @@ export async function capture(token: string, { event, visit }: VisitEvent) {
   await client.captureImmediate({
     event,
     distinctId: visit,
+    timestamp: new Date(at),
     options: { process_person_profile: false },
     properties: { environment: import.meta.env.PRODUCTION ? 'production' : 'staging' },
   })
