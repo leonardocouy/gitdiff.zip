@@ -91,7 +91,7 @@ export function player(story: Story, signal: AbortSignal) {
     if (signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return
     pause()
     if (!draw) loading = undefined
-    result.textContent = 'Could not play this preview. Check your connection and try again.'
+    result.textContent = 'Could not play this preview. Check your connection and reload the page.'
   }
   function start() {
     listen.hidden = true

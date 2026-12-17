@@ -168,7 +168,7 @@ export async function review(
           measure(unsupported ? 'export_unsupported' : 'export_failed')
           result.textContent = unsupported
             ? error.message
-            : 'Could not save the video. Close other apps and try again.'
+            : 'Could not save the video. Try again or reload the page.'
         }
       } finally {
         if (!listeners.signal.aborted) {

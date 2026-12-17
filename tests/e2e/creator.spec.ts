@@ -103,3 +103,13 @@ test('a missing encoder keeps the transcript and preview intact', async ({ page 
   await expect(page.getByText('Video transcript')).toBeVisible()
   await expect(page.getByRole('slider')).toBeVisible()
 })
+
+test('a retired editor chunk leaves the form intact with reload instructions', async ({ page }) => {
+  await page.route('**/api/calendar', (route) => route.fulfill({ json: profile }))
+  await page.route('**/review.*.js', (route) => route.fulfill({ status: 404 }))
+  await enterProfile(page)
+  await page.getByRole('button', { name: 'Make my video' }).click()
+  await expect(page.getByRole('alert')).toContainText(/reload the page/i)
+  await expect(page.getByLabel('GitHub username')).toHaveValue('octocat')
+  await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2025')
+})

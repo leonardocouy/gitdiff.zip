@@ -1,3 +1,4 @@
+import { readFile, readdir } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { inspectVideo } from '../../scripts/inspect-video'
 import { deployment } from '../../src/config/deployment'
@@ -6,20 +7,47 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
   page,
   request,
 }) => {
-  test.setTimeout(240000)
+  test.setTimeout(330000)
   const target = deployment(process.env.DEPLOY_TARGET, process.env.SITE_URL)
   if (!target.deployed) throw new Error('Set DEPLOY_TARGET and SITE_URL for the deployed Worker.')
   const origin = target.origin
-  // New workers.dev routes can briefly return 1042 while the route propagates.
+  const assets = '.cloudflare/output/v1/workers/default/assets/'
+  const files = [
+    'index.html',
+    'example.html',
+    ...(await readdir(assets + '_astro')).map((file) => '_astro/' + file),
+  ]
+  const expected = await Promise.all(
+    files.map(async (file) => ({
+      path: file === 'index.html' ? '/' : '/' + file.replace(/\.html$/, ''),
+      bytes: await readFile(assets + file),
+    })),
+  )
+  // HTML can switch versions before its lazy chunks reach the same edge.
   await expect
     .poll(
       async () => {
-        const response = await request.get(origin + '/')
-        return response.status() === 404 && (await response.text()).includes('1042')
+        const mismatches = await Promise.all(
+          expected.map(async ({ path, bytes }) => {
+            const response = await request.get(origin + path, {
+              maxRedirects: 0,
+              maxRetries: 2,
+              timeout: 10000,
+            })
+            const match = response.ok() && bytes.equals(await response.body())
+            await response.dispose()
+            return match ? null : path
+          }),
+        )
+        return mismatches.filter(Boolean)
       },
-      { timeout: 120000, intervals: [1000, 2000, 4000] },
+      {
+        timeout: 90000,
+        intervals: [1000, 2000, 4000],
+        message: 'Waiting for exact release assets',
+      },
     )
-    .toBe(false)
+    .toEqual([])
   const robots = await (await request.get(origin + '/robots.txt')).text()
   expect(robots.includes('Allow: /')).toBe(target.production)
   const sitemap = await (await request.get(origin + '/sitemap-0.xml')).text()
@@ -50,10 +78,16 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
       responses.push(request.response().then((response) => response?.status() ?? 0))
     }
   })
-  await page.goto(origin + '/')
+  // Chrome can reach a different edge from the release runner's HTTP client.
+  const home = expected.find(({ path }) => path === '/')!
+  await expect(async () => {
+    const response = await page.goto(origin + '/', { timeout: 15000 })
+    expect(response?.ok()).toBe(true)
+    expect(home.bytes.equals(await response!.body()), 'Chrome received stale HTML').toBe(true)
+    await expect(page.getByRole('button', { name: 'Make my video' })).toBeEnabled()
+  }).toPass({ timeout: 60000, intervals: [1000, 2000, 4000] })
   await page.getByLabel('GitHub username').fill('torvalds')
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
-  await expect(page.getByRole('button', { name: 'Make my video' })).toBeEnabled({ timeout: 15000 })
   const activity = page.waitForResponse('**/api/calendar', { timeout: 20000 })
   await page.getByRole('button', { name: 'Make my video' }).click()
   expect((await activity).status()).toBe(200)

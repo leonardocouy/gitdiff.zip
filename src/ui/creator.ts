@@ -179,7 +179,7 @@ form.onsubmit = async (event) => {
     if (!importing) track('recap_ready')
   } catch {
     if (signal.aborted) return
-    error.textContent = 'Could not load the video preview. Check your connection and try again.'
+    error.textContent = 'Could not load the editor. Check your connection and reload the page.'
     busy(false)
   }
 }
