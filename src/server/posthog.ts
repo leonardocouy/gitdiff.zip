@@ -14,7 +14,7 @@ export async function capture(token: string, { event, visit, at }: VisitEvent) {
     event,
     distinctId: visit,
     timestamp: new Date(at),
-    options: { process_person_profile: false },
+    options: { process_person_profile: false, disable_skew_correction: true },
     properties: { environment: import.meta.env.PRODUCTION ? 'production' : 'staging' },
   })
 }

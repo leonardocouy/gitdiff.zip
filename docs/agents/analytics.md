@@ -2,6 +2,8 @@
 
 Run `hog --no-telemetry setup status`. Expect a connected CLI linked by `posthog.json` to the RetroGH project. Use `hog --no-telemetry setup` only when the local checkout is unlinked. Confirm project 294719 in the US region. Never print a project response containing keys.
 
+The staging smoke test prints UTC action times in event order. Match each timestamp to the stored event to the millisecond. Keep the one-minute check in the Worker. It bounds the client time before the SDK disables [PostHog clock correction](https://posthog.com/docs/api/capture-v1#event-options).
+
 ## Event contract
 
 The browser sends `event`, `at` and `visit` to `POST /api/event`. A visit is one random UUID per page load. The timestamp preserves action order across concurrent requests. The Worker accepts times within one minute of its clock and sets the environment.

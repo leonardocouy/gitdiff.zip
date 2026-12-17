@@ -71,12 +71,14 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
   expect(invalid.status()).toBe(400)
   expect(invalid.headers()['cache-control']).toBe('private, no-store')
   const received: string[] = []
+  const actionTimes: string[] = []
   const responses: Promise<number>[] = []
   page.on('request', (request) => {
     if (request.url() === origin + '/api/event') {
       const data = request.postDataJSON()
       expect(Object.keys(data).sort()).toEqual(['at', 'event', 'visit'])
       received.push(data.event)
+      actionTimes.push(new Date(data.at).toISOString())
       responses.push(request.response().then((response) => response?.status() ?? 0))
     }
   })
@@ -110,5 +112,6 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
       'download_requested',
     ])
     expect(await Promise.all(responses)).toEqual(received.map(() => 202))
+    console.info('Staging actions in UTC', JSON.stringify(actionTimes))
   } else expect(received).toEqual([])
 })
