@@ -50,6 +50,7 @@ The full suite also needs Chrome, FFmpeg and FFprobe. On a compatible Mac run `b
 
 - [Agent entry point](AGENTS.md) · [Terms](CONTEXT.md) · [Visual direction](DESIGN.md)
 - [Calendars](docs/agents/github.md) · [Animation and audio](docs/agents/video.md) · [Analytics](docs/agents/analytics.md)
+- [Staging test results](docs/releases/2026-12-17.md)
 - [Cloudflare release and rollback](docs/agents/release.md) · [Architecture decisions](docs/adr/) · [Third-party notices](public/licenses.txt)
 
 This is an independent project. GitHub does not sponsor it.

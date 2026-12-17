@@ -2,6 +2,8 @@
 
 Start with `bun run verify` on a clean local build. Read the [quality checks](quality.md) and confirm authorization for the target. Staging is public to anyone with the URL. Its pages and robots rules discourage indexing.
 
+See the [December 17 staging report](../releases/2026-12-17.md) for measured results and version history. Read current traffic from Cloudflare before any switch.
+
 ## Targets
 
 | Target     | Worker                   | Configuration                                                 |

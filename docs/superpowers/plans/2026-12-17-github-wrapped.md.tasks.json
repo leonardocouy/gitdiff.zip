@@ -48,7 +48,7 @@
         4
       ],
       "description": "See the plan under Task 5 for the steps, files and verification command.",
-      "evidence": "46 Chrome and WebKit checks cover 320–1440 CSS pixels, doubled text, reduced motion, keyboard access, axe, missing scripts and mix selection. Simulated file sharing covers cancellation. Physical sharing is part of task 2."
+      "evidence": "60 Chrome and WebKit checks including delayed font and renderer, pending encoder cancellation, keyboard selection, sparse December frames and a 54-week leap year. Native file sharing used a simulated device response. Physical checks remain in task 2."
     },
     {
       "id": 6,
@@ -58,7 +58,7 @@
         5
       ],
       "description": "See the plan under Task 6 for the steps, files and verification command.",
-      "evidence": "36 Chrome and WebKit checks including no-JS content, URLs and initial script budget passed. 24 local Lighthouse runs, median 100 across routes and device modes. One mobile example performance run of 94 led to skipping duplicate frame draws. Repeat the full suite on the final checkout."
+      "evidence": "Revision 2508835 passed 24 local Lighthouse runs at 100 in every category. Maximum LCP 1,827 ms and maximum CLS under 0.001. Search performance, VoiceOver and a muted comprehension check require real-world validation."
     },
     {
       "id": 7,
@@ -68,8 +68,8 @@
         6
       ],
       "description": "See the plan under Task 7 for the steps, files and verification command.",
-      "evidence": "Cloudflare staging served all four pages and exported a real public calendar. Five anonymous events arrived in order. Restored and rechecked versions 5bb3974c and aaf33c01. Manual hosting and production checks remain."
+      "evidence": "Revision 2508835 is on Cloudflare staging. A clean checkout passed the full suite, native development and Docker. Rehearsed rollback and restoration with real MP4 exports. Verified 18 additional checks against deployed styles and the PostHog event sequence. See docs/releases/2026-12-17.md. Production identity, hosted workflows and real-device checks remain open."
     }
   ],
-  "lastUpdated": "2026-12-17T20:35:58.451923+00:00"
+  "lastUpdated": "2026-12-17T21:00:47.840537+00:00"
 }
