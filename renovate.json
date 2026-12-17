@@ -1,0 +1,28 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":pinVersions", "helpers:pinGitHubActionDigests"],
+  "schedule": ["before 6am on monday"],
+  "timezone": "America/Sao_Paulo",
+  "rangeStrategy": "pin",
+  "packageRules": [
+    {
+      "groupName": "Astro and Cloudflare",
+      "matchPackageNames": ["astro", "@astrojs/**", "cf"]
+    },
+    {
+      "groupName": "Quality tooling",
+      "matchPackageNames": [
+        "@playwright/test",
+        "@axe-core/playwright",
+        "lighthouse",
+        "chrome-launcher",
+        "oxfmt",
+        "oxlint"
+      ]
+    },
+    {
+      "groupName": "Bun runtime",
+      "matchPackageNames": ["bun", "@types/bun", "oven/bun"]
+    }
+  ]
+}

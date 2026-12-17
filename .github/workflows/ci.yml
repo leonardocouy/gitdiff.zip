@@ -1,0 +1,48 @@
+name: Verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/toolchain
+      - name: Check generated credits
+        run: |
+          bun run licenses
+          git diff --exit-code -- public/licenses.txt
+      - name: Test the production build and measure all pages
+        run: bun run verify
+      - name: Inspect the prebuilt Worker
+        run: bunx cf deploy --prebuilt --dry-run
+      - name: Collect local reports on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: synthetic-checks
+          retention-days: 7
+          include-hidden-files: true
+          if-no-files-found: ignore
+          path: |
+            .lighthouse/*.html
+            .lighthouse/results.json
+            test-results/
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --wait
+      - run: curl -fsS http://127.0.0.1:4321/ -o /dev/null
+      - if: always()
+        run: docker compose down
