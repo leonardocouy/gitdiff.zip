@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { inspectVideo } from '../../scripts/inspect-video'
 import { openReview } from '../fixtures/profile'
 
-test('cancelled native sharing preserves the file until the profile changes', async ({ page }) => {
+test('cancelled native sharing preserves the file until the profile changes', async ({
+  page,
+}, testInfo) => {
   test.setTimeout(150000)
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'canShare', {
@@ -15,11 +18,17 @@ test('cancelled native sharing preserves the file until the profile changes', as
     })
   })
   await openReview(page)
+  await page.getByLabel('Soundtrack').selectOption('vinyl')
   await page.getByRole('button', { name: 'Save MP4' }).click()
   await page.getByRole('button', { name: 'Share', exact: true }).click({ timeout: 90000 })
   const download = page.getByRole('link', { name: 'Download MP4' })
   await expect(download).toBeVisible()
   await expect(page.getByText('Your video is ready.')).toBeVisible()
+  const saved = page.waitForEvent('download')
+  await download.click()
+  const mixed = testInfo.outputPath('custom.mp4')
+  await (await saved).saveAs(mixed)
+  inspectVideo(mixed, 'vinyl')
   const url = await download.getAttribute('href')
   await page.getByRole('button', { name: 'Change year' }).click()
   await expect(download).toHaveCount(0)

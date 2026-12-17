@@ -2,6 +2,7 @@
 import icons from '@primer/octicons'
 import { compose } from '../story/compose'
 import { exampleDays } from '../story/example'
+import { styles, posterPath } from '../story/styles'
 import { describe } from '../story/transcript'
 import { frames, width, height, duration } from '../story/timeline'
 
@@ -14,14 +15,51 @@ const info = example ? describe(compose(exampleDays())) : undefined
 
 <section id="review" class="stage" hidden={!example} aria-labelledby="review-title">
   <div class="review-copy">
-    <h1 id="review-title" tabindex="-1">
-      {example ? 'Example video' : 'Your video'}
-    </h1>
-    <p id="summary">{info?.total}</p>
-    <p class="period">
-      <span id="dates">{info?.dates}</span> ·{' '}
-      <span id="origin">{example ? 'Example data' : ''}</span>
-    </p>
+    <div class="review-heading">
+      <h1 id="review-title" tabindex="-1">
+        {example ? 'Example video' : 'Your video'}
+      </h1>
+      <p id="summary">{info?.total}</p>
+      <p class="period">
+        <span id="dates">{info?.dates}</span> ·{' '}
+        <span id="origin">{example ? 'Example data' : ''}</span>
+      </p>
+    </div>
+    <fieldset id="customize">
+      <legend class="sr-only">Customize video</legend>
+      <fieldset id="styles">
+        <legend>Style</legend>
+        <div class="style-options">
+          {styles.map((style, index) => (
+            <label class="style-option">
+              <input type="radio" value={style.id} name="style" checked={index === 0} />
+              <img
+                src={'/posters/' + style.id + '-thumb.webp'}
+                alt=""
+                loading={example ? 'eager' : 'lazy'}
+                width="160"
+                height="160"
+              />
+              <span>{style.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="music-choice">
+        <label for="track">Soundtrack</label>
+        <div class="control year">
+          <select id="track">
+            {styles.map((style) => (
+              <option value={style.id}>
+                {style.track} · {style.genre}
+              </option>
+            ))}
+            <option value="effects">Original effects only</option>
+          </select>
+          <Fragment set:html={icons['chevron-down'].toSVG({ height: 18 })} />
+        </div>
+      </div>
+    </fieldset>
     <div class="actions">
       <button class="primary" type="button" id="save" disabled>
         <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Save MP4
@@ -63,6 +101,20 @@ const info = example ? describe(compose(exampleDays())) : undefined
     >
       {info?.transcript}
     </canvas>
+    {example && (
+      <img
+        id="poster"
+        width="720"
+        height="1280"
+        fetchpriority="high"
+        src={posterPath('skyline')}
+        alt=""
+      />
+    )}
+    <button type="button" id="listen">
+      <Fragment set:html={icons['triangle-right'].toSVG({ height: 20 })} />
+      <span>Play with music</span>
+    </button>
     <div class="controls">
       <button type="button" id="play" aria-label="Play">
         <Fragment set:html={icons['triangle-right'].toSVG({ height: 24 })} />
@@ -77,11 +129,11 @@ const info = example ? describe(compose(exampleDays())) : undefined
         step="0.033333333"
         value="0"
       />
-      <button type="button" id="sound" aria-label="Unmute">
+      <button type="button" id="sound" aria-label="Mute" class="audible">
         <Fragment set:html={icons.mute.toSVG({ height: 21 })} />
         <Fragment set:html={icons.unmute.toSVG({ height: 21 })} />
       </button>
-      <audio id="mix" muted preload="none"></audio>
+      <audio id="mix" preload="none"></audio>
     </div>
   </div>
 </section>

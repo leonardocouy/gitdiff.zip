@@ -11,12 +11,15 @@ import {
   Output,
   Quality,
 } from 'mediabunny'
-import { createRenderer } from '../story/draw'
-import { duration, fps, frames, height, soundtrack, width } from '../story/timeline'
+import { createRenderer } from '../story/render'
+import { audioPath, type Style, type Soundtrack } from '../story/styles'
+import { duration, fps, frames, height, width } from '../story/timeline'
 import type { Story } from '../story/compose'
 
 export async function exportMovie(
   story: Story,
+  style: Style,
+  soundtrack: Soundtrack,
   signal: AbortSignal,
   onFrame: (frame: number) => void,
 ) {
@@ -31,14 +34,14 @@ export async function exportMovie(
     )
   }
   signal.throwIfAborted()
-  const response = await fetch(soundtrack, { signal })
+  const response = await fetch(audioPath(soundtrack), { signal })
   if (!response.ok) throw new Error('The sound mix could not load.')
   const input = new Input({
     formats: [MP4],
     source: new BufferSource(await response.arrayBuffer()),
   })
   const canvas = document.createElement('canvas')
-  const drawFrame = createRenderer(canvas, story)
+  const drawFrame = createRenderer(canvas, story, style)
   const target = new BufferTarget()
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target })
   try {
@@ -73,7 +76,9 @@ export async function exportMovie(
     await output.finalize()
     signal.throwIfAborted()
     if (!target.buffer) throw new Error('The video file is empty')
-    return new File([target.buffer], 'github-wrapped-' + story.year + '.mp4', { type: 'video/mp4' })
+    return new File([target.buffer], 'github-wrapped-' + story.year + '-' + style.id + '.mp4', {
+      type: 'video/mp4',
+    })
   } finally {
     input.dispose()
     canvas.width = canvas.height = 0

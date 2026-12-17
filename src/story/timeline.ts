@@ -3,7 +3,6 @@ export const height = 1920
 export const fps = 30
 export const duration = 15
 export const frames = fps * duration
-export const soundtrack = '/story.m4a'
 export const clamp = (value: number) => Math.max(0, Math.min(1, value))
 export const progress = (time: number, start: number, end: number) =>
   clamp((time - start) / (end - start))

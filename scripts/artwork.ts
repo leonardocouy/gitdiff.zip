@@ -1,5 +1,6 @@
 import { chromium } from '@playwright/test'
 import { site } from '../src/config/site'
+import { styles, posterPath } from '../src/story/styles'
 import { theme } from '../src/story/theme'
 
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -8,10 +9,11 @@ try {
   await page.goto('/example')
   await page.getByRole('button', { name: 'Save MP4' }).waitFor()
   await page.locator('#save:enabled').waitFor()
-  await page.getByRole('slider').press('End')
-  const images = await page.evaluate(
-    async ({ name, theme }) => {
-      await document.fonts.ready
+  for (const style of styles) {
+    await page.getByRole('radio', { name: style.name }).check()
+    await page.getByRole('slider').press('End')
+    await page.locator('#poster').waitFor({ state: 'hidden' })
+    const { cover, thumb } = await page.evaluate(({ id }) => {
       const frame = document.querySelector('canvas')!
       const poster = document.createElement('canvas')
       poster.width = 720
@@ -19,6 +21,27 @@ try {
       const p = poster.getContext('2d')!
       p.imageSmoothingQuality = 'high'
       p.drawImage(frame, 0, 0, 720, 1280)
+      const cover = poster.toDataURL('image/webp', 0.94)
+      poster.width = poster.height = 160
+      p.imageSmoothingQuality = 'high'
+      const edge = id === 'rally' ? 776 : 900
+      const start = id === 'skyline' ? 926 : id === 'rally' ? 961 : 852
+      p.drawImage(frame, (1080 - edge) / 2, start, edge, edge, 0, 0, 160, 160)
+      return { cover, thumb: poster.toDataURL('image/webp', 0.9) }
+    }, style)
+    await Bun.write('public' + posterPath(style.id), Buffer.from(cover.split(',')[1]!, 'base64'))
+    await Bun.write(
+      'public/posters/' + style.id + '-thumb.webp',
+      Buffer.from(thumb.split(',')[1]!, 'base64'),
+    )
+  }
+  await page.getByRole('radio', { name: 'Skyline' }).check()
+  await page.getByRole('slider').press('End')
+  await page.locator('#poster').waitFor({ state: 'hidden' })
+  const social = await page.evaluate(
+    async ({ name, theme }) => {
+      await document.fonts.ready
+      const frame = document.querySelector('canvas')!
       const hero = document.createElement('canvas')
       hero.width = 1200
       hero.height = 630
@@ -52,16 +75,11 @@ try {
       c.clip()
       c.imageSmoothingQuality = 'high'
       c.drawImage(frame, 775, 30, 321, 570)
-      return { poster: poster.toDataURL('image/webp', 0.95), social: hero.toDataURL('image/png') }
+      return hero.toDataURL('image/png')
     },
     { name: site.name, theme },
   )
-  for (const [file, data] of [
-    ['example.webp', images.poster],
-    ['social.png', images.social],
-  ] as const) {
-    await Bun.write('public/' + file, Buffer.from(data.split(',')[1]!, 'base64'))
-  }
+  await Bun.write('public/social.png', Buffer.from(social.split(',')[1]!, 'base64'))
 } finally {
   await browser.close()
 }

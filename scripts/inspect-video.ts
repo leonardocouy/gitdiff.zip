@@ -1,7 +1,31 @@
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 
-export function inspectVideo(path: string) {
+import { audioPath, type Soundtrack } from '../src/story/styles'
+
+function decodedAudio(path: string) {
+  return execFileSync(
+    'ffmpeg',
+    [
+      '-v',
+      'error',
+      '-i',
+      path,
+      '-map',
+      '0:a:0',
+      '-t',
+      '15',
+      '-c:a',
+      'pcm_s16le',
+      '-f',
+      'hash',
+      '-',
+    ],
+    { encoding: 'utf8' },
+  ).trim()
+}
+
+export function inspectVideo(path: string, track?: Soundtrack) {
   const file = JSON.parse(
     execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', path], {
       encoding: 'utf8',
@@ -22,6 +46,12 @@ export function inspectVideo(path: string) {
     assert.ok(
       Math.abs(Number(track.duration) - 15) < 0.001,
       'unexpected duration ' + track.duration,
+    )
+  if (track)
+    assert.equal(
+      decodedAudio(path),
+      decodedAudio('public' + audioPath(track)),
+      'Exported audio differs from ' + track,
     )
   execFileSync('ffmpeg', ['-v', 'error', '-xerror', '-i', path, '-f', 'null', '-'])
 }

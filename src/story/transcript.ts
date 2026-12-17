@@ -1,6 +1,8 @@
 import { countLabel, type Story } from './compose'
 
-export function describe(story: Story) {
+import { styles, type Style } from './styles'
+
+export function describe(story: Story, style: Style = styles[0]) {
   const { summary, days, run, runRange } = story
   const total = countLabel(summary.total, 'GitHub contribution')
   const runText =
@@ -24,7 +26,7 @@ export function describe(story: Story) {
     total,
     dates: story.dateRange + ', ' + story.year,
     transcript: [
-      'One green square. One day I worked on software.',
+      style.lead + ' One day I worked on software.',
       story.daysLabel + ' out of ' + days.length + ' ' + story.period + '.',
       story.highlightLabel +
         (story.highlightLabel === 'That includes' ? ' ' : '. ') +
