@@ -23,5 +23,5 @@ export function exportArgs(year: number) {
 
 export function exportCommand(year: number) {
   const args = exportArgs(year).map((arg) => (arg.includes(' ') ? "'" + arg + "'" : arg))
-  return 'gh ' + args.join(' ') + ' > calendar-' + year + '.json'
+  return `(umask 077 && set -C && data=$(gh ${args.join(' ')}) && printf '%s\\n' "$data" > calendar-${year}.json)`
 }
