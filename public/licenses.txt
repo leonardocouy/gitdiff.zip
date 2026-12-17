@@ -887,7 +887,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.
 
-posthog-node 6.10.2
+posthog-node 6.10.3
 
 Copyright 2020 Posthog / Hiberly, Inc.
 
