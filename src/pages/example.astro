@@ -5,7 +5,7 @@ import Review from '../ui/Review.astro'
 
 <Base
   title="Example GitHub video"
-  description="Tap through twelve stories from a year on GitHub. Watch animated highlights with original music. Download a scene or the full vertical video."
+  description="Watch a sample GitHub recap with 12 animated scenes and music. Explore the transcript or download the video."
 >
   <Review example />
 </Base>
@@ -14,6 +14,6 @@ import Review from '../ui/Review.astro'
   import { exampleFilm } from '../story/example'
   void review(exampleFilm(), 'Example data').catch(() => {
     document.getElementById('result')!.textContent =
-      'This browser could not load the preview. Read the transcript below.'
+      'The video didn’t load. Read the transcript below or reload the page.'
   })
 </script>

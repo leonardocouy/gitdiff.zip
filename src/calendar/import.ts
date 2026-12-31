@@ -1,9 +1,9 @@
 import { readPrior, readInsights, readExtras, readActivity, readWork, readScope } from './evidence'
-import { isRecord, todayUTC, validateCalendar, yearRange } from './validate'
+import { CalendarError, isRecord, todayUTC, validateCalendar, yearRange } from './validate'
 
 const levels = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE', 'FOURTH_QUARTILE']
 
-export class CalendarYearError extends Error {
+export class CalendarYearError extends CalendarError {
   readonly year: number
 
   constructor(year: number) {
@@ -13,7 +13,8 @@ export class CalendarYearError extends Error {
 }
 
 export async function importCalendar(file: File, year: number, today = todayUTC()) {
-  if (file.size > 256 * 1024) throw new Error('Choose a calendar file up to 256 KiB.')
+  if (file.size > 256 * 1024)
+    throw new CalendarError('This calendar is too large. Use a JSON file up to 256 KiB.')
   const range = yearRange(year, today)
   function readDays(days: { date: unknown }[], total: unknown) {
     const first = days[0]?.date
@@ -22,12 +23,12 @@ export async function importCalendar(file: File, year: number, today = todayUTC(
         typeof first === 'string' && /^\d{4}-01-01$/.test(first) ? Number(first.slice(0, 4)) : 0
       if (other !== year && other >= 2008 && other <= Number(today.slice(0, 4)))
         throw new CalendarYearError(other)
-      throw new Error(
-        'This calendar needs every day from ' +
+      throw new CalendarError(
+        'The calendar must cover ' +
           range.start +
           ' through ' +
           range.end +
-          '. Copy and run the command again.',
+          '. Run the command again and use the new output.',
       )
     }
     return validateCalendar(days, total, range)
@@ -37,12 +38,21 @@ export async function importCalendar(file: File, year: number, today = todayUTC(
   try {
     calendar = JSON.parse(text)
   } catch {
-    throw new Error('Choose a valid GitHub calendar JSON file.')
+    if (text.startsWith('gh api graphql'))
+      throw new CalendarError(
+        'That’s the command. Run it in your terminal, then paste the JSON it prints.',
+      )
+    throw new CalendarError(
+      'We couldn’t read the JSON. Paste the full output or choose the saved JSON file.',
+    )
   }
   if (isRecord(calendar) && Array.isArray(calendar.days) && 'totalContributions' in calendar) {
     const { days, totalContributions, extras, activity } = calendar
     const rows = days.map((row: unknown) => {
-      if (!Array.isArray(row) || row.length !== 3) throw new Error('Invalid calendar day.')
+      if (!Array.isArray(row) || row.length !== 3)
+        throw new CalendarError(
+          'A calendar day is incomplete. Run the command again and use the new output.',
+        )
       return {
         date: row[0],
         count: row[1],
@@ -57,10 +67,14 @@ export async function importCalendar(file: File, year: number, today = todayUTC(
         (k) => !['days', 'totalContributions', 'extras', 'activity', 'work', 'prior'].includes(k),
       )
     )
-      throw new Error('Unexpected fields in the calendar. Copy a new command.')
+      throw new CalendarError(
+        'The calendar has unexpected fields. Copy and run the latest command.',
+      )
     const totals = readExtras(extras)
     if (totals.restricted > Number(totalContributions))
-      throw new Error('Restricted activity exceeds the calendar total.')
+      throw new CalendarError(
+        'Private contributions exceed the total. Run the command again and use the new output.',
+      )
     return {
       days: daysChecked,
       prior: 'prior' in calendar ? readPrior(calendar.prior, range, 'cli') : undefined,
@@ -78,7 +92,9 @@ export async function importCalendar(file: File, year: number, today = todayUTC(
     ) ||
     !Array.isArray(calendar.weeks)
   )
-    throw new Error('This file does not contain a GitHub calendar. Run the export command again.')
+    throw new CalendarError(
+      'We couldn’t find a GitHub calendar. Run the command again and paste the full output.',
+    )
   const days = calendar.weeks.flatMap((week: unknown) => {
     if (
       !isRecord(week) ||
@@ -86,14 +102,18 @@ export async function importCalendar(file: File, year: number, today = todayUTC(
       !Array.isArray(week.contributionDays) ||
       !week.contributionDays.length
     )
-      throw new Error('A week is missing dates. Export your calendar again.')
+      throw new CalendarError(
+        'A week is missing dates. Run the command again and use the new output.',
+      )
     return week.contributionDays.map((day: unknown) => {
       if (
         !isRecord(day) ||
         Object.keys(day).length !== 3 ||
         typeof day.contributionLevel !== 'string'
       )
-        throw new Error('Invalid calendar day.')
+        throw new CalendarError(
+          'A calendar day is incomplete. Run the command again and use the new output.',
+        )
       return {
         date: day.date,
         count: day.contributionCount,

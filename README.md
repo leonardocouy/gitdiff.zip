@@ -7,57 +7,62 @@
   </a>
 </h1>
 
-gitdiff.zip is an open-source app that turns a year of GitHub activity into a vertical video with music. Let AI pick the highlights, or narrow the topics before you copy the command. Watch up to 12 scenes, save a clip or download nine share cards.
+Turn a year on GitHub into a vertical video with music. Enter your username or import GitHub CLI data. Share the full video, a scene or a set of 9 images.
 
 [Create your recap](https://gitdiff.zip/) · [Watch the example](https://gitdiff.zip/example) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
 
+## Make a video
+
+1. [Choose a year](https://gitdiff.zip/). In January, the app starts with the year that just ended.
+2. Select **Username** for a public calendar. For languages, pull requests and reviews, use **GitHub CLI** and follow the steps below.
+3. Select **Create my video**. AI picks the highlights and music, sets the tone and names your year card.
+4. Tap either side of the video or use the arrow keys. Jump to a scene from **Video transcript**. Open **Check the numbers** to see how each count works.
+5. Select **Export full MP4** or **Export scene**, then download or share the file. For images, save a scene as a PNG or open **Share cards** and select **Download ZIP**.
+
+Each scene lasts 4.8 seconds. The longest video runs for 57.6 seconds across 12 scenes. **Full Tilt** is the default track. AI can select another track to match your highlights.
+
+### Use GitHub CLI
+
+Sign in with `gh auth login`. Open **Choose topics** before copying the command. We include all topics by default.
+
+Run the command in your terminal. Paste its output or open saved JSON with **Choose file**. If the year differs, select the suggested year to check the same import again.
+
+**Change topics** keeps your import in this tab. Run a new command only if a topic needs more data. **Change year** clears the import and download links.
+
+### Compare years
+
+We compare matching dates starting on January 1. Open **Check the numbers** and select **Save comparison PNG** when both years have data.
+
+The short command groups commits by project language. It counts the pull requests you reviewed by opening date and checks up to 100 merged titles for fix markers. A title can’t prove how many bugs someone fixed.
+
+For a full scan, select all topics and open **File and scan options**. Download and review [gitdiff.mjs](https://gitdiff.zip/gitdiff.mjs). In the download folder, run `bun gitdiff.mjs 2026` with your year. Open `calendar-2026-stories.json` using **Choose file**.
+
+The scan checks authors, counts reviews by submission date and ranks languages by the files changed. See [GitHub CLI limits](docs/agents/github.md).
+
+### What leaves your device?
+
+Each valid submission sends topic codes and counts through the Cloudflare Worker to OpenRouter. The model receives no names, dates, titles or file paths. Changing topics, watching the example and exporting files make no AI requests.
+
+For a public calendar, the Worker sends the username and year to GitHub. For an import, your browser reads the JSON locally. The app uses no database. See [privacy](https://gitdiff.zip/privacy), [how AI chooses highlights](docs/agents/director.md) and [why totals can differ](docs/adr/0002-visibility.md).
+
 ## Run locally
 
-Use Node 26.14.0 and Bun 1.4.5. The [example](http://localhost:4321/example) and automated tests use fictional activity. They need no credentials.
+Use Node 26.14.0 and Bun 1.4.5. The [example](http://localhost:4321/example) and tests use fictional activity and need no credentials.
 
 ```sh
 bun install --frozen-lockfile
 bun run dev
 ```
 
-For live creation, start the server with `OPENROUTER_API_KEY` in its environment. Keep the secret outside the repository. This example assumes a private file that defines only that key.
+To create videos, start the server with `OPENROUTER_API_KEY`. Keep it outside the repository. This command assumes a private file containing only that key.
 
 ```sh
 bun --env-file="$HOME/.env.openrouter" run dev
 ```
 
-Docker users can start the example with `docker compose up --build --wait`. See [development](docs/agents/development.md) for setup and worktree instructions.
+For Docker, run `docker compose up --build --wait`. See [development](docs/agents/development.md) for setup and worktrees.
 
-## Make a video
-
-1. Open [the creator](http://localhost:4321/) and choose a year. In January, the creator starts on the year that just ended. Select **Username** for a public calendar without the CLI.
-2. For a signed-in export, open **Story focus** under the GitHub CLI command. All topics start selected. Keep any combination.
-3. Copy the updated command. Run it in a terminal with GitHub CLI signed in. Paste the output or choose a JSON file.
-4. Choose **Unzip my year**. The AI selects eligible highlights, a tone and a score. It gives the year card a nickname.
-5. Tap the sides, use the arrow keys or jump from **Video transcript**. Open **Check the numbers** to inspect the evidence.
-6. Choose **Save full MP4**, **Save scene** or **Scene PNG**. Open **Share cards** to download a ZIP with story, feed and wide PNGs.
-
-If the years differ, choose the suggested year. For example, **Use 2025** checks the same import again locally.
-
-**Change focus** keeps the validated import in memory. Narrow it without running the command again. If a new topic needs more data, run the updated command. **Change year** clears the import and download links.
-
-The full set lasts 57.6 seconds. Fewer facts or topics produce a shorter cut. **Full Tilt** is the default soundtrack. The director can choose a different score for the reveal.
-
-Each valid submission asks OpenRouter for one decision. Changing checkboxes, opening the example, playing scenes and saving files make no model requests.
-
-The Worker sends numeric summaries and topic codes. Names, dated activity, change titles and file paths stay out of the model request. Public lookup sends the username and year to the Worker for GitHub. The app uses no database. See [the director contract](docs/agents/director.md) and [how visibility changes totals](docs/adr/0002-visibility.md).
-
-### Compare two years
-
-The creator compares January 1 through the same cutoff in both years. Public calendars can show contributions and active days. The CLI adds up to five languages, pull requests opened and merged, issues and review activity.
-
-For a single image with both years, open **Check the numbers** and select **Comparison PNG**. This option appears when both years have comparable activity details.
-
-With all topics selected, the short command uses GitHub search. It counts reviewed pull requests by opening date and checks up to 100 merged titles for `fix:` or `hotfix:`. A title cannot identify who caused a bug.
-
-For a detailed scan, select all topics and expand **Save a file or run a full scan**. Download and inspect [gitdiff.mjs](http://localhost:4321/gitdiff.mjs). Run `bun gitdiff.mjs 2026` in the download directory with GitHub CLI signed in.
-
-From the project root, these commands run the same scan in a new private directory.
+To run a full scan from the project root, sign in to GitHub CLI and use a private directory.
 
 ```sh
 project=$PWD
@@ -66,9 +71,7 @@ out=$(mktemp -d)
 printf '%s\n' "$out/calendar-2026-stories.json"
 ```
 
-Choose the resulting file in **GitHub CLI**. The scan verifies authors, counts reviews by submission date and ranks file types across merged changes. See [GitHub CLI details](docs/agents/github.md) for limits and privacy.
-
-Each 4.8-second scene has 144 frames at 1080 × 1920 with stereo AAC. The full film contains up to 1,728 frames. Saving requires a browser with H.264 WebCodecs support over HTTPS or localhost. [Phone checks](docs/agents/video.md#phone-release-checks) remain separate from automated browser tests.
+MP4 export needs HTTPS or localhost and H.264 encoding through WebCodecs. The video uses 1080 × 1920 pixels, 30 frames per second and stereo AAC. Each scene has 144 frames, up to 1,728 in total. See [phone checks](docs/agents/video.md#phone-release-checks).
 
 ## Verify a change
 

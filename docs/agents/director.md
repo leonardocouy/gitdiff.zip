@@ -10,7 +10,7 @@ Calendar totals and active dates in aggregate always provide context. With Daily
 
 When no standalone favorite remains, `overview` uses the existing active-day scene. A clear language leader, pull requests or a year comparison can supply the reveal. Never repeat the chosen reveal as an earlier chapter. If nothing qualifies, explain the missing evidence before calling OpenRouter.
 
-**Change focus** keeps the local import and revokes old downloads. Starting a new cut makes a new request. The story title must follow the offered topics. Keep all name and number placement in the renderer.
+**Change topics** keeps the local import and revokes old downloads. Starting a new cut makes a new request. The story title must follow the offered topics. Keep all name and number placement in the renderer.
 
 ## Change the choice set
 
@@ -22,7 +22,7 @@ When no standalone favorite remains, `overview` uses the existing active-day sce
 
 ## Contract
 
-Only **Unzip my year** on the creator requests a decision. The example uses a recorded decision over synthetic inputs. The browser sends JSON to `POST /api/direct` with no credentials or referrer. The Worker enforces the same-origin check, a 1 KiB limit and a rate limit of eight requests per minute per connecting IP.
+Only **Create my video** on the creator requests a decision. The example uses a recorded decision over synthetic inputs. The browser sends JSON to `POST /api/direct` with no credentials or referrer. The Worker enforces the same-origin check, a 1 KiB limit and a rate limit of eight requests per minute per connecting IP.
 
 | Field                     | Meaning                                                                               |
 | ------------------------- | ------------------------------------------------------------------------------------- |

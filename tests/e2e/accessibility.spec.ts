@@ -28,15 +28,46 @@ for (const width of [320, 390, 768, 820, 1024, 1440]) {
     await page.locator('#focus summary').click()
     await fits(page)
     await page.locator('#focus summary').click()
-    await page.getByText('Save a file or run a full scan').click()
+    await page.getByText('File and scan options').click()
     await fits(page)
     await page.getByLabel('Calendar file').setInputFiles(ownerFile)
-    await page.getByRole('button', { name: 'Unzip my year' }).click()
+    await page.getByRole('button', { name: 'Create my video' }).click()
     await expect(page.getByRole('slider')).toBeVisible()
     await fits(page)
-    await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeInViewport({ ratio: 0.9 })
+    await expect(page.getByRole('button', { name: 'Export full MP4' })).toBeInViewport({
+      ratio: 0.9,
+    })
   })
 }
+test('the video fits a tall, narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto('/example')
+  await page.evaluate(() => document.fonts.ready)
+  await fits(page)
+})
+
+test('the final scene count and playback controls fit with doubled text', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 560 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/example')
+  await page.addStyleTag({ content: 'html {font-size:200%}' })
+  await page.getByRole('button', { name: 'Scene 12 Skyline' }).click()
+  await expect(page.getByText('Scene 12 of 12. Skyline.')).toBeAttached()
+  const controls = page.locator('.controls')
+  expect(await controls.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+  await accessible(page)
+})
+
+test('the creator fits with a reserved scrollbar gutter', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 })
+  await page.goto('/')
+  await page.addStyleTag({ content: 'html { scrollbar-gutter: stable; overflow-y: scroll }' })
+  await page.locator('#focus summary').click()
+  await page.getByText('File and scan options').click()
+  await page.evaluate(() => document.fonts.ready)
+  await fits(page)
+})
+
 test('keyboard and screen reader flow through errors, local import and review', async ({
   page,
 }) => {
@@ -58,13 +89,13 @@ test('keyboard and screen reader flow through errors, local import and review', 
   await page.getByRole('checkbox', { name: 'Fixes' }).press('Space')
   await accessible(page)
   await page.getByRole('checkbox', { name: 'Fixes' }).press('Space')
-  await page.getByText('Save a file or run a full scan').click()
+  await page.getByText('File and scan options').click()
   await accessible(page)
   await page.getByRole('button', { name: 'Use my username' }).click()
   await expect(page.getByLabel('GitHub username')).toBeFocused()
   await page.route('**/api/calendar', (route) => route.fulfill({ json: profile }))
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Export full MP4' })).toBeVisible()
   await accessible(page)
 })
 test('the repository link fits beside navigation and enlarged guide text stays readable', async ({
@@ -123,7 +154,7 @@ test('the desktop player stays visible while reading the expanded transcript and
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/example')
-  const movie = page.getByRole('group', { name: 'Story player' })
+  const movie = page.getByRole('group', { name: 'Video player' })
   await expect(page.locator('#transcript')).toBeVisible()
   await expect(movie).toBeInViewport({ ratio: 0.95 })
   await page.getByText('Check the numbers').click()

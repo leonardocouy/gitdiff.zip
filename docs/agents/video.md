@@ -29,7 +29,7 @@ Run `bun run build` and `bun run test:media` with Chrome, FFmpeg and FFprobe ins
 5. Play, mute, seek, cancel a render and export again. Inspect a single day, sparse weekdays, a leap year and a long streak.
 6. Run `bun run test:e2e` and `bun run test:media` sequentially. Inspect a 12-scene film with `bun scripts/inspect-video.ts path/to/file.mp4`. For clips, pass the score ID and the one-based scene number after the path. See [the quality guide](quality.md) for WebKit.
 
-The **Comparison PNG** under **Check the numbers** uses the same rows as the on-screen table. If only calendar totals are available, draw the two comparison bars. Include only checked topics with matching counts. Only compare verified fix counts across two complete scans. The table and image use no encoder, audio or extra model request.
+Under **Check the numbers**, **Save comparison PNG** exports the rows in the table. If only calendar totals are available, draw the two comparison bars. Include only checked topics with matching counts. Only compare verified fix counts across two complete scans. The table and image use no encoder, audio or extra model request.
 
 ## Brand artwork and sharing
 

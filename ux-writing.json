@@ -1,0 +1,35 @@
+{
+  "terms": {
+    "video": ["movie", "film"],
+    "scene": ["clip"],
+    "username": ["handle"],
+    "full scan": ["detailed scan", "detailed export"],
+    "sign in": ["log in", "log-in", "signin"],
+    "Choose topics": ["Story focus"],
+    "Change topics": ["Change focus"],
+    "Create my video": ["Unzip my year"],
+    "Export full MP4": ["Save full MP4"]
+  },
+  "names": [
+    "gitdiff.zip",
+    "GitHub",
+    "GitHub CLI",
+    "OpenRouter",
+    "PostHog",
+    "Cloudflare",
+    "Bun",
+    "Bash",
+    "Zsh",
+    "Chrome",
+    "Safari",
+    "WebCodecs",
+    "JSON",
+    "MP4",
+    "PNG",
+    "ZIP",
+    "UTC",
+    "Full Tilt",
+    "Do Not Track",
+    "Global Privacy Control"
+  ]
+}

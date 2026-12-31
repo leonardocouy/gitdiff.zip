@@ -18,7 +18,15 @@ const { title, description } = Astro.props
   </article>
 </Base>
 <style>
+  /* Keep the first painted line breaks on slow connections without changing the video fonts. */
+  @font-face {
+    font-family: 'Inter Tight Guide';
+    src: url('../assets/fonts/intertight.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: optional;
+  }
   article {
+    font-family: 'Inter Tight Guide', system-ui, sans-serif;
     width: min(100%, 690px);
     margin: clamp(32px, 6vw, 76px) auto 84px;
   }

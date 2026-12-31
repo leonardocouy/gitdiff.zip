@@ -28,11 +28,11 @@ const revealTopic: Record<Surprise, Focus> = {
 }
 
 const missing: Partial<Record<Focus, string>> = {
-  languages: 'This export has no clear language leader or change.',
-  pulls: 'This export has no pull requests or issues to show.',
-  reviews: 'This export has no review activity to show.',
-  fixes: 'No fix or hotfix markers appeared in the titles checked.',
-  comparison: 'This export has no comparable activity from last year.',
+  languages: 'No language stands out in this data.',
+  pulls: 'We found no pull requests or issues.',
+  reviews: 'We found no review activity.',
+  fixes: 'None of the titles we checked had a fix or hotfix label.',
+  comparison: 'There’s no matching activity from last year.',
 }
 
 function comparableFacts(data: Facts, compare: boolean): Facts {
@@ -87,13 +87,13 @@ export function focusStory(story: Story, data: Facts, selected: Selection) {
   if (!twists.length) {
     const reason =
       selected.length === 1 ? missing[selected[0]!] : 'No highlights match these topics.'
-    throw new FocusError(reason + ' Try Daily rhythm or choose a different export.')
+    throw new FocusError(reason + ' Select Daily rhythm or import a different calendar.')
   }
   if (!features.length) {
     const overview: Feature = {
       kind: 'overview',
       stats: { count: story.summary.active, of: story.days.length },
-      slide: [story.summary.active, 'active days.'],
+      slide: [story.summary.active, story.summary.active === 1 ? 'active day.' : 'active days.'],
       evidence: story.daysLabel + ' with contributions.',
     }
     features.push(overview)

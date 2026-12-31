@@ -9,7 +9,7 @@ const endings: Record<Surprise, Record<Decision['tone'], string>> = {
   comparison: {
     dry: 'Same me. New numbers.',
     playful: 'Plot twist.',
-    warm: 'Another chapter written.',
+    warm: 'A year worth keeping.',
   },
   leader: {
     dry: 'I have a type.',
@@ -28,12 +28,12 @@ const endings: Record<Surprise, Record<Decision['tone'], string>> = {
     warm: 'Room for something new.',
   },
   repair: {
-    dry: 'My toolbox has a routine.',
+    dry: 'My toolbox got a workout.',
     playful: 'Even bugs have plans.',
     warm: 'One fix at a time.',
   },
   weekend: { dry: 'Define “free.”', playful: 'How about next year?', warm: 'I kept showing up.' },
-  duet: { dry: 'They come as a pair.', playful: 'My code found a duet.', warm: 'Better together.' },
+  duet: { dry: 'They come as a pair.', playful: 'Now that’s a duet.', warm: 'Better together.' },
   review: {
     dry: 'I read the fine print.',
     playful: 'I brought a red pen.',
@@ -52,27 +52,28 @@ const endings: Record<Surprise, Record<Decision['tone'], string>> = {
   first: {
     dry: 'Day one, on the books.',
     playful: 'Level one unlocked.',
-    warm: 'Just getting started.',
+    warm: 'I’m getting started.',
   },
 }
 
 function coverage(story: Story, { extras, activity, insights, work }: Facts) {
   return [
-    'Dates use UTC through ' + story.days.at(-1)!.date + '.',
-    story.daysLabel + ' with at least one contribution.',
+    'An active day has at least 1 contribution. This calendar ends on ' +
+      story.days.at(-1)!.date +
+      ' UTC.',
     extras
-      ? 'Visible calendar categories include ' +
+      ? 'My calendar shows ' +
         [
           countLabel(extras.commits, 'commit'),
           countLabel(extras.reviews, 'review'),
           countLabel(extras.opened, 'pull request') +
-            ' opened and ' +
+            ' and ' +
             countLabel(extras.issues, 'issue') +
-            ' opened.',
+            '.',
         ].join(', ')
       : '',
     work
-      ? 'Search and calendar totals cover different activity. A PR is a proposed change. Opening and merging can happen in different years. An issue can report a problem or suggest an improvement.'
+      ? 'GitHub search totals can differ from calendar totals. An issue reports a problem or suggests a change.'
       : '',
     extras?.restricted
       ? countLabel(extras.restricted, 'contribution') +
@@ -80,11 +81,11 @@ function coverage(story: Story, { extras, activity, insights, work }: Facts) {
         ' restricted details.' +
         (activity ? ' Project rankings cover only visible commits.' : '')
       : '',
-    activity
-      ? `Checked ${format(activity.checked)} of ${format(activity.merged)} merged results for fix and hotfix markers, newest by creation date first.`
+    activity && !insights?.current.searchComplete && activity.checked < activity.merged
+      ? `We sampled ${format(activity.checked)} of ${format(activity.merged)} titles, starting with the most recently opened changes.`
       : '',
     insights
-      ? `Search matched ${format(insights.current.matched)} merged changes. Excluded ${format(insights.current.excludedAuthors)} by other authors.`
+      ? `GitHub found ${countLabel(insights.current.matched, 'merged change')}.${insights.current.excludedAuthors ? ` We excluded ${format(insights.current.excludedAuthors)} by other authors.` : ''}`
       : '',
   ]
     .filter(Boolean)
@@ -137,14 +138,14 @@ function comparisonCard(
       const count = scope?.reviews?.reviewed ?? work?.reviewed
       const before = scope?.reviews?.before ?? prior.work?.reviewed
       if (count !== undefined && before !== undefined)
-        rows.push({ label: 'PRs I reviewed', count, before })
+        rows.push({ label: 'Changes I reviewed\nby proposal date', count, before })
     }
   }
   if (insights?.current.searchComplete && insights.previous?.searchComplete) {
     const { current, previous } = insights
     if (selected.includes('fixes'))
       rows.push({
-        label: 'PRs marked as fixes',
+        label: 'Fixes by title',
         count: current.fix + current.hotfix,
         before: previous.fix + previous.hotfix,
       })

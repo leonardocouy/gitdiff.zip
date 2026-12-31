@@ -72,7 +72,7 @@ async function comparePreview(page: Page, path: string, range: ReturnType<typeof
 }
 
 async function save(page: Page, testInfo: TestInfo, song: Decision['song']) {
-  await page.getByRole('button', { name: 'Save full MP4' }).click()
+  await page.getByRole('button', { name: 'Export full MP4' }).click()
   const link = page.getByRole('link', { name: 'Download MP4' })
   await link.waitFor({ timeout: 135000 })
   const download = page.waitForEvent('download')
@@ -94,7 +94,7 @@ test('cancel a render, retry, and compare the complete example with its preview'
 }, info) => {
   test.setTimeout(180000)
   await page.goto('/example')
-  const start = page.getByRole('button', { name: 'Save full MP4' })
+  const start = page.getByRole('button', { name: 'Export full MP4' })
   await start.click()
   await expect
     .poll(async () => Number(await page.getByRole('progressbar').getAttribute('value')), {
@@ -138,7 +138,7 @@ for (const choice of choices) {
       await page.goto('/')
       await page.getByLabel('Year', { exact: true }).selectOption('2025')
       await page.getByLabel('Calendar file').setInputFiles(fileOf(data))
-      await page.getByRole('button', { name: 'Unzip my year' }).click()
+      await page.getByRole('button', { name: 'Create my video' }).click()
       await save(page, info, choice.song)
       expect(edits).toHaveLength(1)
       await page.getByRole('button', { name: 'Change year' }).click()
@@ -160,10 +160,10 @@ test('isolated clips match the beginning, middle and last cuts with music and re
   for (const scene of [1, 5, 6, 7, 8, 9, 10, 12]) {
     await page
       .getByRole('button', {
-        name: new RegExp('Go to scene ' + String(scene).padStart(2, '0') + ' '),
+        name: new RegExp('Scene ' + String(scene).padStart(2, '0') + ' '),
       })
       .click()
-    await page.getByRole('button', { name: 'Save scene ' + scene, exact: true }).click()
+    await page.getByRole('button', { name: 'Export scene ' + scene, exact: true }).click()
     const link = page.getByRole('link', { name: 'Download scene ' + scene, exact: true })
     await link.waitFor({ timeout: 30000 })
     const pending = page.waitForEvent('download')
@@ -178,10 +178,10 @@ test('isolated clips match the beginning, middle and last cuts with music and re
     inspectVideo(path, 'rally', range)
     await comparePreview(page, path, range)
   }
-  await page.getByRole('button', { name: /Go to scene 10 / }).click()
+  await page.getByRole('button', { name: /Scene 10 / }).click()
   await expect(page.getByRole('link', { name: 'Download scene 10' })).toBeVisible()
   expect(tracks).toEqual(['/music/rally.m4a'])
-  await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Export full MP4' })).toBeEnabled()
 })
 
 test('a single active date exports only its four scenes with no trailing music', async ({
@@ -200,8 +200,8 @@ test('a single active date exports only its four scenes with no trailing music',
   await page.goto('/')
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
   await page.getByLabel('Calendar file').setInputFiles(fileOf(calendar))
-  await page.getByRole('button', { name: 'Unzip my year' }).click()
-  await expect(page.locator('#counter')).toHaveText('1 / 4')
+  await page.getByRole('button', { name: 'Create my video' }).click()
+  await expect(page.locator('#counter')).toHaveText('1/4')
   await expect(page.getByRole('slider')).toHaveAttribute('max', '19.2')
   await save(page, info, defaultSong.id)
 })

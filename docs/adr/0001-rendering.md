@@ -4,7 +4,7 @@ We need the same film for preview and download. Imported calendars must stay on 
 
 Use one Canvas 2D renderer, an integer frame number and a validated story. Preview follows the audio clock, including during muted playback. A tap starts the music. Export advances exactly one frame at a time. Backpressure from the encoder controls the speed. Mediabunny writes AVC and copies the stereo AAC packets. The last packet ends at the edit boundary.
 
-Load the encoder only on **Save full MP4** or **Save scene**. Probe H.264 at 1080 × 1920 before requesting the sound mix. On failure, keep the transcript, summary and playback controls. Use a fresh tap for native file sharing. Revoke all file URLs when the visitor leaves the review.
+Load the encoder only on **Export full MP4** or **Export scene**. Probe H.264 at 1080 × 1920 before requesting the sound mix. On failure, keep the transcript, summary and playback controls. Use a fresh tap for native file sharing. Revoke all file URLs when the visitor leaves the review.
 
 The story uses consecutive 144-frame intervals. Each interval spans 4.8 seconds and contains 225 complete AAC packets. Draw at the original frame index and rebase both media tracks to zero for a single scene. Preserve one preceding audio packet for decoder overlap. Each PNG uses the same settled frame as a paused jump.
 
