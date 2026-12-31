@@ -33,6 +33,7 @@ body {
   letter-spacing: 0;
   margin: 0;
   min-height: 100svh;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   overflow-wrap: break-word;
@@ -120,7 +121,8 @@ svg {
   --field: #0a2118;
 }
 .wrap {
-  width: min(1280px, calc(100% - 2 * clamp(20px, 5vw, 88px)));
+  --gutter: max(clamp(20px, 5vw, 88px), (100cqi - 1280px) / 2);
+  width: calc(100% - 2 * var(--gutter));
   margin-inline: auto;
 }
 nav,
@@ -144,6 +146,18 @@ nav a,
   color: inherit;
 }
 nav [aria-current='page'] {
+  color: var(--bright);
+}
+.repository {
+  justify-content: center;
+  min-width: 44px;
+}
+.repository span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.repository .octicon-arrow-up-right {
   color: var(--bright);
 }
 .brand {
@@ -171,28 +185,65 @@ footer {
   color: var(--gray);
   font-size: 0.875rem;
 }
-@media (max-width: 600px) {
+footer,
+.project-links {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.project-links,
+.project-links a {
+  display: flex;
+  align-items: center;
+}
+.project-links {
+  column-gap: clamp(16px, 3vw, 40px);
+}
+.project-links a {
+  gap: 7px;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.project-links a:last-child {
+  color: var(--bright);
+}
+@media (max-width: 40rem) {
+  .repository span {
+    display: none;
+  }
   nav {
-    gap: 16px;
-    font-size: 0.875rem;
+    gap: 12px;
+    font: 600 0.875rem/1.4 var(--gd-font);
   }
   .brand img {
-    width: 126px;
+    width: 120px;
   }
   footer {
+    flex-direction: column-reverse;
+    justify-content: center;
     font: 500 0.875rem/1.3 var(--gd-font);
-    gap: 8px;
+    gap: 4px;
+    padding-block: 8px 20px;
+  }
+  .project-links {
+    justify-content: center;
   }
 }
-@media (max-width: 359px) {
+@media (max-width: 374px) {
   .brand img {
     width: 44px;
+  }
+  .project-links {
+    column-gap: 12px;
+  }
+  .project-links svg {
+    display: none;
   }
 }
 @media (max-width: 29rem) {
   nav {
     flex-wrap: wrap;
-    column-gap: 12px;
+    column-gap: 8px;
     row-gap: 0;
   }
 }
@@ -771,7 +822,7 @@ progress {
     padding-block: 48px;
   }
   .movie::before {
-    inset: -6% -14%;
+    inset: -6% -12%;
   }
   #review {
     gap: 22px;

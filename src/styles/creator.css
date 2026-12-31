@@ -343,7 +343,7 @@ input::placeholder {
 .ridge {
   align-self: end;
   position: relative;
-  margin-right: calc((100vw - min(1280px, 100vw - 2 * clamp(20px, 5vw, 88px))) / -2);
+  margin-right: calc(-1 * var(--gutter));
   pointer-events: none;
 }
 .ridge img {
@@ -412,7 +412,7 @@ input::placeholder {
   }
   .ridge {
     max-width: 580px;
-    margin: 0 calc(-1 * clamp(20px, 5vw, 88px)) 0 auto;
+    margin: 0 calc(-1 * var(--gutter)) 0 auto;
   }
   .intro {
     font-size: 1.125rem;

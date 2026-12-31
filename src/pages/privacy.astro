@@ -1,6 +1,6 @@
 ---
 import Guide from '../layouts/Guide.astro'
-import { site } from '../config/site'
+import { repository, site } from '../config/site'
 ---
 
 <Guide
@@ -28,7 +28,8 @@ import { site } from '../config/site'
     file paths, raw JSON or video. It chooses highlights, tone and music from fixed options. It
     writes a short nickname for your year card. We request{' '}
     <a href="https://openrouter.ai/docs/guides/features/zdr">zero data retention</a>
-    for inference. We do not store the prompt or reply.
+    for inference. We do not store the prompt or reply.{' '}
+    <a href={repository.director}>Read the AI prompt on GitHub</a>.
   </p>
   <p>
     Changing checkboxes, watching the example, switching scenes and saving files make no AI request.

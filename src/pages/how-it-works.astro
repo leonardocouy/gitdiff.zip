@@ -1,8 +1,10 @@
 ---
 import Guide from '../layouts/Guide.astro'
-import { site } from '../config/site'
+import { repository, site } from '../config/site'
 import { levels } from '../story/theme'
 import icons from '@primer/octicons'
+
+const sampleWeek = { Sun: 0, Mon: 1, Tue: 0, Wed: 3, Thu: 1, Fri: 0, Sat: 0 }
 ---
 
 <Guide
@@ -83,10 +85,13 @@ import icons from '@primer/octicons'
   </p>
   <figure>
     <div class="week" aria-hidden="true">
-      {[0, 1, 0, 3, 1, 0, 0].map((level, i) => (
+      {Object.entries(sampleWeek).map(([day, level]) => (
         <div>
           <span style={'background:' + levels[level]}></span>
-          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]}
+          <abbr>
+            {day[0]}
+            <span>{day.slice(1)}</span>
+          </abbr>
         </div>
       ))}
     </div>
@@ -185,6 +190,18 @@ import icons from '@primer/octicons'
     <a href="/example">Watch an example</a> with invented activity or read{' '}
     <a href="/privacy">how we handle your data</a>.
   </p>
+  <h2 id="open-source">Is gitdiff.zip open source?</h2>
+  <p>
+    Yes. The <a href={repository.url}>source code</a> is available under the{' '}
+    <a href={repository.license}>MIT license</a>. You can inspect the{' '}
+    <a href={repository.command}>GitHub CLI command</a> before you run it.
+  </p>
+  <p>
+    Have an idea for a scene? <a href={repository.issues}>Suggest it on GitHub</a> with made-up
+    numbers. To try a change yourself, follow the{' '}
+    <a href={repository.contribute}>contribution guide</a>. You can run the example and tests
+    without API keys.
+  </p>
   <a class="primary" href="/">
     Unzip my year <Fragment set:html={icons['arrow-right'].toSVG({ height: 18 })} />
   </a>
@@ -202,6 +219,7 @@ import icons from '@primer/octicons'
     overflow-wrap: anywhere;
   }
   figure {
+    container-type: inline-size;
     margin: 32px 0 48px;
     padding: clamp(14px, 4vw, 28px);
     border: 1px solid var(--border);
@@ -224,12 +242,17 @@ import icons from '@primer/octicons'
     font: 500 0.875rem/1.4 var(--gd-data);
     color: var(--gray);
   }
-  .week span {
+  .week div > span {
     display: block;
     width: min(98%, 39px);
     aspect-ratio: 1;
     border: 1px solid #ffffff21;
     border-radius: 17%;
+  }
+  @container (max-width: 14rem) {
+    .week abbr span {
+      display: none;
+    }
   }
   figcaption {
     font-size: 0.94rem;

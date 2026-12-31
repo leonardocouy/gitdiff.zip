@@ -1,5 +1,6 @@
 ---
-import { site } from '../config/site'
+import icons from '@primer/octicons'
+import { repository, site } from '../config/site'
 import { palette, theme } from '../story/theme'
 import inter from '../assets/fonts/intertight.woff2?url'
 import '../styles/global.css'
@@ -40,6 +41,13 @@ const metadata = {
       ...(home
         ? {
             applicationCategory: 'MultimediaApplication',
+            isAccessibleForFree: true,
+            isBasedOn: {
+              '@type': 'SoftwareSourceCode',
+              codeRepository: repository.url,
+              license: repository.license,
+              programmingLanguage: 'TypeScript',
+            },
             operatingSystem: 'Any',
             browserRequirements: 'JavaScript and H.264 video encoding with WebCodecs',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -104,7 +112,7 @@ const metadata = {
       <nav class="wrap" aria-label="Main">
         <a href="/" class="brand">
           <picture>
-            <source media="(max-width: 359px)" srcset="/logos/mark-mint.svg" />
+            <source media="(max-width: 374px)" srcset="/logos/mark-mint.svg" />
             <img src="/logos/gitdiff-on-dark.svg" width="184" height="32" alt={site.name} />
           </picture>
         </a>
@@ -114,6 +122,18 @@ const metadata = {
         <a href="/privacy" aria-current={path === '/privacy' ? 'page' : undefined}>
           Privacy
         </a>
+        <a
+          class="repository"
+          href={repository.url}
+          aria-label="Open source on GitHub (opens in a new tab)"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Fragment set:html={icons['mark-github'].toSVG({ height: 20 })} />
+          <span>
+            Open source <Fragment set:html={icons['arrow-up-right'].toSVG({ height: 16 })} />
+          </span>
+        </a>
       </nav>
     </header>
     <main id="main" class="wrap" tabindex="-1">
@@ -121,7 +141,18 @@ const metadata = {
     </main>
     <footer class="wrap">
       <span>Independent of GitHub.</span>
-      <span>See you next push.</span>
+      <div class="project-links">
+        <a href={repository.license} target="_blank" rel="noopener noreferrer">
+          MIT license
+        </a>
+        <a href={repository.issues} target="_blank" rel="noopener noreferrer">
+          Report an issue
+        </a>
+        <a href={repository.contribute} target="_blank" rel="noopener noreferrer">
+          <Fragment set:html={icons['git-pull-request'].toSVG({ height: 16 })} />
+          Contribute
+        </a>
+      </div>
     </footer>
   </body>
 </html>

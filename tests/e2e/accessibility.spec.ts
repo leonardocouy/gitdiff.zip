@@ -13,7 +13,9 @@ async function accessible(page: Page) {
 }
 async function fits(page: Page) {
   expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
   ).toBeLessThanOrEqual(0)
 }
 for (const width of [320, 390, 768, 820, 1024, 1440]) {
@@ -65,6 +67,27 @@ test('keyboard and screen reader flow through errors, local import and review', 
   await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeVisible()
   await accessible(page)
 })
+test('the repository link fits beside navigation and enlarged guide text stays readable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/how-it-works')
+  await page.evaluate(() => document.fonts.ready)
+  const logo = page.getByRole('link', { name: 'gitdiff.zip', exact: true })
+  const repo = page.getByRole('link', { name: /Open source on GitHub/ })
+  await expect(repo).toBeInViewport({ ratio: 1 })
+  expect((await repo.boundingBox())!.y).toBeCloseTo((await logo.boundingBox())!.y, 0)
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.addStyleTag({ content: 'html {font-size:200%}' })
+  await fits(page)
+  const footer = page.getByRole('contentinfo')
+  await footer.getByRole('link', { name: 'Report an issue' }).focus()
+  await page.keyboard.press('Tab')
+  const contribute = footer.getByRole('link', { name: 'Contribute' })
+  await expect(contribute).toBeFocused()
+  await expect(contribute).toBeInViewport({ ratio: 1 })
+})
+
 test('a doubled text size keeps controls readable', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 760 })
   await openReview(page)

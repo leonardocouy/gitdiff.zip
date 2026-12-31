@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { site as product } from '../config/site'
+import { repository, site as product } from '../config/site'
 
 export const GET: APIRoute = ({ site }) => {
   const lines = [
@@ -29,6 +29,13 @@ export const GET: APIRoute = ({ site }) => {
       new URL('/example', site) +
       ') shows 12 scenes and a transcript with fictional activity.',
     '- [Privacy](' + new URL('/privacy', site) + ') lists the data each service receives.',
+    '',
+    '## Open source',
+    '',
+    '- [Source code](' + repository.url + ') is available under the MIT license.',
+    '- [Contribute](' +
+      repository.contribute +
+      ') explains how to run the example and tests without API keys.',
     '',
   ]
   return new Response(lines.join('\n'), {

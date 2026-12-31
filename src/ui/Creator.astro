@@ -1,5 +1,6 @@
 ---
 import icons from '@primer/octicons'
+import { repository } from '../config/site'
 import { focuses, topics } from '../calendar/focus'
 import '../styles/creator.css'
 
@@ -153,7 +154,10 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
           <h2>Save the quick result</h2>
           <p>
             In Bash or Zsh, run this command to save a private JSON file. Choose it above. Existing
-            files stay untouched.
+            files stay untouched.{' '}
+            <a href={repository.command} target="_blank" rel="noopener noreferrer">
+              Inspect the command on GitHub
+            </a>
           </p>
           <pre tabindex="0" role="region" aria-label="File command"><code id="command"></code></pre>
           <button type="button" class="secondary" id="copy">

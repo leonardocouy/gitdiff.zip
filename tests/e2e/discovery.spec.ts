@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { gzipSync } from 'node:zlib'
 
 const paths = ['/', '/example', '/how-it-works', '/privacy']
+const source = 'https://github.com/leonardocouy/gitdiff.zip'
 
 test('public content, summaries and navigation work without JavaScript', async ({
   browser,
@@ -22,6 +23,23 @@ test('public content, summaries and navigation work without JavaScript', async (
       'gitdiff.zip',
     )
     await expect(page.locator('nav img')).toHaveAttribute('alt', /gitdiff\.zip/)
+    await expect(page.getByRole('link', { name: /Open source on GitHub/ })).toHaveAttribute(
+      'href',
+      source,
+    )
+    const footer = page.getByRole('contentinfo')
+    await expect(footer.getByRole('link', { name: 'Contribute' })).toHaveAttribute(
+      'href',
+      source + '/blob/main/CONTRIBUTING.md',
+    )
+    await expect(footer.getByRole('link', { name: 'MIT license' })).toHaveAttribute(
+      'href',
+      source + '/blob/main/LICENSE',
+    )
+    await expect(footer.getByRole('link', { name: 'Report an issue' })).toHaveAttribute(
+      'href',
+      source + '/issues/new/choose',
+    )
     const canonical = new URL((await page.locator('link[rel=canonical]').getAttribute('href'))!)
     expect(canonical.pathname).toBe(path)
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.{40,}/)
@@ -42,7 +60,28 @@ test('public content, summaries and navigation work without JavaScript', async (
   expect(titles.size).toBe(paths.length)
   await context.close()
 })
-test('machine-readable pages contain only public routes', async ({ request }) => {
+test('opening the source keeps the draft in its tab and sends no referrer', async ({
+  page,
+  context,
+}) => {
+  await context.route('https://github.com/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'Source' }),
+  )
+  await page.goto('/')
+  const paste = page.getByLabel('Paste the result')
+  await paste.fill('fictional calendar draft')
+  const next = context.waitForEvent('page')
+  await page.getByRole('link', { name: /Open source on GitHub/ }).click()
+  const tab = await next
+  await expect(tab).toHaveURL(source)
+  expect(await tab.evaluate(() => [window.opener, document.referrer])).toEqual([null, ''])
+  await tab.close()
+  await expect(paste).toHaveValue('fictional calendar draft')
+})
+
+test('the sitemap stays local and the summary links only to public pages and source', async ({
+  request,
+}) => {
   const manifest = await (await request.get('/icons/site.webmanifest')).json()
   expect(manifest.name).toBe('gitdiff.zip')
   for (const icon of manifest.icons) {
@@ -54,14 +93,15 @@ test('machine-readable pages contain only public routes', async ({ request }) =>
   const summary = await (await request.get('/llms.txt')).text()
   const robots = await (await request.get('/robots.txt')).text()
   expect(robots).toMatch(/Sitemap: .*sitemap-index.xml/)
-  expect(
-    [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname).sort(),
-  ).toEqual(paths)
+  const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!)
+  expect(pages.map((url) => new URL(url).pathname).sort()).toEqual(paths)
   expect(summary).toMatch(/^# /)
   const links = [...summary.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map(
     (match) => new URL(match[1]!),
   )
-  expect(links.map((link) => link.pathname).sort()).toEqual(paths)
+  expect(links.map((link) => link.href).sort()).toEqual(
+    [...pages, source, source + '/blob/main/CONTRIBUTING.md'].sort(),
+  )
   for (const link of links) expect(link.search + link.hash + link.username + link.password).toBe('')
   expect(summary + sitemap).not.toMatch(/\/api\/|[?&]username=|\.reference|localhost.*@/)
 })

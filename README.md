@@ -1,4 +1,11 @@
-# gitdiff.zip
+<h1>
+  <a href="https://gitdiff.zip/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="public/logos/gitdiff-on-dark.svg">
+      <img src="public/logos/gitdiff-ink.svg" width="230" alt="gitdiff.zip">
+    </picture>
+  </a>
+</h1>
 
 gitdiff.zip is an open-source app that turns a year of GitHub activity into a vertical video with music. Let AI pick the highlights, or narrow the topics before you copy the command. Watch up to 12 scenes, save a clip or download nine share cards.
 
