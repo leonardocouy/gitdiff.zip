@@ -41,16 +41,22 @@ let method: Method = 'cli'
 let local: Awaited<ReturnType<typeof importCalendar>> | undefined
 let operation: AbortController | undefined
 
-function busy(working: boolean) {
+type Operation = 'reading' | 'creating'
+
+function updateSubmit(state?: Operation) {
   submit.disabled =
-    working ||
+    state !== undefined ||
     (method === 'cli' &&
       (!selected.length ||
         (!paste.value.trim() && !local) ||
         missingTopics(selected, local?.scope).length > 0))
-  createLabel.textContent = working ? 'Creating video…' : 'Create my video'
-  get('loading').textContent =
-    working && method === 'profile' ? 'Loading your public calendar…' : ''
+  const loadingCalendar = state === 'creating' && method === 'profile'
+  createLabel.textContent = loadingCalendar
+    ? 'Loading calendar…'
+    : state === 'creating'
+      ? 'Creating video…'
+      : 'Create my video'
+  get('loading').textContent = loadingCalendar ? 'Loading your public calendar…' : ''
 }
 function reset() {
   operation?.abort()
@@ -60,7 +66,7 @@ function reset() {
   fileInfo.textContent = error.textContent = ''
   paste.value = ''
   refreshCommands()
-  busy(false)
+  updateSubmit()
 }
 function refreshCommands() {
   const y = Number(year.value)
@@ -84,6 +90,7 @@ function refreshCommands() {
     : selected.length === 1
       ? topics[selected[0]!].name
       : selected.length + ' of ' + available.length
+  get('file-heading').hidden = !all
   get('full-scan').hidden = !all
   get('export-label').textContent = all ? 'File and scan options' : 'Save as JSON'
   get('import-help').hidden = !enabled
@@ -118,13 +125,13 @@ choices.onchange = (event) => {
   }
   error.textContent = ''
   refreshCommands()
-  busy(false)
+  updateSubmit()
 }
-function begin() {
+function begin(state: Operation) {
   operation?.abort()
   operation = new AbortController()
   error.textContent = ''
-  busy(true)
+  updateSubmit(state)
   return operation.signal
 }
 function choose(next: Method) {
@@ -178,13 +185,14 @@ paste.oninput = () => {
   }
   file.value = ''
   fileInfo.textContent = error.textContent = ''
-  busy(false)
+  updateSubmit()
 }
 async function readOwnerFile(upload: File) {
   local = undefined
   refreshCommands()
-  fileInfo.textContent = 'Reading your file…'
-  const signal = begin()
+  const fromFile = file.files?.length
+  fileInfo.textContent = fromFile ? 'Reading your file…' : 'Checking command output…'
+  const signal = begin('reading')
   const selectedYear = Number(year.value)
   try {
     const calendar = await importCalendar(upload, selectedYear)
@@ -194,7 +202,7 @@ async function readOwnerFile(upload: File) {
     refreshCommands()
     const { days } = calendar
     fileInfo.textContent =
-      (file.files?.length ? 'Local file' : 'GitHub CLI') +
+      (fromFile ? 'Local file' : 'GitHub CLI') +
       ' · ' +
       shortDate(days[0]!.date) +
       ' – ' +
@@ -227,7 +235,7 @@ async function readOwnerFile(upload: File) {
           : 'We couldn’t read that file. Choose it again or paste the JSON.'
     }
   } finally {
-    if (!signal.aborted) busy(false)
+    if (!signal.aborted) updateSubmit()
   }
 }
 class LookupError extends Error {}
@@ -273,7 +281,7 @@ function back(refocus = false) {
   if (refocus) {
     operation?.abort()
     operation = undefined
-    busy(false)
+    updateSubmit()
     panel.open = true
     refreshCommands()
     panel.querySelector('summary')!.focus()
@@ -294,7 +302,7 @@ form.onsubmit = async (event) => {
     if (!ready) return
   }
   if (importing && !local) return
-  const signal = begin()
+  const signal = begin('creating')
   const source = importing ? (file.files?.length ? 'Local file' : 'GitHub CLI') : 'Public profile'
   if (!importing) track('recap_started')
   let data: Awaited<ReturnType<typeof lookup>> | NonNullable<typeof local>
@@ -311,7 +319,7 @@ form.onsubmit = async (event) => {
           : err instanceof LookupError
             ? err.message
             : 'We couldn’t read the public calendar. Try again or use GitHub CLI.'
-    busy(false)
+    updateSubmit()
     return
   }
   if (signal.aborted) return
@@ -321,7 +329,7 @@ form.onsubmit = async (event) => {
     error.textContent = importing
       ? 'This calendar has no contributions. Choose a different year or file.'
       : 'No public activity for this year. Try another year or use GitHub CLI.'
-    busy(false)
+    updateSubmit()
     return
   }
   let preparing = false
@@ -347,7 +355,7 @@ form.onsubmit = async (event) => {
     if (signal.aborted) return
     if (response.status === 429) {
       error.textContent = retryMessage(response.headers.get('Retry-After'))
-      busy(false)
+      updateSubmit()
       return
     }
     const choice = response.ok ? readDecision(await response.json(), input.brief) : null
@@ -357,7 +365,7 @@ form.onsubmit = async (event) => {
         response.status === 503
           ? 'AI is unavailable. Try again later with the same data.'
           : 'AI couldn’t choose your highlights. Try again with the same data.'
-      busy(false)
+      updateSubmit()
       return
     }
     createLabel.textContent = 'Loading video…'
@@ -372,14 +380,14 @@ form.onsubmit = async (event) => {
     if (err instanceof FocusError) {
       error.textContent = err.message
       panel.open = true
-      busy(false)
+      updateSubmit()
       error.scrollIntoView({ block: 'nearest' })
       return
     }
     error.textContent = preparing
       ? 'We couldn’t create your video. Try again with the same data.'
       : 'The video player didn’t load. Check your connection and reload the page.'
-    busy(false)
+    updateSubmit()
   }
 }
 for (const link of document.querySelectorAll('.example-link'))

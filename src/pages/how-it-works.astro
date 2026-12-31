@@ -17,8 +17,8 @@ const sampleWeek = { Sun: 0, Mon: 1, Tue: 0, Wed: 3, Thu: 1, Fri: 0, Sat: 0 }
   </p>
   <h2>How do I start?</h2>
   <p>
-    Choose a year. Select <strong>Username</strong> for a recap of your public calendar, including
-    totals, active days, streaks and weekends.
+    Choose a year. For a public recap, select <strong>Username</strong> and enter your GitHub
+    username. You’ll see totals, active days, streaks and weekends.
   </p>
   <p>
     For languages, pull requests and reviews, use <strong>GitHub CLI</strong>.
@@ -35,18 +35,18 @@ const sampleWeek = { Sun: 0, Mon: 1, Tue: 0, Wed: 3, Thu: 1, Fri: 0, Sat: 0 }
     </li>
   </ol>
   <p>
-    Prefer a file? Run the file command below the form in Bash or Zsh. Select{' '}
-    <strong>Choose file</strong> to open the JSON (up to 256 KiB). The command won’t overwrite
-    files.
+    Prefer a file? Run the file command below the form in Bash or Zsh. It won’t overwrite files.
+    Open the saved JSON (up to 256 KiB) with <strong>Choose file</strong>.
   </p>
   <h2 id="focus">Which topics can I choose?</h2>
   <p>
-    All topics start selected. Keep any mix of languages, pull requests and issues, reviews, fixes,
-    daily rhythm and year comparisons. The skyline always uses your calendar.
+    We include all topics by default. Keep any mix of languages, pull requests and issues, reviews,
+    fixes, daily rhythm and year comparisons. The skyline always uses your calendar.
   </p>
   <p>
-    Clear <strong>Fixes</strong> to skip pull request titles. Clear <strong>Year over year</strong>{' '}
-    to skip the previous year. Copy the updated command after changing topics.
+    Uncheck <strong>Fixes</strong> to skip pull request titles. Uncheck{' '}
+    <strong>Year over year</strong> to skip the previous year. Copy the updated command after
+    changing topics.
   </p>
   <p>
     To try another version, select <strong>Change topics</strong> below your video. Reuse your
@@ -90,9 +90,9 @@ const sampleWeek = { Sun: 0, Mon: 1, Tue: 0, Wed: 3, Thu: 1, Fri: 0, Sat: 0 }
   </p>
   <h2>Which dates count?</h2>
   <p>
-    We use GitHub’s dates from January 1 through today in UTC or December 31 for a completed year.
-    Your profile may show a rolling year instead. Private counts depend on your settings, and recent
-    activity may take time to appear.
+    Your recap starts on January 1. It ends today (UTC) or on December 31 for a past year. Your
+    GitHub profile may show the last 12 months instead. Private counts depend on your settings.
+    Recent activity can take time to appear.
   </p>
   <p>
     A streak counts consecutive active days. We show your current streak if it includes today and
@@ -135,8 +135,8 @@ const sampleWeek = { Sun: 0, Mon: 1, Tue: 0, Wed: 3, Thu: 1, Fri: 0, Sat: 0 }
   </p>
   <h2 id="detailed-export">How do I run a full scan?</h2>
   <p>
-    A full scan covers all topics and checks merged PRs you can access. You’ll need{' '}
-    <a href="https://bun.sh/">Bun</a> and a signed-in GitHub CLI.
+    A full scan covers all topics and checks merged PRs you can access. Install{' '}
+    <a href="https://bun.sh/">Bun</a> and sign in to GitHub CLI.
   </p>
   <ol>
     <li>
@@ -149,8 +149,8 @@ const sampleWeek = { Sun: 0, Mon: 1, Tue: 0, Wed: 3, Thu: 1, Fri: 0, Sat: 0 }
       In the download folder, run <code>bun gitdiff.mjs 2026</code>. Replace 2026 with your year.
     </li>
     <li>
-      Select <strong>Choose file</strong> and open <code>calendar-2026-stories.json</code>. If you
-      reach GitHub’s request limit, use the first file, <code>calendar-2026.json</code>.
+      Open <code>calendar-2026-stories.json</code> with <strong>Choose file</strong>. If you reach
+      GitHub’s request limit, use <code>calendar-2026.json</code>.
     </li>
   </ol>
   <p>
@@ -159,7 +159,7 @@ const sampleWeek = { Sun: 0, Mon: 1, Tue: 0, Wed: 3, Thu: 1, Fri: 0, Sat: 0 }
   </p>
   <h2>How do I switch scenes?</h2>
   <p>
-    Tap either side of the video, use the arrow keys or choose a scene in{' '}
+    Select either side of the video, use the arrow keys or choose a scene in{' '}
     <strong>Video transcript</strong>. When paused, the player shows the scene’s final frame. Select{' '}
     <strong>Play</strong> to start that scene.
   </p>

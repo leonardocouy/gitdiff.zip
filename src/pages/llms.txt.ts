@@ -9,7 +9,7 @@ export const GET: APIRoute = ({ site }) => {
     '',
     'Use a public GitHub username for calendar highlights. For more detail, select GitHub CLI, run the command and paste its JSON output or choose a file.',
     '',
-    'All topics start selected under **Choose topics**. You can include languages, pull requests and issues, reviews, fixes, daily rhythm and year comparisons. The calendar always supplies the skyline.',
+    'We include all topics by default. Under **Choose topics**, pick languages, pull requests and issues, reviews, fixes, daily rhythm or year comparisons. Your calendar always shapes the skyline.',
     '',
     'Selecting **Create my video** sends topic codes and counts to OpenRouter. AI picks the highlights, tone and music and names the year card. Your browser reads imported JSON and renders the video locally.',
     '',

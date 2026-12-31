@@ -27,7 +27,7 @@ export async function exportCalendar(args: string[], detailed: boolean) {
         file +
         (file === basic && detailed
           ? '. You can use it if the scan stops.'
-          : '. Open gitdiff.zip and select Choose file under GitHub CLI.'),
+          : '. At gitdiff.zip, open it with “Choose file” under GitHub CLI.'),
     )
   }
   const calendar = await gh(exportArgs(year, today))

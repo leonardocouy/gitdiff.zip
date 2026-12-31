@@ -23,9 +23,9 @@ Each scene lasts 4.8 seconds. The longest video runs for 57.6 seconds across 12 
 
 ### Use GitHub CLI
 
-Sign in with `gh auth login`. Open **Choose topics** before copying the command. All topics start selected.
+Sign in with `gh auth login`. Open **Choose topics** before copying the command. We include all topics by default.
 
-Run the command in your terminal. Paste its output or select **Choose file** to open saved JSON. If the year differs, select the suggested year to check the same import again.
+Run the command in your terminal. Paste its output or open saved JSON with **Choose file**. If the year differs, select the suggested year to check the same import again.
 
 **Change topics** keeps your import in this tab. Run a new command only if a topic needs more data. **Change year** clears the import and download links.
 
