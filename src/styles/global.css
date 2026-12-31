@@ -152,14 +152,6 @@ nav [aria-current='page'] {
   justify-content: center;
   min-width: 44px;
 }
-.repository span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.repository .octicon-arrow-up-right {
-  color: var(--bright);
-}
 .brand {
   margin-right: auto;
 }
@@ -208,9 +200,6 @@ footer,
   color: var(--bright);
 }
 @media (max-width: 40rem) {
-  .repository span {
-    display: none;
-  }
   nav {
     gap: 12px;
     font: 600 0.875rem/1.4 var(--gd-font);

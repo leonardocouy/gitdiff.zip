@@ -5,7 +5,7 @@ Turn a GitHub year into a story a friend can follow with sound off. Show the dif
 ## Creator
 
 ```text
-  gitdiff.zip                                   How it works   Privacy   Open source ↗
+  gitdiff.zip                                   How it works   Privacy   [GitHub mark]
   2026 ▾  /  GITHUB RECAP
   Your year
   in code.                                        +
@@ -25,7 +25,7 @@ All available checkboxes start selected. The master checkbox shows a mixed state
 
 Keep one player. Tap the edges, press an arrow key or choose a chapter from the transcript. Start sound only after a gesture. Let **Change focus** reuse the import. **Change year** clears the data and focuses the year control.
 
-Keep the repository link visible in the header. On small screens, show only the GitHub mark with an accessible label. Keep the MIT license, issue chooser and contribution guide in the footer. Open these links in a new tab so the current import stays available.
+Use only the GitHub mark for the repository link in the header at all widths. Give the link an accessible name. Keep the MIT license, issue chooser and contribution guide in the footer. Open these links in a new tab so the current import stays available.
 
 ## Identity
 

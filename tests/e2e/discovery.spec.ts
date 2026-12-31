@@ -23,10 +23,10 @@ test('public content, summaries and navigation work without JavaScript', async (
       'gitdiff.zip',
     )
     await expect(page.locator('nav img')).toHaveAttribute('alt', /gitdiff\.zip/)
-    await expect(page.getByRole('link', { name: /Open source on GitHub/ })).toHaveAttribute(
-      'href',
-      source,
-    )
+    const repo = page.getByRole('link', { name: /Open source on GitHub/ })
+    await expect(repo).toHaveAttribute('href', source)
+    await expect(repo).toHaveText('')
+    await expect(repo.locator('svg')).toBeVisible()
     const footer = page.getByRole('contentinfo')
     await expect(footer.getByRole('link', { name: 'Contribute' })).toHaveAttribute(
       'href',
