@@ -66,6 +66,10 @@ bun --env-file="$HOME/.env.openrouter" run deploy --from-hog
 
 Check the current deployment and save its version as in staging. Confirm that the dry run lists `github-wrapped` and `gitdiff.zip`. Publish the same build with `--publish`. Verify HTTPS and run `bun run smoke`. Check a live decision with synthetic counts. Never use an imported calendar as a release fixture.
 
+The gitdiff.zip zone redirects HTTP to HTTPS. A single redirect rule sends `www.gitdiff.zip` to the same path and query on the apex. A proxied `www` CNAME points at `gitdiff.zip`. The Worker owns the apex.
+
+Disable automatic Cloudflare Web Analytics for this zone. It injects another script into HTML served to browsers. The release check must match the build without changing the content security policy. If the bytes differ, compare a request with `Accept: text/html` against the generated HTML. After confirming the injected beacon and the target zone, apply `bunx cf zones rum edit --zone gitdiff.zip --value off` and verify the response again.
+
 ## Restore an existing version
 
 Use the verified version from this Worker. Inspect current traffic first to avoid overwriting a later release. If the prior secret or bindings are incompatible, resolve the difference before recovery. Do not bypass deployment checks.

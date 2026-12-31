@@ -1,7 +1,7 @@
-import { test } from '../fixtures/director'
+import { mockDirector } from '../fixtures/director'
 import { hash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
-import { expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { defaultSong } from '../../src/story/songs'
 import { fps } from '../../src/story/timeline'
 import { inspectVideo } from '../../scripts/inspect-video'
@@ -91,6 +91,8 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
       responses.push(request.response().then((response) => response?.status() ?? 0))
     }
   })
+  // Playwright aborts favicon.ico requests while interception is active.
+  await mockDirector(page)
   await page.getByRole('button', { name: 'Use my username' }).click()
   await page.getByLabel('GitHub username').fill('torvalds')
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
