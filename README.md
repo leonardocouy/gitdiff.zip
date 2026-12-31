@@ -25,17 +25,17 @@ Turn a year on GitHub into a vertical video with music. Enter your username or i
 [Create your recap](https://gitdiff.zip/) · [Watch with music](https://gitdiff.zip/example) · [Architecture](#architecture) · [Contribute](CONTRIBUTING.md)
 
 <details>
-<summary><strong>Make and share a recap in three steps</strong></summary>
+<summary><strong>Explore the example in three steps</strong></summary>
 
-**1. Choose your data.** [Pick a year](https://gitdiff.zip/). Use **Username** for your public calendar. For languages and reviews, run the **GitHub CLI** command and paste its output. You can also [try the example](https://gitdiff.zip/example) without signing in.
+**1. Start with a fictional year.** Select [Watch example](https://gitdiff.zip/example) next to **GitHub CLI** and **Username**. You can try every export without signing in.
 
 <img src="docs/readme/source.webp" width="560" alt="The creator offers GitHub CLI, Username and Watch example.">
 
-**2. Find a highlight.** Create your video and open **Video transcript**. Select a scene to jump to it. In the example, **07 Languages** shows which languages appeared in 348 changes.
+**2. Which language took off?** Open **Video transcript** and select **07 Languages**. TypeScript leads with 134 changes. Jump to **10 Breakout** to see how Python grew from 4 changes to 48.
 
 <img src="docs/readme/transcript.webp" width="560" alt="Scene 7 lists TypeScript first with 134 changes, followed by Python with 48.">
 
-**3. Share a scene or the whole year.** Save the current scene or the full MP4. For still images, open **Share cards** and select **Download ZIP**.
+**3. Save a favorite.** Choose **Export scene** for a single scene or **Export full MP4** for all 12. For still images, open **Share cards** and select **Download ZIP**.
 
 <img src="docs/readme/cards.webp" width="560" alt="A preview shows the cover, active days and closing card. The ZIP includes story, feed and link preview sizes.">
 
