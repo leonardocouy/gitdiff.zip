@@ -9,9 +9,10 @@ Turn a GitHub year into a story a friend can follow with sound off. Show the dif
   2026 ▾  /  GITHUB RECAP
   Your year
   in code.                                        +
-  Turn your GitHub activity into a video with music.                   ▦
+  Turn your GitHub activity into a video with music.       ▦
                                                      −     ▦▦
   GitHub CLI     Username        Watch example             ▦▦▦
+  Sign in to GitHub CLI, then run this in your terminal.
   [ $ gh api graphql …                Copy ]             ▦▦▦▦▦
     Choose topics                  All selected ▾         ▦▦▦▦▦▦▦▦▦▦
   Paste command output              Choose file        ▦▦▦▦▦▦▦▦▦▦▦▦▦▦▦▦
@@ -21,9 +22,9 @@ Turn a GitHub year into a story a friend can follow with sound off. Show the dif
 
 Use the current UTC year by default. In January, show the year that just ended. Put the collapsible topic selector under the read-only command. Preserve a visible **Username** option. Keep the decorative pixel ridge beside the form on large screens and below it on small screens.
 
-All available checkboxes start selected. The master checkbox shows a mixed state for subsets. With no topics selected, disable copying and creation. Update the terminal and file commands together. Avoid guessing when a topic lacks evidence.
+All available checkboxes start selected. The **Select all** checkbox shows a mixed state for subsets. With no topics selected, disable copying and creation. Update the terminal and file commands together. Avoid guessing when a topic lacks evidence.
 
-Keep one player. Tap the edges, press an arrow key or choose a chapter from the transcript. Start sound only after a gesture. Let **Change topics** reuse the import. **Change year** clears the data and focuses the year control.
+Keep one player. Tap the edges, press an arrow key or choose a scene from **Video transcript**. Start sound only after a gesture. Let **Change topics** reuse the import. **Change year** clears the data and focuses the year control.
 
 Keep the repository link visible in the header. On small screens, show only the GitHub mark with an accessible label. Keep the MIT license, issue chooser and contribution guide in the footer. Open these links in a new tab so the current import stays available.
 
@@ -58,20 +59,20 @@ The [director](docs/agents/director.md) chooses a favorite, a surprise, a tone a
 
 | Example scene | Motion | What the viewer learns |
 | --- | --- | --- |
-| Opening | The mint cover rises above a growing pixel ridge. | Just a little side quest? |
+| Opening | The mint cover rises above a growing pixel ridge. | Which language took off? |
 | First day | Split flaps settle on the date. | My first active day was January 1. |
-| Active days | A chip unfolds into my calendar. | 294 active days, about six days a week. |
+| Active days | A chip unfolds into my calendar. | 294 days active on GitHub. About 6 days a week. |
 | Peak month | A bank of meters lights up. | December had 1,223 contributions. |
 | Streak | The squares light up in sequence. | 67 days in a row. |
-| Weekends | Two paths meet at a counter. | Code on both days of 22 full weekends. |
-| Pull requests | The columns fill in order. | A pull request proposes a change. |
-| Reviews | A lens moves across the code. | I reviewed 246 pull requests. |
-| Languages | Ranked bars reveal language symbols. | My top five across 348 changes. |
-| Fixes | A radar sweep finds the peak day. | 21 of 83 marked fixes landed on Wednesdays. |
-| Year over year | Paired bars compare the same dates. | Contributions and active days changed at different rates. |
-| Breakout | The terminal reveals Python. | 4 changes became 48. |
+| Weekends | Two paths meet at a counter. | 22 of 52 weekends with activity on both days. |
+| Pull requests | The columns fill in order. | 24 projects accepted my changes. |
+| Reviews | A lens moves across the code. | 316 code reviews across 246 proposed changes. |
+| Languages | Ranked bars reveal language symbols. | My top 5 languages across 348 code changes. |
+| Fixes | A radar sweep finds the peak day. | 83 of 348 merged changes were marked as fixes. |
+| Year over year | Paired bars compare the same dates. | 2.6× as many contributions as in 2024. |
+| Breakout | The terminal reveals Python. | 12× as many Python changes. |
 | Year card | A custom pixel character blinks on a foil card. | Side Quest Specialist. |
-| Total | The skyline rises. The plus and minus slide into place on paper. | 7,947 contributions across 294 days. |
+| Total | The skyline rises. The plus and minus slide into place on paper. | 7,947 GitHub contributions across 294 days. |
 
 A public calendar can instead feature a milestone, busiest weekday or peak day. A detailed history can reveal a language absent last year, a pair of languages or a review habit. Skip comparisons without matching coverage.
 

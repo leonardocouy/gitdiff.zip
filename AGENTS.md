@@ -40,9 +40,9 @@ Make a story of up to 12 scenes from a validated calendar. The director selects 
 
 ## UI writing
 
-Use [the glossary](ux-writing.json) for names and terms. Start a button with the action. Name the result. Explain a failure and the next step in 2 short sentences. Keep the copy on screen, in the transcript and in the guides consistent.
+Use [the glossary](ux-writing.json) for names and terms. Start a button with the action. Name the result. Explain a failure and the next step in up to 2 short sentences. Keep the copy on screen, in the transcript and in the guides consistent.
 
-Run `npx skills@latest install --frozen-lockfile --agent codex` to restore the project skill. Run `node .agents/skills/ux-writing/scripts/check-ux-writing.mjs src scripts/gh --check`. Check dynamic messages, screen reader labels and scene text in the browser too.
+Run `npx skills@latest install --frozen-lockfile --agent codex` to restore the project skill. Run `node .agents/skills/ux-writing/scripts/check-ux-writing.mjs src scripts/gh --check`. Review the rendered pages for missing spaces around links. Check dynamic messages, screen reader labels and scene captions in the browser.
 
 ## Verify
 
