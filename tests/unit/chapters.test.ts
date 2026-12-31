@@ -116,6 +116,14 @@ test('isolated clips partition the entire video exactly on frame and AAC boundar
   expect(movieRange(12).frames / fps).toBe(57.6)
 })
 
+test('the current streak and year card distinguish an ongoing run from an earlier record', () => {
+  const story = compose(fixture(2026, [1, 1, 1, 0, 1, 1]), '2026-01-06')
+  const film = finishFilm(prepareFilm(story), { ...choice, favorite: 'month', surprise: 'streak' })
+  const { transcript } = describe(film)
+  expect(transcript).toContain('2 days in a row so far. Jan 5 – Jan 6.')
+  expect(transcript).toContain('Longest streak · 3 days.')
+})
+
 test('weekly context uses the actual calendar span and keeps an occasional day distinct', () => {
   const line = (n: number) => {
     const input = prepareFilm(
@@ -193,7 +201,7 @@ test('quick search shows five named languages, distinct reviewed changes and a b
   )
   expect(text).not.toContain('Java, 5.')
   expect(text).toContain('Changes merged — 8 in 2024, 167 in 2025.')
-  expect(text).toContain('18 changes proposed in 2025 that I reviewed.')
+  expect(text).toContain('18 changes proposed in 2025 that I reviewed. 4 changes proposed in 2024.')
   expect(text).toContain('15 of 100 sampled changes were marked as fixes.')
   expect(text).not.toMatch(/15 of 167|reviews\. Across|on Fridays/)
   expect(JSON.stringify(input.brief)).not.toMatch(/TypeScript|Ruby|2024|2025/)

@@ -138,7 +138,7 @@ function comparisonCard(
       const count = scope?.reviews?.reviewed ?? work?.reviewed
       const before = scope?.reviews?.before ?? prior.work?.reviewed
       if (count !== undefined && before !== undefined)
-        rows.push({ label: 'Changes reviewed', count, before })
+        rows.push({ label: 'Changes I reviewed\nby proposal date', count, before })
     }
   }
   if (insights?.current.searchComplete && insights.previous?.searchComplete) {

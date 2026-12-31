@@ -43,7 +43,11 @@ export function drawComparison({ previous, year, rows, slide }: Comparison, date
   for (const [i, row] of rows.entries()) {
     const y = top + i * step
     line(c, rail, 3, 132, y, 948, y)
-    label(c, row.label, 142, y + step / 2 + 15, 49, 605, ink, 'left', 348, -0.034)
+    const lines = row.label.split('\n')
+    for (const [index, text] of lines.entries()) {
+      const offset = (index - (lines.length - 1) / 2) * 46
+      label(c, text, 142, y + step / 2 + 15 + offset, 49, 605, ink, 'left', 348, -0.034)
+    }
     const peak = Math.max(row.count, row.before, 1)
     for (const [j, n] of [row.before, row.count].entries()) {
       const x = j ? 847 : 615

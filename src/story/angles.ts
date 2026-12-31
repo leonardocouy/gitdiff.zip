@@ -277,8 +277,8 @@ export function surprises(story: Story, facts: Facts, pairs: Pairs): Angle[] {
     result.push({
       kind: 'streak',
       stats: { count: run.length, of: story.days.length },
-      hook: ['How long did', 'my streak last?'],
-      reveal: [run.length, 'days in a row.', runRange + '.'],
+      hook: ongoing ? ['How long is', 'my current streak?'] : ['How long did', 'my streak last?'],
+      reveal: [run.length, ongoing ? 'days in a row so far.' : 'days in a row.', runRange + '.'],
       evidence: (ongoing ? 'Current streak' : 'Longest streak') + ' · ' + runRange + ' (UTC).',
       marks: { before: 0, after: run.length },
     })
@@ -364,10 +364,13 @@ export function surprises(story: Story, facts: Facts, pairs: Pairs): Angle[] {
         ? prior?.work?.reviews
         : prior?.work?.reviewed
     const verified = work && submitted !== undefined
+    const byProposal = !verified && Boolean(work || checked)
     result.push({
       kind: 'review',
       stats: { count: reviews, ...(verified && last !== undefined ? { before: last } : {}) },
-      hook: ['How often did', 'I review code?'],
+      hook: byProposal
+        ? ['How many changes', 'did I review?']
+        : ['How often did', 'I review code?'],
       reveal: verified
         ? [
             reviews,
@@ -375,7 +378,7 @@ export function surprises(story: Story, facts: Facts, pairs: Pairs): Angle[] {
               (work.reviewed === 1 ? ' on' : ' across'),
             countLabel(work.reviewed, 'proposed change') + '.',
           ]
-        : work || checked
+        : byProposal
           ? [
               reviews,
               reviews === 1 ? 'change proposed' : 'changes proposed',
@@ -388,7 +391,7 @@ export function surprises(story: Story, facts: Facts, pairs: Pairs): Angle[] {
             ],
       evidence: verified
         ? 'Each review counts on the day I submitted it. We skip pending reviews and reviews of my own changes.'
-        : work || checked
+        : byProposal
           ? 'We count each change I reviewed once, on the date someone else proposed it. A review may have happened later.'
           : 'GitHub’s calendar reports visible review contributions. A review can include several comments.',
       marks: {
@@ -397,7 +400,7 @@ export function surprises(story: Story, facts: Facts, pairs: Pairs): Angle[] {
         ...((work || checked) && last !== undefined
           ? {
               previousReviews:
-                (verified ? countLabel(last, 'review') : countLabel(last, 'change') + ' reviewed') +
+                (verified ? countLabel(last, 'review') : countLabel(last, 'change') + ' proposed') +
                 ' in ' +
                 (Number(story.year) - 1),
             }
