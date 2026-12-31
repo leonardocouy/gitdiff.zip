@@ -47,17 +47,17 @@ For interface or video changes, also run the relevant [browser and media checks]
 
 ```sh
 git diff --cached
-git commit
-git push -u origin HEAD
+git commit && git push -u origin HEAD
 ```
 
-**3. Open the pull request.** With [GitHub CLI](https://cli.github.com/) signed in to the account that owns your fork, run the following commands. They open the form in your browser for review.
+**3. Open the pull request.** Sign in to [GitHub CLI](https://cli.github.com/) with the account that owns your fork. Run these commands to open the form in your browser with the project template.
 
 ```sh
 owner=$(gh api user --jq .login)
 branch=$(git branch --show-current)
 gh pr create --web --repo leonardocouy/gitdiff.zip \
-  --base main --head "$owner:$branch"
+  --base main --head "$owner:$branch" \
+  --body-file .github/PULL_REQUEST_TEMPLATE.md
 ```
 
 Without GitHub CLI, [compare across forks](https://github.com/leonardocouy/gitdiff.zip/compare). Select your fork and branch as the head and `leonardocouy/gitdiff.zip:main` as the base.

@@ -11,12 +11,14 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/leonardocouy/gitdiff.zip?color=218649" alt="MIT license"></a>
 </p>
 
-<a href="https://gitdiff.zip/example">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/recap-still.webp">
-    <img src="docs/readme/recap.webp" width="1200" alt="Watch the fictional 2025 recap with 294 active days and a Side Quest Specialist year card.">
-  </picture>
-</a>
+<p align="center">
+  <a href="https://gitdiff.zip/example">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/recap-still.webp">
+      <img src="docs/readme/recap.webp" width="1200" alt="Watch the fictional 2025 recap with 294 active days and a Side Quest Specialist year card.">
+    </picture>
+  </a>
+</p>
 
 gitdiff.zip is an open-source app that turns a year of GitHub activity into a vertical video with music. Let AI pick the highlights, or narrow the topics before you copy the command. Watch up to 12 scenes, save a clip or download nine share cards.
 
@@ -35,7 +37,7 @@ gitdiff.zip is an open-source app that turns a year of GitHub activity into a ve
 
 **3. Share a scene or the whole year.** Save the current scene or the full MP4. For still images, open **Share cards** and select **Download ZIP**.
 
-<img src="docs/readme/cards.webp" width="560" alt="Share cards previews the cover, active days and closing card. The ZIP includes story, feed and link preview sizes.">
+<img src="docs/readme/cards.webp" width="560" alt="A preview shows the cover, active days and closing card. The ZIP includes story, feed and link preview sizes.">
 
 </details>
 
@@ -110,28 +112,13 @@ The full suite uses Chrome, WebKit, unzip, FFmpeg and FFprobe. On a compatible M
 
 ## Architecture
 
-Your browser reads CLI files and renders videos on your device. Both API routes run on a Cloudflare Worker. A public lookup sends your username and year to GitHub through the Worker.
+Your browser reads CLI files and renders videos on your device. A Cloudflare Worker handles both API routes. For a public calendar, the Worker sends your username and year to GitHub.
 
-```mermaid
-flowchart TD
-    accTitle: How gitdiff.zip creates a recap
-    accDescr: The browser reads a local export or requests a public calendar. The Worker sends counts and topic codes to OpenRouter. The browser uses the returned choices to render files locally.
-    github([GitHub]) -->|Public calendar| lookup["/api/calendar"]
-    lookup --> browser[Browser]
-    cli([GitHub CLI]) -->|Local JSON| browser
-    browser -->|Summary| director["/api/direct"]
-    director -->|Choices| browser
-    director <--> ai([OpenRouter])
-    browser -->|Export| files["MP4 · PNG · ZIP"]
-    classDef local fill:#103C2B,stroke:#218649,color:#F1F8ED
-    classDef api fill:#52EF89,stroke:#218649,color:#061710
-    classDef external fill:#F1F8ED,stroke:#218649,color:#061710
-    class cli,browser,files local
-    class lookup,director api
-    class github,ai external
-```
+<p align="center">
+  <img src="docs/readme/architecture.svg" width="570" alt="The browser gets a public calendar through /api/calendar or reads a CLI export locally. It exchanges a summary for story choices through /api/direct and exports MP4, PNG or ZIP files locally.">
+</p>
 
-The [director](src/server/director.ts) sends counts and topic codes to OpenRouter to select highlights and music. The example uses a [recorded choice](src/story/example.ts) and needs no API key. The [renderer](src/story/render.ts) draws the same frames for playback and [MP4 export](src/export/mp4.ts).
+The [director](src/server/director.ts) sends counts and topic codes to OpenRouter. The model chooses highlights and music. The example uses a [recorded choice](src/story/example.ts) and needs no API key. The [renderer](src/story/render.ts) draws the same frames for playback and [MP4 export](src/export/mp4.ts).
 
 ## Contribute
 
