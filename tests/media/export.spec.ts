@@ -201,7 +201,7 @@ test('a single active date exports only its four scenes with no trailing music',
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
   await page.getByLabel('Calendar file').setInputFiles(fileOf(calendar))
   await page.getByRole('button', { name: 'Create my video' }).click()
-  await expect(page.locator('#counter')).toHaveText('1 / 4')
+  await expect(page.locator('#counter')).toHaveText('1/4')
   await expect(page.getByRole('slider')).toHaveAttribute('max', '19.2')
   await save(page, info, defaultSong.id)
 })

@@ -193,8 +193,9 @@ const song = songs.find((s) => s.id === film?.song)
         <Fragment set:html={icons.pause.toSVG({ height: 20 })} />
       </button>
       <div class="current-scene" aria-live="polite" aria-atomic="true">
-        <span id="counter"></span>
-        <span id="scene-label"></span>
+        <span id="counter" aria-hidden="true"></span>
+        <span id="scene-label" aria-hidden="true"></span>
+        <span class="sr-only" id="scene-position"></span>
       </div>
       <button type="button" id="sound" aria-label="Mute" class="audible">
         <Fragment set:html={icons.mute.toSVG({ height: 21 })} />

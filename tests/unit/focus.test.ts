@@ -163,7 +163,7 @@ test('a focused comparison includes only the requested metrics with a verified b
     'Contributions',
     'Active days',
     'Code reviews',
-    'Changes marked as fixes',
+    'Fixes by title',
   ])
   expect(labels(['comparison'])).toEqual(['Contributions', 'Active days'])
 })

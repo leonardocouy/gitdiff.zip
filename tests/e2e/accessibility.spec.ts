@@ -46,6 +46,18 @@ test('the video fits a tall, narrow phone', async ({ page }) => {
   await fits(page)
 })
 
+test('the final scene count and playback controls fit with doubled text', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 560 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/example')
+  await page.addStyleTag({ content: 'html {font-size:200%}' })
+  await page.getByRole('button', { name: 'Scene 12 Skyline' }).click()
+  await expect(page.getByText('Scene 12 of 12. Skyline.')).toBeAttached()
+  const controls = page.locator('.controls')
+  expect(await controls.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+  await accessible(page)
+})
+
 test('the creator fits with a reserved scrollbar gutter', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 })
   await page.goto('/')

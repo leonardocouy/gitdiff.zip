@@ -95,8 +95,8 @@ function refreshCommands() {
       : local
         ? 'You can reuse this import for the selected topics.'
         : all
-          ? 'Choose what AI can highlight. Your calendar is always included.'
-          : 'Copy and run the updated command. It still includes your calendar.'
+          ? 'AI picks from these topics. We always include your calendar.'
+          : 'Run the updated command. It includes your calendar.'
   get('scan-command').textContent = 'bun gitdiff.mjs ' + year.value
   get('scan-file').textContent = 'calendar-' + year.value + '-stories.json'
   get('copy-quick').querySelector('span')!.textContent = 'Copy'
@@ -128,7 +128,10 @@ function begin() {
 }
 function choose(next: Method) {
   method = next
-  get('profile-field').hidden = username.disabled = method !== 'profile'
+  get('profile-help').hidden =
+    get('profile-field').hidden =
+    username.disabled =
+      method !== 'profile'
   file.disabled = method !== 'cli'
   get('cli-field').hidden = paste.disabled = method !== 'cli'
   get('mode-cli').setAttribute('aria-pressed', String(method === 'cli'))

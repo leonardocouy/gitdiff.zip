@@ -114,7 +114,7 @@ test('the comparison image works without playback, a video encoder or an extra r
   await page.getByText('Check the numbers').click()
   const table = page.getByRole('table', { name: /2024.*2025/ })
   await expect(table.getByRole('row', { name: 'Code reviews 155 316' })).toBeVisible()
-  await expect(table.getByRole('row', { name: 'Changes marked as fixes 19 83' })).toBeVisible()
+  await expect(table.getByRole('row', { name: 'Fixes by title 19 83' })).toBeVisible()
   const pending = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Save comparison PNG' }).click()
   const download = await pending

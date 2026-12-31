@@ -284,7 +284,7 @@ test('pasting or choosing the same CLI output offers the same facts to the direc
   await page.getByText('Check the numbers').click()
   const comparison = page.getByRole('table', { name: /2024.*2025/ })
   await expect(comparison.getByRole('row', { name: 'Changes reviewed 6 14' })).toBeVisible()
-  await expect(comparison).not.toContainText('Changes marked as fixes')
+  await expect(comparison).not.toContainText('Fixes by title')
   await expect(comparison).not.toContainText('Code reviews')
 })
 

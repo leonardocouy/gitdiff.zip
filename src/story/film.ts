@@ -145,7 +145,7 @@ function comparisonCard(
     const { current, previous } = insights
     if (selected.includes('fixes'))
       rows.push({
-        label: 'Changes marked as fixes',
+        label: 'Fixes by title',
         count: current.fix + current.hotfix,
         before: previous.fix + previous.hotfix,
       })
