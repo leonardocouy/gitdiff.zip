@@ -26,6 +26,7 @@ let selected = focuses
 let topicsEdited = false
 const file = get<HTMLInputElement>('calendar-file')
 const submit = get<HTMLButtonElement>('create')
+const createLabel = submit.querySelector('span')!
 const error = get('error')
 const fileInfo = get('file-info')
 const command = get('command')
@@ -47,7 +48,7 @@ function busy(working: boolean) {
       (!selected.length ||
         (!paste.value.trim() && !local) ||
         missingTopics(selected, local?.scope).length > 0))
-  submit.querySelector('span')!.textContent = working ? 'Creating video…' : 'Create my video'
+  createLabel.textContent = working ? 'Creating video…' : 'Create my video'
   get('loading').textContent =
     working && method === 'profile' ? 'Loading your public calendar…' : ''
 }
@@ -333,7 +334,8 @@ form.onsubmit = async (event) => {
     if (signal.aborted) return
     preparing = true
     const input = prepareFilm(compose(days), data, importing ? selected : undefined)
-    get('loading').textContent = 'Choosing highlights and music…'
+    createLabel.textContent = 'Choosing highlights…'
+    get('loading').textContent = 'AI is choosing highlights and music…'
     const response = await fetch('/api/direct', {
       method: 'POST',
       credentials: 'omit',
@@ -350,7 +352,16 @@ form.onsubmit = async (event) => {
     }
     const choice = response.ok ? readDecision(await response.json(), input.brief) : null
     if (signal.aborted) return
-    if (!choice) throw new Error('No valid story decision.')
+    if (!choice) {
+      error.textContent =
+        response.status === 503
+          ? 'AI is unavailable. Try again later with the same data.'
+          : 'AI couldn’t choose your highlights. Try again with the same data.'
+      busy(false)
+      return
+    }
+    createLabel.textContent = 'Loading video…'
+    get('loading').textContent = 'Your video is loading…'
     await review(finishFilm(input, choice), source, back, signal)
     if (signal.aborted) return
     root.hidden = true

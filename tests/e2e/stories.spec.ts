@@ -96,7 +96,8 @@ test('the visitor can retry after an outage or unsupported choice without anothe
   await page.getByLabel('Paste command output').fill(ownerFile.buffer.toString())
   const make = page.getByRole('button', { name: 'Create my video' })
   for (const [status, pattern] of [
-    [502, /Try again with the same data/],
+    [502, /AI couldn’t choose your highlights.*Try again with the same data/],
+    [503, /AI is unavailable.*Try again later/],
     [429, /1 minute/],
     [200, /Try again with the same data/],
   ] as const) {
@@ -144,6 +145,8 @@ test('replacing the year cancels a pending decision and clears the import', asyn
   const sent = page.waitForRequest('**/api/direct')
   await page.locator('#create').click()
   await sent
+  await expect(page.getByRole('button', { name: 'Choosing highlights…' })).toBeDisabled()
+  await expect(page.getByText('AI is choosing highlights and music…')).toBeAttached()
   await page.getByLabel('Year', { exact: true }).selectOption('2024')
   hold.resolve()
   await expect(page.locator('#create')).toBeDisabled()
