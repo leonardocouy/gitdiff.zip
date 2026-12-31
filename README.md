@@ -23,7 +23,7 @@ Docker users can start the example with `docker compose up --build --wait`. See 
 
 ## Make a video
 
-1. Open [the creator](http://localhost:4321/) and choose a year. Select **Username** for a public calendar without the CLI.
+1. Open [the creator](http://localhost:4321/) and choose a year. In January, the creator starts on the year that just ended. Select **Username** for a public calendar without the CLI.
 2. For a signed-in export, open **Story focus** under the GitHub CLI command. All topics start selected. Keep any combination.
 3. Copy the updated command. Run it in a terminal with GitHub CLI signed in. Paste the output or choose a JSON file.
 4. Choose **Unzip my year**. The AI selects eligible highlights, a tone and a score. It gives the year card a nickname.

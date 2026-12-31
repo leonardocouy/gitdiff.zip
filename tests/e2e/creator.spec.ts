@@ -181,6 +181,21 @@ test('changing year discards a pending private read', async ({ page }) => {
   await expect(page.locator('#file-info')).toBeEmpty()
 })
 
+test('January opens the completed year and still offers the current year', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-01T00:10:00Z'))
+  await page.goto('/')
+  const year = page.getByLabel('Year', { exact: true })
+  const command = page.getByLabel('GitHub CLI command')
+  await expect(page.getByRole('button', { name: 'Copy command' })).toBeEnabled()
+  await expect(year).toHaveValue('2026')
+  await expect(command).toHaveValue(/2026-12-31T23:59:59Z.*2025-12-31T23:59:59Z/)
+  await year.selectOption('2027')
+  await expect(command).toHaveValue(/2027-01-01T23:59:59Z.*2026-01-01T23:59:59Z/)
+  await page.clock.setFixedTime(new Date('2027-02-01T00:10:00Z'))
+  await page.reload()
+  await expect(command).toHaveValue(/2027-02-01T23:59:59Z/)
+})
+
 test('the first screen offers one gh command for the selected year', async ({ page }) => {
   await page.goto('/')
   const command = page.getByLabel('GitHub CLI command')

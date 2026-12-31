@@ -31,9 +31,10 @@ const fileInfo = get('file-info')
 const command = get('command')
 const quick = get<HTMLInputElement>('quick')
 const paste = get<HTMLTextAreaElement>('calendar-json')
-const currentYear = new Date().getUTCFullYear()
-if (Number(year.options[0]!.value) < currentYear)
-  year.add(new Option(String(currentYear), String(currentYear), true, true), 0)
+const now = new Date()
+const currentYear = now.getUTCFullYear()
+if (Number(year.options[0]!.value) < currentYear) year.add(new Option(String(currentYear)), 0)
+year.value = String(now.getUTCMonth() === 0 ? currentYear - 1 : currentYear)
 type Method = 'cli' | 'profile'
 let method: Method = 'cli'
 let local: Awaited<ReturnType<typeof importCalendar>> | undefined
