@@ -38,6 +38,12 @@ Make a story of up to 12 scenes from a validated calendar. The director selects 
 - Use `src/story/theme.ts` for the palette and `src/story/brand.ts` for the cards. Load the ZIP writer only on request. Keep the public share image free of personal data.
 - Publish only when authorized. Check the target, inspect the dry run and record the previous version.
 
+## UI writing
+
+Use [the glossary](ux-writing.json) for names and terms. Start a button with the action. Name the result. Explain a failure and the next step in 2 short sentences. Keep the copy on screen, in the transcript and in the guides consistent.
+
+Run `npx skills@latest install --frozen-lockfile --agent codex` to restore the project skill. Run `node .agents/skills/ux-writing/scripts/check-ux-writing.mjs src scripts/gh --check`. Check dynamic messages, screen reader labels and scene text in the browser too.
+
 ## Verify
 
 Use `bun run format`, then `bun run check`. Run relevant browser or media tests after building. Run `bun run verify` before release. Include what you tested, what failed and any remaining manual checks. Stage explicit paths only. Keep commits free of attribution footers.
