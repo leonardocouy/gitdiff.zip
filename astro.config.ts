@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import icons from '@primer/octicons'
 import cloudflare from '@astrojs/cloudflare'
 import sitemap from '@astrojs/sitemap'
@@ -14,6 +15,21 @@ export default defineConfig({
   integrations: [sitemap()],
   build: { format: 'file', inlineStylesheets: 'always' },
   vite: {
+    plugins: [
+      {
+        name: 'gitdiff-collector',
+        resolveId(id) {
+          if (id === 'virtual:gitdiff-collector') return '\0' + id
+        },
+        load(id) {
+          if (id !== '\0virtual:gitdiff-collector') return
+          const code = execFileSync('bun', ['build', 'scripts/gh/main.ts', '--target=bun'], {
+            encoding: 'utf8',
+          })
+          return 'export default ' + JSON.stringify(code)
+        },
+      },
+    ],
     define: {
       'import.meta.env.BRANCH_PATH': JSON.stringify(
         icons['git-branch'].heights[16]!.path.split('"')[1],

@@ -1,7 +1,7 @@
 export const site = {
-  name: 'RetroGH',
-  title: 'Your year on GitHub in 15 seconds',
+  name: 'gitdiff.zip',
+  title: 'Your year in code · GitHub recap',
   description:
-    'Turn your GitHub contribution calendar into a 15-second vertical video. Preview it, save an MP4 and share your year in code.',
+    'Revisit your year on GitHub. Choose the topics. Get a personal video with music. Save an MP4, a scene or a ZIP of share cards.',
   locale: 'en',
 }

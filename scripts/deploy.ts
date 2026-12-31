@@ -1,7 +1,7 @@
 import { deployment } from '../src/config/deployment'
 import project from '../posthog.json' with { type: 'json' }
 
-const { DEPLOY_TARGET, SITE_URL, POSTHOG_PROJECT_TOKEN } = process.env
+const { DEPLOY_TARGET, SITE_URL, POSTHOG_PROJECT_TOKEN, OPENROUTER_API_KEY } = process.env
 const target = deployment(DEPLOY_TARGET, SITE_URL)
 const args = process.argv.slice(2)
 if (!target.deployed || args.some((arg) => !['--publish', '--from-hog'].includes(arg)))
@@ -12,6 +12,7 @@ const html = await Bun.file(output + 'assets/index.html').text()
 if (
   manifest.name !== target.worker ||
   manifest.env.POSTHOG_PROJECT_TOKEN?.type !== 'secret' ||
+  manifest.env.OPENROUTER_API_KEY?.type !== 'secret' ||
   !html.includes('rel="canonical" href="' + target.origin + '/"') ||
   html.includes('name="robots" content="noindex') === target.production
 )
@@ -27,6 +28,7 @@ function tokenFromHog() {
     throw new Error('Unexpected PostHog project or region.')
   return info.api_token as string | undefined
 }
+if (!OPENROUTER_API_KEY) throw new Error('Supply OPENROUTER_API_KEY to deploy the director.')
 const token = args.includes('--from-hog') ? tokenFromHog() : POSTHOG_PROJECT_TOKEN
 if (!token) throw new Error('Supply POSTHOG_PROJECT_TOKEN or use --from-hog.')
 const revision = Bun.spawnSync(['git', 'rev-parse', '--short', 'HEAD']).stdout.toString().trim()
@@ -40,7 +42,7 @@ const flags = [
 if (!args.includes('--publish')) flags.push('--dry-run')
 console.log('Deploy target', target.worker, target.origin, revision)
 const run = Bun.spawn(['bunx', 'cf', 'deploy', ...flags], {
-  env: { ...process.env, RETROGH_INGEST_KEY: token },
+  env: { ...process.env, GITDIFF_INGEST_KEY: token, GITDIFF_DIRECTOR_KEY: OPENROUTER_API_KEY },
   stdio: ['ignore', 'inherit', 'inherit'],
 })
 process.exitCode = await run.exited

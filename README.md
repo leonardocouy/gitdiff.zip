@@ -1,40 +1,67 @@
-# RetroGH
+# gitdiff.zip
 
-Turn a GitHub contribution calendar into a 15-second vertical video. Use a public profile or import your own dates. Preview the result with music and save an MP4.
+Turn a year of GitHub activity into a vertical video with music. Let AI pick the highlights, or narrow the topics before you copy the command. Watch up to 12 scenes, save a clip or download nine share cards.
 
-**RetroGH** is the working name. The repository is `github-wrapped`. [Try the example](https://github-wrapped-preview.leofcouy.workers.dev/example) using invented activity.
+[Open the local creator](http://localhost:4321/) · [Watch the fictional example](http://localhost:4321/example) · [Agent guide](AGENTS.md)
 
 ## Run locally
 
-Use Node 26.14.0 and Bun 1.4.5. The example needs no credentials.
+Use Node 26.14.0 and Bun 1.4.5. The [example](http://localhost:4321/example) and automated tests use fictional activity. They need no credentials.
 
 ```sh
 bun install --frozen-lockfile
 bun run dev
 ```
 
-Open [the example](http://localhost:4321/example). Press **Play with music**. Pick a style, change **Soundtrack**, then choose **Save MP4**. Select **Download MP4** when the file is ready.
+For live creation, start the server with `OPENROUTER_API_KEY` in its environment. Keep the secret outside the repository. This example assumes a private file that defines only that key.
 
-| Skyline                                          | Orbit                                          | Arcade                                            | Vinyl                                             | Bloom                                      | Rally                                        |
-| ------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- | ------------------------------------------ | -------------------------------------------- |
-| ![Green city](public/posters/skyline-thumb.webp) | ![Star globe](public/posters/orbit-thumb.webp) | ![Pixel trophy](public/posters/arcade-thumb.webp) | ![Record player](public/posters/vinyl-thumb.webp) | ![Garden](public/posters/bloom-thumb.webp) | ![Race car](public/posters/rally-thumb.webp) |
-| Green Lights                                     | Night Flight                                   | New High                                          | Side A                                            | First Light                                | Full Tilt                                    |
+```sh
+bun --env-file="$HOME/.env.openrouter" run dev
+```
 
-A style picks its matching track. You can choose any of the six scores or the original effects. **Make my video** carries that choice to the creator. For example, [Bloom with Full Tilt](http://localhost:4321/example#bloom/rally) uses a garden and a drum and bass score.
+Docker users can start the example with `docker compose up --build --wait`. See [development](docs/agents/development.md) for setup and worktree instructions.
 
-Docker also works. Start with `docker compose up --build --wait`. Stop that stack with `docker compose down`. See [development](docs/agents/development.md).
+## Make a video
 
-## Make your own video
+1. Open [the creator](http://localhost:4321/) and choose a year. Select **Username** for a public calendar without the CLI.
+2. For a signed-in export, open **Story focus** under the GitHub CLI command. All topics start selected. Keep any combination.
+3. Copy the updated command. Run it in a terminal with GitHub CLI signed in. Paste the output or choose a JSON file.
+4. Choose **Unzip my year**. The AI selects eligible highlights, a tone and a score. It gives the year card a nickname.
+5. Tap the sides, use the arrow keys or jump from **Video transcript**. Open **Check the numbers** to inspect the evidence.
+6. Choose **Save full MP4**, **Save scene** or **Scene PNG**. Open **Share cards** to download a ZIP with story, feed and wide PNGs.
 
-1. Open [the creator](http://localhost:4321/). Enter a GitHub username and choose the year.
-2. Choose **Make my video**. Check the date range and transcript. Each active day counts once.
-3. Pick the animation and soundtrack. Save the MP4. **Share** opens the system sheet on supported devices.
+If the years differ, choose the suggested year. For example, **Use 2025** checks the same import again locally.
 
-For a signed-in calendar, use `gh auth status` and `bun run calendar 2025`. Select **Import my calendar**, choose 2025 and open `calendar-2025.json`. [Why totals can differ](docs/adr/0002-visibility.md).
+**Change focus** keeps the validated import in memory. Narrow it without running the command again. If a new topic needs more data, run the updated command. **Change year** clears the import and download links.
 
-Astro serves static HTML. A Cloudflare Worker reads signed-out calendars and accepts a small set of anonymous public events. Imported calendars stay in the browser. No database or rendering service is required.
+The full set lasts 57.6 seconds. Fewer facts or topics produce a shorter cut. **Full Tilt** is the default soundtrack. The director can choose a different score for the reveal.
 
-The browser draws all 450 frames and writes a 1080 × 1920 H.264 file with stereo AAC. Export requires WebCodecs with an H.264 encoder over HTTPS or localhost. [Phone verification](docs/agents/video.md#phone-release-checks) remains separate from desktop browser tests.
+Each valid submission asks OpenRouter for one decision. Changing checkboxes, opening the example, playing scenes and saving files make no model requests.
+
+The Worker sends numeric summaries and topic codes. Names, dated activity, change titles and file paths stay out of the model request. Public lookup sends the username and year to the Worker for GitHub. The app uses no database. See [the director contract](docs/agents/director.md) and [how visibility changes totals](docs/adr/0002-visibility.md).
+
+### Compare two years
+
+The creator compares January 1 through the same cutoff in both years. Public calendars can show contributions and active days. The CLI adds up to five languages, pull requests opened and merged, issues and review activity.
+
+For a single image with both years, open **Check the numbers** and select **Comparison PNG**. This option appears when both years have comparable activity details.
+
+With all topics selected, the short command uses GitHub search. It counts reviewed pull requests by opening date and checks up to 100 merged titles for `fix:` or `hotfix:`. A title cannot identify who caused a bug.
+
+For a detailed scan, select all topics and expand **Save a file or run a full scan**. Download and inspect [gitdiff.mjs](http://localhost:4321/gitdiff.mjs). Run `bun gitdiff.mjs 2026` in the download directory with GitHub CLI signed in.
+
+From the project root, these commands run the same scan in a new private directory.
+
+```sh
+project=$PWD
+out=$(mktemp -d)
+(cd "$out" && bun "$project/scripts/export-calendar.ts" 2026 --details)
+printf '%s\n' "$out/calendar-2026-stories.json"
+```
+
+Choose the resulting file in **GitHub CLI**. The scan verifies authors, counts reviews by submission date and ranks file types across merged changes. See [GitHub CLI details](docs/agents/github.md) for limits and privacy.
+
+Each 4.8-second scene has 144 frames at 1080 × 1920 with stereo AAC. The full film contains up to 1,728 frames. Saving requires a browser with H.264 WebCodecs support over HTTPS or localhost. [Phone checks](docs/agents/video.md#phone-release-checks) remain separate from automated browser tests.
 
 ## Verify a change
 
@@ -44,13 +71,13 @@ bunx playwright install webkit
 bun run verify
 ```
 
-The full suite also needs Chrome, FFmpeg and FFprobe. On a compatible Mac run `bun run test:media:webkit`. Review [quality checks](docs/agents/quality.md) before reporting scores.
+The full suite uses Chrome, WebKit, unzip, FFmpeg and FFprobe. On a compatible Mac, run `bun run test:media:webkit` after the main suite finishes. See [quality checks](docs/agents/quality.md).
 
 ## Project map
 
-- [Agent entry point](AGENTS.md) · [Terms](CONTEXT.md) · [Visual direction](DESIGN.md)
-- [Calendars](docs/agents/github.md) · [Animation and audio](docs/agents/video.md) · [Analytics](docs/agents/analytics.md)
-- [Staging test results](docs/releases/2026-12-17.md)
+- [Agent instructions](AGENTS.md) · [Terms](CONTEXT.md) · [Visual direction](DESIGN.md)
+- [Calendars](docs/agents/github.md) · [AI decisions](docs/agents/director.md) · [Video and audio](docs/agents/video.md) · [Analytics](docs/agents/analytics.md)
+- [Model research](docs/research/2026-12-17-story-bench/README.md) · [Visual references](docs/research/2026-12-17-language-shapes.md)
 - [Cloudflare release and rollback](docs/agents/release.md) · [Architecture decisions](docs/adr/) · [Third-party notices](public/licenses.txt)
 
-This is an independent project. GitHub does not sponsor it.
+The repository and Cloudflare Worker keep the infrastructure name `github-wrapped`. This project is independent of GitHub.

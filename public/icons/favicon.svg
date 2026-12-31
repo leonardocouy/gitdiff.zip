@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="#52EF89">
+  <title>gitdiff.zip</title>
+  <style>
+    .tiny,.small,.medium {display:none}
+    @media (max-width:20px) { .regular {display:none} .tiny {display:inline} }
+    @media (min-width:21px) and (max-width:36px) { .regular {display:none} .small {display:inline} }
+    @media (min-width:37px) and (max-width:52px) { .regular {display:none} .medium {display:inline} }
+  </style>
+  <rect width="40" height="40" rx="9" fill="#061710"/>
+  <svg class="regular" x="4" y="10" width="32" height="20" viewBox="0 0 32 20">
+    <path fill-rule="evenodd" d="M0 0h24v9H0z M8.5 3.5h7v2h-7z M8 11h24v9H8z M19 12.5h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/>
+  </svg>
+  <path class="medium" transform="scale(.8333333333)" fill-rule="evenodd" shape-rendering="crispEdges" d="M4 11h30v11H4z M15 15h8v3h-8z M14 26h30v11H14z M28 28h3v2h2v3h-2v2h-3v-2h-2v-3h2z"/>
+  <path class="small" transform="scale(1.25)" fill-rule="evenodd" shape-rendering="crispEdges" d="M2 7h20v8H2z M9 10h6v2H9z M10 17h20v8H10z M19 18h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/>
+  <path class="tiny" transform="scale(2.5)" fill-rule="evenodd" shape-rendering="crispEdges" d="M1 2h11v5H1z M5 4h3v1H5z M4 9h11v5H4z M9 10h1v1h1v1h-1v1H9v-1H8v-1h1z"/>
+</svg>

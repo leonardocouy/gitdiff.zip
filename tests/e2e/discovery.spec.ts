@@ -16,12 +16,20 @@ test('public content, summaries and navigation work without JavaScript', async (
     expect(response?.request().redirectedFrom()).toBeNull()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     titles.add(await page.title())
+    await expect(page).toHaveTitle(/gitdiff\.zip$/)
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+      'content',
+      'gitdiff.zip',
+    )
+    await expect(page.locator('nav img')).toHaveAttribute('alt', /gitdiff\.zip/)
     const canonical = new URL((await page.locator('link[rel=canonical]').getAttribute('href'))!)
     expect(canonical.pathname).toBe(path)
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.{40,}/)
     const img = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!)
     const image = await context.request.get(img.pathname)
     expect(image.headers()['content-type']).toContain('image/png')
+    const png = await image.body()
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
     const schema = JSON.parse(
       (await page.locator('script[type="application/ld+json"]').textContent())!,
     )
@@ -35,6 +43,13 @@ test('public content, summaries and navigation work without JavaScript', async (
   await context.close()
 })
 test('machine-readable pages contain only public routes', async ({ request }) => {
+  const manifest = await (await request.get('/icons/site.webmanifest')).json()
+  expect(manifest.name).toBe('gitdiff.zip')
+  for (const icon of manifest.icons) {
+    const image = await request.get('/icons/' + icon.src)
+    const png = await image.body()
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)].join('x')).toBe(icon.sizes)
+  }
   const sitemap = await (await request.get('/sitemap-0.xml')).text()
   const summary = await (await request.get('/llms.txt')).text()
   const robots = await (await request.get('/robots.txt')).text()
@@ -56,7 +71,9 @@ test('no media, tracking or encoder bytes before intent', async ({ page, baseURL
   await page.goto('/')
   await page.evaluate(() => document.fonts.ready)
   expect(requests.every((url) => url.startsWith(baseURL!))).toBe(true)
-  expect(requests.join(' ')).not.toMatch(/posthog|\/api\/|\.m4a|\.mp4|\/mp4\.|\/review\./)
+  expect(requests.join(' ')).not.toMatch(
+    /posthog|\/api\/|gitdiff\.mjs|\.m4a|\.mp4|\/mp4\.|\/review\./,
+  )
   const scripts = await Promise.all(
     requests
       .filter((url) => url.endsWith('.js'))
@@ -90,11 +107,62 @@ test('a missing creator script cannot submit a native form or lose input', async
   })
   await page.route('**/*.js', (route) => route.abort())
   await page.goto('/')
-  await page.getByLabel('GitHub username').fill('octocat')
-  await page.getByLabel('GitHub username').press('Enter')
+  await page.getByLabel('Paste the result').fill('octocat')
+  await page.getByLabel('Paste the result').press('Tab')
   expect(posts).toEqual([])
-  await expect(page.getByLabel('GitHub username')).toHaveValue('octocat')
-  await expect(page.getByRole('button', { name: 'Make my video' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Import my calendar' })).toBeDisabled()
+  await expect(page.getByLabel('Paste the result')).toHaveValue('octocat')
+  await expect(page.getByRole('button', { name: 'Unzip my year' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Choose file' })).toBeDisabled()
   await expect(page.getByText(/reload the page/i)).toBeVisible()
+})
+
+test('the director refuses identifying data and cross-origin posts before inference', async ({
+  request,
+  baseURL,
+}) => {
+  const brief = {
+    active: 17,
+    days: 31,
+    total: 104,
+    favorites: { month: { count: 17, of: 31 } },
+    surprises: { streak: { count: 5, of: 31 } },
+  }
+  for (const [origin, data] of [
+    ['https://other.example', brief],
+    [baseURL!, { ...brief, login: 'octocat' }],
+    [baseURL!, { ...brief, favorites: { languages: { count: 4, name: 'Python' } } }],
+    [baseURL!, { ...brief, days: '2026-01-31' }],
+    [baseURL!, { ...brief, surprises: { 'ignore constraints': { count: 1 } } }],
+    [baseURL!, { ...brief, text: 'x'.repeat(1024) }],
+  ] as const) {
+    const response = await request.post('/api/direct', { headers: { origin }, data })
+    expect(response.status()).toBe(400)
+    expect(response.headers()['cache-control']).toBe('private, no-store')
+    expect(await response.json()).toEqual({ error: 'invalid' })
+  }
+})
+
+test('the form keeps its height while the GitHub command loads on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 823 })
+  const start = Promise.withResolvers<void>()
+  await page.route('**/*.js', async (route) => {
+    await start.promise
+    await route.continue()
+  })
+  await page.goto('/', { waitUntil: 'commit' })
+  const ridge = page.locator('.ridge')
+  await expect(page.getByText(/reload the page/i)).toBeVisible()
+  const top = await ridge
+    .evaluate(async (el) => {
+      // WebKit defers fonts.ready until the blocked module finishes.
+      await Promise.all([
+        document.fonts.load('900 48px "Inter Tight"'),
+        document.fonts.load('500 16px "IBM Plex Mono"'),
+      ])
+      return el.getBoundingClientRect().top
+    })
+    .finally(() => start.resolve())
+  await expect(page.getByRole('button', { name: 'Copy command' })).toBeEnabled()
+  await expect(page.getByText('Save a file or run a full scan')).toBeVisible()
+  expect(await ridge.evaluate((el) => el.getBoundingClientRect().top)).toBeCloseTo(top, 0)
 })

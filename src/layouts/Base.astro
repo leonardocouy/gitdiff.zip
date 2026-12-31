@@ -1,7 +1,7 @@
 ---
 import { site } from '../config/site'
-import { theme } from '../story/theme'
-import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
+import { palette, theme } from '../story/theme'
+import inter from '../assets/fonts/intertight.woff2?url'
 import '../styles/global.css'
 
 interface Props {
@@ -12,6 +12,10 @@ interface Props {
 const { title = site.title, description = site.description, noindex = false } = Astro.props
 const origin = Astro.site!
 const pageTitle = title + ' · ' + site.name
+const colors = {
+  ...theme,
+  ...Object.fromEntries(Object.entries(palette).map(([name, color]) => ['gd-' + name, color])),
+}
 const path = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
 const canonical = new URL(path, origin)
 const image = new URL('/social.png', origin)
@@ -49,7 +53,7 @@ const metadata = {
 <!doctype html>
 <html
   lang={site.locale}
-  style={Object.entries(theme)
+  style={Object.entries(colors)
     .map(([key, color]) => '--' + key + ':' + color)
     .join(';')}
 >
@@ -59,7 +63,15 @@ const metadata = {
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={theme.background} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/icons/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/icons/favicon-16x16.png" sizes="16x16" type="image/png" />
+    <link rel="icon" href="/icons/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/icons/favicon.svg" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/icons/site.webmanifest" />
+    {path === '/example' && (
+      <link rel="preload" as="image" href="/opening.webp" fetchpriority="high" />
+    )}
     <link rel="preload" as="font" type="font/woff2" href={inter} crossorigin="anonymous" />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -74,7 +86,9 @@ const metadata = {
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="A green skyline built from squares in a GitHub contribution calendar"
+      content={
+        site.name + ' · 2026 · You made a diff. A mountain built from green contribution squares.'
+      }
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script
@@ -89,11 +103,16 @@ const metadata = {
     <header class="site-header">
       <nav class="wrap" aria-label="Main">
         <a href="/" class="brand">
-          <img src="/favicon.svg" width="34" height="34" alt="" />
-          {site.name}
+          <picture>
+            <source media="(max-width: 359px)" srcset="/logos/mark-mint.svg" />
+            <img src="/logos/gitdiff-on-dark.svg" width="184" height="32" alt={site.name} />
+          </picture>
         </a>
         <a href="/how-it-works" aria-current={path === '/how-it-works' ? 'page' : undefined}>
           How it works
+        </a>
+        <a href="/privacy" aria-current={path === '/privacy' ? 'page' : undefined}>
+          Privacy
         </a>
       </nav>
     </header>
@@ -102,7 +121,7 @@ const metadata = {
     </main>
     <footer class="wrap">
       <span>Independent of GitHub.</span>
-      <a href="/privacy">Privacy</a>
+      <span>See you next push.</span>
     </footer>
   </body>
 </html>

@@ -6,13 +6,13 @@ See the [December 17 staging report](../releases/2026-12-17.md) for measured res
 
 ## Targets
 
-| Target     | Worker                   | Configuration                                                 |
-| ---------- | ------------------------ | ------------------------------------------------------------- |
-| Local      | Loopback preview         | No secrets. Local audits allow indexing.                      |
-| Staging    | `github-wrapped-preview` | HTTPS origin, `noindex` and staging events.                   |
-| Production | `github-wrapped`         | Approved HTTPS origin, crawlable pages and production events. |
+| Target     | Worker                   | Configuration                                                         |
+| ---------- | ------------------------ | --------------------------------------------------------------------- |
+| Local      | Loopback preview         | No credentials for tests or the example. Local audits allow indexing. |
+| Staging    | `github-wrapped-preview` | HTTPS origin, `noindex` and staging events.                           |
+| Production | `github-wrapped`         | Approved HTTPS origin, crawlable pages and production events.         |
 
-Use `src/config/deployment.ts` and `cloudflare.config.ts` as the source of truth. Before production, confirm the name, origin, routing and [phone results](video.md#phone-release-checks). A site URL configures metadata and origin checks. It does not attach a DNS route.
+Use `src/config/deployment.ts` and `cloudflare.config.ts` as the source of truth. The product name is gitdiff.zip. Keep the existing Worker identifiers. Before production, confirm the origin, routing and [phone results](video.md#phone-release-checks). A site URL configures metadata and origin checks. It does not attach a DNS route.
 
 | Setting                                         | Owner and purpose                                                                                                                                      |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -20,7 +20,8 @@ Use `src/config/deployment.ts` and `cloudflare.config.ts` as the source of truth
 | `SITE_URL`                                      | Release operator or environment variable in GitHub Actions. Use the exact HTTPS origin.                                                                |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Protected deployment environment for CI. Use the intended account and minimum Worker release permissions. Local users can use their authenticated CLI. |
 | `POSTHOG_PROJECT_TOKEN`                         | Worker secret from the release environment. Local deployment can read the linked project through Hog.                                                  |
-| `RETROGH_INGEST_KEY`                            | Internal to the deployment child process. Keep only the placeholder in `scripts/worker-secrets.env`.                                                   |
+| `OPENROUTER_API_KEY`                            | Protected Worker secret for the director. Supply it to the deployment command only.                                                                    |
+| `GITDIFF_INGEST_KEY`, `GITDIFF_DIRECTOR_KEY`    | Internal to the deployment child process. Keep only the placeholder in `scripts/worker-secrets.env`.                                                   |
 | `BASE_URL`                                      | Browser test runner. The preview runner and smoke script set it.                                                                                       |
 | `PORT`                                          | Optional local Compose port.                                                                                                                           |
 
@@ -35,19 +36,19 @@ bunx cf workers deployments list --worker "$worker" | jq '.deployments[0] | {cre
 bun run check
 bun run test:e2e
 bun run test:media
-bun run deploy --from-hog
+bun --env-file="$HOME/.env.openrouter" run deploy --from-hog
 ```
 
-Verify a local, pinned CLI. Record the current 100% version as `PREVIOUS`. A first deployment has no rollback target. Stop if another release or a traffic split is active. Review the Worker name, canonical URL, rate limits, assets and hidden secret. Never paste credential values.
+Verify a local, pinned CLI. Record the current 100% version as `PREVIOUS`. A first deployment has no rollback target. Stop if another release or a traffic split is active. Review the Worker name, canonical URL, rate limits, assets and both hidden secrets. Never paste credential values.
 
 ```sh
-bun run deploy --from-hog --publish
+bun --env-file="$HOME/.env.openrouter" run deploy --from-hog --publish
 bun run smoke
 ```
 
 Use the same checkout and prebuilt output for both steps. The deployment script rejects mismatched targets. It uses `bunx cf deploy --prebuilt` and defaults to a dry run. Omit `--from-hog` when the release environment supplies the secret. Only the deployment step needs credentials.
 
-Check all four public routes, the example with sound, a signed-out public lookup, the downloaded MP4 and [staging events](analytics.md). The smoke test uses a public fixture and disables analytics in production. Before lookup, Chrome compares the deployed pages, scripts, fonts and audio with `index.html`, `example.html`, `_astro/*`, `music/*` and `story.m4a` in the same prebuilt output. It waits for matching content and an enabled form. Any lasting difference fails the check. The lookup and export each run once.
+Check all four public routes, the example with sound, a signed-out public lookup, the downloaded MP4 and [staging events](analytics.md). The smoke test uses a public fixture and disables analytics in production. Before lookup, Chrome compares the deployed pages, scripts, fonts and audio with `index.html`, `example.html`, `gitdiff.mjs`, `_astro/*`, `music/*` and `story.m4a` in the same prebuilt output. It waits for matching content and an enabled form. Any lasting difference fails the check. The lookup and export each run once.
 
 During the rehearsal, a new page reached the edge before its script. Read the [Cloudflare version skew guide](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/) and [Vite guidance for dynamic imports](https://vite.dev/guide/build#load-error-handling). If the form stays disabled, check its module request. Keep the last verified build and version until checks pass.
 
@@ -66,5 +67,7 @@ After reviewing the target and version, repeat the last command without `--dry-r
 ## Repository workflow
 
 `.github/workflows/ci.yml` checks pull requests and main. The manual release workflow verifies the local build first. It builds again for the selected environment, reads the previous version and publishes the reviewed output. A failed smoke test requests restoration when a previous 100% version exists.
+
+The release smoke test uses the real public calendar and an intercepted director decision to avoid paid CI calls. Verify a live decision separately in an authorized environment.
 
 Before using hosted Actions, configure environment protection, variables and secrets for each target. Inspect deployment state after any failure. CI cannot prove device sharing or search visibility.

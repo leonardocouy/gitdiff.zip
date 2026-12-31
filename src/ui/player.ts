@@ -1,59 +1,78 @@
-import type { Story } from '../story/compose'
-import { duration, frames, fps } from '../story/timeline'
-import { audioPath, posterPath, type Style, type Soundtrack } from '../story/styles'
+import { loadMarks } from '../story/brand'
+import type { Film } from '../story/film'
+import { fps, sceneFrames, movieRange, stillFrame } from '../story/timeline'
+import { audioPath } from '../story/songs'
 
-export function loadFonts(style: Style) {
+export function loadFonts() {
   return Promise.all([
-    document.fonts.load('700 60px StoryInter'),
-    document.fonts.load('500 32px StoryMono'),
-    ...(style.typeface === 'StoryInter'
-      ? []
-      : [
-          document.fonts.load(
-            (style.typeface === 'StoryPixel' ? '400' : '700') + ' 60px ' + style.typeface,
-          ),
-        ]),
+    loadMarks(),
+    document.fonts.load('900 60px "Inter Tight"'),
+    document.fonts.load('500 32px "IBM Plex Mono"'),
   ])
 }
 
-export function player(story: Story, signal: AbortSignal) {
+export function player(film: Film, signal: AbortSignal, onScene: (index: number) => void) {
   const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
   const canvas = get<HTMLCanvasElement>('film')
+  const movie = canvas.parentElement!
   const poster = document.querySelector<HTMLImageElement>('#poster')
   const audio = get<HTMLAudioElement>('mix')
   const listen = get<HTMLButtonElement>('listen')
   const play = get<HTMLButtonElement>('play')
   const sound = get<HTMLButtonElement>('sound')
+  const previous = get<HTMLButtonElement>('previous')
+  const next = get<HTMLButtonElement>('next')
   const scrub = get<HTMLInputElement>('scrub')
   const result = get('result')
   const options = { signal }
-  let style: Style
-  let track: Soundtrack
+  const { scenes } = film
+  const { frames } = movieRange(scenes.length)
+  const duration = frames / fps
+  const segments = scenes.map(() => document.createElement('span'))
   let time = 0,
     request = 0,
-    frame = -1
+    frame = -1,
+    current = -1
   let playing = false
+  let still = true
   let draw: ((frame: number) => void) | undefined
   let loading: Promise<void> | undefined
-  audio.muted = false
+  let mix: Promise<ArrayBuffer> | undefined
+  let track: string | undefined
+  let starting = false
+
+  function loadMix() {
+    mix ??= fetch(audioPath(film.song), { signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('The sound mix could not load.')
+        return response.arrayBuffer()
+      })
+      .catch((error) => {
+        mix = undefined
+        throw error
+      })
+    return mix
+  }
 
   function paint() {
     if (!draw) return
-    const next = listen.hidden ? Math.min(frames - 1, Math.floor(time * fps)) : frames - 1
-    if (next === frame) return
-    draw(next)
-    frame = next
+    // Paused chapter jumps show the settled artwork. Play starts on its first beat.
+    const n = still
+      ? current * sceneFrames + stillFrame
+      : Math.min(frames - 1, Math.floor(time * fps + 1e-7))
+    if (n === frame) return
+    draw(n)
+    frame = n
     if (poster) poster.hidden = true
     canvas.setAttribute('aria-busy', 'false')
   }
   function prepare() {
     if (loading) return loading
-    const ready = Promise.all([import('../story/render'), loadFonts(style)]).then(
+    const ready = Promise.all([import('../story/render'), loadFonts()]).then(
       ([{ createRenderer }]) => {
         if (signal.aborted || ready !== loading) return
-        draw = createRenderer(canvas, story, style)
+        draw = createRenderer(canvas, film)
         paint()
-        if (playing) playReady()
       },
     )
     loading = ready
@@ -63,17 +82,35 @@ export function player(story: Story, signal: AbortSignal) {
     play.setAttribute('aria-label', playing ? 'Pause' : 'Play')
     sound.setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute')
     play.classList.toggle('playing', playing)
+    movie.classList.toggle('playing', playing)
     sound.classList.toggle('audible', !audio.muted)
-    listen.querySelector('span')!.textContent = audio.muted
-      ? 'Play muted'
-      : track === 'effects'
-        ? 'Play with effects'
-        : 'Play with music'
+    listen.querySelector('span')!.textContent = audio.muted ? 'Play muted' : 'Play with music'
   }
   function position(t: number) {
     time = Math.min(t, duration)
+    const n = Math.min(frames - 1, Math.floor(time * fps + 1e-7))
+    const index = Math.floor(n / sceneFrames)
+    if (current !== index) {
+      current = index
+      get('counter').textContent = index + 1 + ' / ' + scenes.length
+      get('scene-label').textContent = scenes[index]!.label
+      previous.disabled = index === 0
+      const last = index === scenes.length - 1
+      next.classList.toggle('replay', last)
+      next.setAttribute('aria-label', last ? 'Replay from start' : 'Next scene')
+      for (const [i, segment] of segments.entries()) {
+        segment.classList.toggle('past', i < index)
+        segment.classList.toggle('now', i === index)
+      }
+      onScene(index)
+    }
+    const progress = Math.min(1, ((n % sceneFrames) + 1) / sceneFrames)
+    segments[index]!.style.setProperty('--elapsed', String(progress))
     scrub.value = String(time)
-    scrub.setAttribute('aria-valuetext', Math.round(time) + ' of ' + duration + ' seconds')
+    scrub.setAttribute(
+      'aria-valuetext',
+      Math.round(time) + ' of ' + Math.round(duration) + ' seconds',
+    )
     paint()
   }
   function pause() {
@@ -84,7 +121,7 @@ export function player(story: Story, signal: AbortSignal) {
   }
   function tick() {
     if (!playing) return
-    position(audio.ended ? duration : audio.currentTime)
+    if (audio.readyState && !audio.seeking) position(audio.ended ? duration : audio.currentTime)
     if (time >= duration) pause()
     else request = requestAnimationFrame(tick)
   }
@@ -97,7 +134,8 @@ export function player(story: Story, signal: AbortSignal) {
       return
     }
     if (!draw) loading = undefined
-    result.textContent = 'Could not play this preview. Check your connection and reload the page.'
+    canvas.setAttribute('aria-busy', 'false')
+    result.textContent = 'Could not play this preview. Check your connection and press Play again.'
   }
   function playReady() {
     position(time)
@@ -105,42 +143,65 @@ export function player(story: Story, signal: AbortSignal) {
     void audio.play().catch(failed)
     request = requestAnimationFrame(tick)
   }
-  function start() {
+  async function start() {
+    result.textContent = ''
+    still = false
     listen.hidden = true
     if (time >= duration - 1 / fps) time = 0
     playing = true
     updateControls()
-    if (draw) playReady()
-    else {
-      canvas.setAttribute('aria-busy', 'true')
-      void prepare().catch(failed)
+    if (starting) return
+    if (!track) {
+      starting = true
+      if (!draw) canvas.setAttribute('aria-busy', 'true')
+      try {
+        const [, bytes] = await Promise.all([prepare(), loadMix()])
+        if (signal.aborted) return
+        // A server can return the entire track without byte ranges. A local URL stays seekable.
+        track = URL.createObjectURL(new Blob([bytes], { type: 'audio/mp4' }))
+        audio.src = track
+      } catch (error) {
+        failed(error)
+        return
+      } finally {
+        starting = false
+      }
     }
+    if (playing) playReady()
+  }
+  function seek(n: number, preview: boolean) {
+    still = preview && !playing
+    listen.hidden = true
+    position(n / fps)
+    if (playing && track) audio.currentTime = time
+    if (!draw) void prepare().catch(failed)
+  }
+  function jump(index: number) {
+    if (index < 0 || index >= scenes.length) return
+    seek(index * sceneFrames, true)
+  }
+  function advance() {
+    if (current === scenes.length - 1) {
+      jump(0)
+      if (!playing) start()
+    } else jump(current + 1)
   }
   function toggle() {
     if (playing) pause()
     else start()
   }
-  function select(next: Style, song: Soundtrack) {
-    const resume = playing
-    pause()
-    if (next !== style) {
-      style = next
-      loading = undefined
-      if (!poster) canvas.setAttribute('aria-busy', 'true')
-      draw = undefined
-      frame = -1
-      listen.hidden = false
-      if (poster) {
-        poster.src = posterPath(style.id)
-        poster.hidden = false
-      }
-      position(0)
-    }
-    track = song
-    audio.src = audioPath(track)
+  function load() {
+    movie.inert = false
+    audio.muted = false
+    listen.hidden = false
+    scrub.max = String(duration)
+    get('segments').replaceChildren(...segments)
+    position(0)
     updateControls()
-    if (resume) start()
-    else if (!poster) return prepare()
+    if (!poster) {
+      canvas.setAttribute('aria-busy', 'true')
+      return prepare()
+    }
   }
   listen.addEventListener(
     'click',
@@ -151,8 +212,8 @@ export function player(story: Story, signal: AbortSignal) {
     options,
   )
   play.addEventListener('click', toggle, options)
-  canvas.addEventListener('click', toggle, options)
-  poster?.addEventListener('click', toggle, options)
+  previous.addEventListener('click', () => jump(current - 1), options)
+  next.addEventListener('click', advance, options)
   sound.addEventListener(
     'click',
     () => {
@@ -161,13 +222,23 @@ export function player(story: Story, signal: AbortSignal) {
     },
     options,
   )
-  scrub.addEventListener(
-    'input',
-    () => {
-      listen.hidden = true
-      position(Number(scrub.value))
-      if (playing && draw) audio.currentTime = time
-      void prepare().catch(failed)
+  scrub.addEventListener('input', () => seek(Math.round(Number(scrub.value) * fps), false), options)
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        movie.inert ||
+        get('review').hidden ||
+        event.target === scrub ||
+        event.metaKey ||
+        event.altKey ||
+        event.ctrlKey
+      )
+        return
+      if (event.key === 'ArrowRight') advance()
+      else if (event.key === 'ArrowLeft') jump(current - 1)
+      else return
+      event.preventDefault()
     },
     options,
   )
@@ -184,9 +255,17 @@ export function player(story: Story, signal: AbortSignal) {
       pause()
       audio.removeAttribute('src')
       audio.load()
+      if (track) URL.revokeObjectURL(track)
       canvas.width = canvas.height = 0
     },
     { once: true },
   )
-  return { select, pause, failed }
+  async function snapshot(index: number) {
+    pause()
+    if (!draw) await prepare()
+    if (signal.aborted || current !== index) return
+    jump(index)
+    return canvas.toDataURL('image/png')
+  }
+  return { load, pause, jump, snapshot, loadMix }
 }

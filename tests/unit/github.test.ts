@@ -79,8 +79,8 @@ test('reports rate limits, missing profiles and upstream failures distinctly', a
 })
 test('only requests signed-out GitHub activity without cookies or credentials', async () => {
   const res = await requestCalendar({ username: 'octocat', range }, async (req) => {
-    expect(req.url).toBe(
-      'https://github.com/users/octocat/contributions?from=2026-01-01&to=2026-12-31',
+    expect(req.url).toMatch(
+      /^https:\/\/github.com\/users\/octocat\/contributions\?from=(2025|2026)-01-01&to=\1-12-31$/,
     )
     expect(req.headers.has('cookie') || req.headers.has('authorization')).toBe(false)
     expect(req.redirect).toBe('manual')
@@ -88,4 +88,21 @@ test('only requests signed-out GitHub activity without cookies or credentials', 
   })
   expect(res.status).toBe(200)
   expect(await res.json()).toMatchObject({ total: 1002, range })
+})
+
+test('a signed-out comparison excludes activity after the same day last year', async () => {
+  const cells = Array.from({ length: 365 }, (_, i) => {
+    const date = new Date(Date.UTC(2025, 0, i + 1)).toISOString().slice(0, 10)
+    const n = i === 3 ? 80 : i === 2 ? 10 : 0
+    return `<td data-date="${date}" data-level="${n ? 3 : 0}" id="d${i}"></td><tool-tip for="d${i}">${n || 'No'} contributions on ${date}.</tool-tip>`
+  })
+  const page = `<h2 id="js-contribution-activity-description">90 contributions in 2025</h2><table><tr>${cells.join('')}</tr></table>`
+  const res = await requestCalendar(
+    { username: 'octocat', range },
+    async (req) => new Response(req.url.includes('2025') ? page : html),
+  )
+  expect(await res.json()).toMatchObject({
+    total: 1002,
+    prior: { start: '2025-01-01', end: '2025-01-03', active: 1, total: 10 },
+  })
 })

@@ -1,6 +1,6 @@
-# Working on RetroGH
+# Working on gitdiff.zip
 
-Make a 15-second story from a validated calendar. Someone unfamiliar with GitHub should understand it with the sound off.
+Make a story of up to 12 scenes from a validated calendar. The director selects highlights, tone and music and names the year card. Someone unfamiliar with GitHub should understand it with the sound off.
 
 ## Start here
 
@@ -9,25 +9,33 @@ Make a 15-second story from a validated calendar. Someone unfamiliar with GitHub
 3. Run `bun install --frozen-lockfile` on a fresh checkout. Start `bun run dev` and open `/example`. No secrets are needed.
 4. Read the guide for your task. Reproduce the issue with a synthetic example before editing.
 
-| Task                              | Start in                                    | Guide                                     |
-| --------------------------------- | ------------------------------------------- | ----------------------------------------- |
-| Toolchain, local server, Docker   | `package.json`, `astro.config.ts`           | [Development](docs/agents/development.md) |
-| Lookup, import or calendar counts | `src/calendar/`, `src/server/github.ts`     | [GitHub](docs/agents/github.md)           |
-| Story, soundtrack, MP4            | `src/story/render.ts`, `src/export/mp4.ts`  | [Video](docs/agents/video.md)             |
-| Form, player or visual direction  | `src/ui/`, `src/styles/`                    | [Design](DESIGN.md)                       |
-| Metadata, access and speed        | `src/layouts/`, `src/pages/`                | [Quality](docs/agents/quality.md)         |
-| Public events                     | `src/analytics/`, `src/server/posthog.ts`   | [PostHog](docs/agents/analytics.md)       |
-| Staging, production or recovery   | `cloudflare.config.ts`, `scripts/deploy.ts` | [Release](docs/agents/release.md)         |
+| Task                              | Start in                                       | Guide                                     |
+| --------------------------------- | ---------------------------------------------- | ----------------------------------------- |
+| Toolchain, local server, Docker   | `package.json`, `astro.config.ts`              | [Development](docs/agents/development.md) |
+| Lookup, import or calendar counts | `src/calendar/`, `src/server/github.ts`        | [GitHub](docs/agents/github.md)           |
+| Standalone GitHub CLI download    | `scripts/gh/`, `src/pages/gitdiff.mjs.ts`      | [GitHub](docs/agents/github.md)           |
+| Candidate facts and OpenRouter    | `src/story/film.ts`, `src/pages/api/direct.ts` | [Director](docs/agents/director.md)       |
+| Story, soundtrack, MP4            | `src/story/render.ts`, `src/export/mp4.ts`     | [Video](docs/agents/video.md)             |
+| Form, player or visual direction  | `src/ui/`, `src/styles/`                       | [Design](DESIGN.md)                       |
+| Metadata, access and speed        | `src/layouts/`, `src/pages/`                   | [Quality](docs/agents/quality.md)         |
+| Public events                     | `src/analytics/`, `src/server/posthog.ts`      | [PostHog](docs/agents/analytics.md)       |
+| Staging, production or recovery   | `cloudflare.config.ts`, `scripts/deploy.ts`    | [Release](docs/agents/release.md)         |
 
 ## Constraints
 
 - Keep one Bun package and the checked-in lockfile. Use `bunx cf` for Cloudflare.
 - Keep public answers in HTML. Load the renderer on demand and the encoder on save.
 - Use one drawing function for a given frame in preview and export. Keep motion deterministic.
-- Preserve the approved Skyline option. Update the transcript, thumbnails and tests with a new style.
+- Use `chapters.ts` for scene order. Keep the opening, reveal, year card, skyline and sign-off. Update the transcript, poster and tests together.
+- Use `timeline.ts` for every cut. Check both the full film and single scenes. A scene image must work without an encoder.
+- Match both years to the same cutoff. Keep search matches, reviewed PRs and submitted reviews separate. Label partial samples.
 - Keep imported dates and completed videos on the device. Never put identity or calendar data into a URL or event.
+- Send only validated numeric summaries and topic codes to OpenRouter. Keep names and dated activity out. Never add model calls to preview or export.
+- Use `tests/fixtures/director.ts` when testing creation. The suite must work without a provider key.
 - Exclude real calendars, recordings, tokens and local environments from Git, Docker, logs and CI artifacts.
-- Use `src/config/site.ts` for the working brand. Until a name and domain are confirmed, use staging.
+- Keep `gitdiff.zip` in `src/config/site.ts`. Keep the Worker and repository names in their existing configuration. Use staging for authorized rehearsals.
+- Define topic checkboxes in `src/calendar/focus.ts`. Keep all available topics checked on first load. Apply exclusions to the query, import, model choices, scenes, transcript and comparison.
+- Use `src/story/theme.ts` for the palette and `src/story/brand.ts` for the cards. Load the ZIP writer only on request. Keep the public share image free of personal data.
 - Publish only when authorized. Check the target, inspect the dry run and record the previous version.
 
 ## Verify

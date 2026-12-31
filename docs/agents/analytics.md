@@ -1,10 +1,12 @@
 # Verify anonymous analytics
 
-Run `hog --no-telemetry setup status`. Expect a connected CLI linked by `posthog.json` to the RetroGH project. Use `hog --no-telemetry setup` only when the local checkout is unlinked. Confirm project 294719 in the US region. Never print a project response containing keys.
+Run `hog --no-telemetry setup status`. Expect a connected CLI linked by `posthog.json` to the existing project. Use `hog --no-telemetry setup` only when the local checkout is unlinked. Confirm project 294719 in the US region. Never print a project response containing keys.
 
 The staging smoke test prints UTC action times in event order. Match each timestamp to the stored event to the millisecond. Keep the one-minute check in the Worker. It bounds the client time before the SDK disables [PostHog clock correction](https://posthog.com/docs/api/capture-v1#event-options).
 
 Matching browser files cannot confirm a Worker update. If timestamps differ during rollout, check traffic and repeat the export after propagation. Record both results in the release report.
+
+The gitdiff.zip name does not change the linked PostHog project. Checkbox selections and imported stories generate no analytics events.
 
 ## Event contract
 

@@ -12,17 +12,17 @@ import {
   Quality,
 } from 'mediabunny'
 import { createRenderer } from '../story/render'
-import { audioPath, type Style, type Soundtrack } from '../story/styles'
-import { duration, fps, frames, height, width } from '../story/timeline'
-import type { Story } from '../story/compose'
+import { fps, movieRange, height, width } from '../story/timeline'
+import type { Film } from '../story/film'
 
 export async function exportMovie(
-  story: Story,
-  style: Style,
-  soundtrack: Soundtrack,
+  film: Film,
+  mix: ArrayBuffer,
   signal: AbortSignal,
   onFrame: (frame: number) => void,
+  scene?: number,
 ) {
+  const { start, frames } = movieRange(film.scenes.length, scene)
   const quality = new Quality({ bitrate: 8_000_000 })
   if (
     typeof VideoEncoder === 'undefined' ||
@@ -34,14 +34,12 @@ export async function exportMovie(
     )
   }
   signal.throwIfAborted()
-  const response = await fetch(audioPath(soundtrack), { signal })
-  if (!response.ok) throw new Error('The sound mix could not load.')
   const input = new Input({
     formats: [MP4],
-    source: new BufferSource(await response.arrayBuffer()),
+    source: new BufferSource(mix),
   })
   const canvas = document.createElement('canvas')
-  const drawFrame = createRenderer(canvas, story, style)
+  const drawFrame = createRenderer(canvas, film)
   const target = new BufferTarget()
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target })
   try {
@@ -53,32 +51,32 @@ export async function exportMovie(
     output.addVideoTrack(video, { frameRate: fps })
     output.addAudioTrack(audio, { decoderConfig })
     await output.start()
-    const packets = new EncodedPacketSink(track).packets()
+    const sink = new EncodedPacketSink(track)
+    const offset = start / fps
+    // Include one AAC overlap packet before the cut. The MP4 edit list hides its negative time.
+    const preroll = start ? await sink.getPacket(offset - 1 / decoderConfig.sampleRate) : undefined
+    const packets = sink.packets(preroll ?? undefined)
     let next = await packets.next()
     for (let i = 0; i < frames; i++) {
       signal.throwIfAborted()
-      drawFrame(i)
+      drawFrame(start + i)
       await video.add(i / fps, 1 / fps)
-      while (!next.done && next.value.timestamp < (i + 1) / fps) {
-        // The last AAC packet extends beyond the edit list. Keep its samples aligned with the last frame.
+      while (!next.done && next.value.timestamp < (start + i + 1) / fps) {
         const packet = next.value
-        const end = packet.timestamp + packet.duration
-        await audio.add(
-          end > duration ? packet.clone({ duration: duration - packet.timestamp }) : packet,
-          { decoderConfig },
-        )
+        await audio.add(start ? packet.clone({ timestamp: packet.timestamp - offset }) : packet, {
+          decoderConfig,
+        })
         next = await packets.next()
       }
-      if (i % 5 === 0) onFrame(i + 1)
+      if (i % 5 === 0 || i === frames - 1) onFrame(i + 1)
     }
+    await packets.return()
     video.close()
     audio.close()
     await output.finalize()
     signal.throwIfAborted()
     if (!target.buffer) throw new Error('The video file is empty')
-    return new File([target.buffer], 'github-wrapped-' + story.year + '-' + style.id + '.mp4', {
-      type: 'video/mp4',
-    })
+    return target.buffer
   } finally {
     input.dispose()
     canvas.width = canvas.height = 0

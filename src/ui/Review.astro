@@ -1,8 +1,7 @@
 ---
 import icons from '@primer/octicons'
-import { compose } from '../story/compose'
-import { exampleDays } from '../story/example'
-import { styles, posterPath } from '../story/styles'
+import { exampleFilm } from '../story/example'
+import { songs } from '../story/songs'
 import { describe } from '../story/transcript'
 import { frames, width, height, duration } from '../story/timeline'
 
@@ -10,7 +9,9 @@ interface Props {
   example?: boolean
 }
 const { example = false } = Astro.props
-const info = example ? describe(compose(exampleDays())) : undefined
+const film = example ? exampleFilm() : undefined
+const info = film ? describe(film) : undefined
+const song = songs.find((s) => s.id === film?.song)
 ---
 
 <section id="review" class="stage" hidden={!example} aria-labelledby="review-title">
@@ -25,72 +26,121 @@ const info = example ? describe(compose(exampleDays())) : undefined
         <span id="origin">{example ? 'Example data' : ''}</span>
       </p>
     </div>
-    <fieldset id="customize">
-      <legend class="sr-only">Customize video</legend>
-      <fieldset id="styles">
-        <legend>Style</legend>
-        <div class="style-options">
-          {styles.map((style, index) => (
-            <label class="style-option">
-              <input type="radio" value={style.id} name="style" checked={index === 0} />
-              <img
-                src={'/posters/' + style.id + '-thumb.webp'}
-                alt=""
-                loading={example ? 'eager' : 'lazy'}
-                width="160"
-                height="160"
-              />
-              <span>{style.name}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div class="music-choice">
-        <label for="track">Soundtrack</label>
-        <div class="control year">
-          <select id="track">
-            {styles.map((style) => (
-              <option value={style.id}>
-                {style.track} · {style.genre}
-              </option>
-            ))}
-            <option value="effects">Original effects only</option>
-          </select>
-          <Fragment set:html={icons['chevron-down'].toSVG({ height: 18 })} />
-        </div>
-      </div>
-    </fieldset>
+    <p class="score">
+      <Fragment set:html={icons.unmute.toSVG({ height: 17 })} />
+      <span id="score">{song && song.track + ' · ' + song.genre}</span>
+      <span id="runtime">{info?.runtime}</span>
+    </p>
     <div class="actions">
-      <button class="primary" type="button" id="save" disabled>
-        <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Save MP4
-      </button>
-      <a class="primary" id="download" hidden>
-        <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Download MP4
-      </a>
-      <button type="button" class="secondary" id="share" hidden>
-        <Fragment set:html={icons.share.toSVG({ height: 18 })} /> Share
-      </button>
-      <button type="button" class="secondary" id="cancel" hidden>
-        Cancel
-      </button>
+      <div id="full-file" class="file-tools">
+        <button class="primary" type="button" id="save" disabled>
+          <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Save full MP4
+        </button>
+        <a class="primary" id="download" hidden>
+          <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Download MP4
+        </a>
+        <button
+          type="button"
+          class="secondary share"
+          id="share"
+          aria-label="Share full video"
+          hidden
+        >
+          <Fragment set:html={icons.share.toSVG({ height: 18 })} />
+        </button>
+      </div>
+      <div id="scene-file" class="file-tools">
+        <button type="button" id="scene-save" class="secondary" disabled>
+          <Fragment set:html={icons.stack.toSVG({ height: 18 })} />
+          <span>Save scene 1</span>
+        </button>
+        <a id="scene-download" class="secondary" hidden>
+          <Fragment set:html={icons.download.toSVG({ height: 18 })} />
+          <span>Download scene 1</span>
+        </a>
+        <button
+          type="button"
+          class="secondary share"
+          id="scene-share"
+          aria-label="Share scene 1"
+          hidden
+        >
+          <Fragment set:html={icons.share.toSVG({ height: 18 })} />
+        </button>
+      </div>
+      <div class="encoding" id="encoding" hidden>
+        <progress id="progress" max={frames} aria-label="Video rendering progress"></progress>
+        <button type="button" class="secondary" id="cancel">
+          Cancel
+        </button>
+      </div>
+    </div>
+    <p id="result" role="status"></p>
+    <div class="review-links">
       {example ? (
-        <a href="/" id="make" class="secondary">
-          Make my video
+        <a href="/" id="make" class="change">
+          Unzip my year <Fragment set:html={icons['arrow-right'].toSVG()} />
         </a>
       ) : (
-        <button type="button" class="secondary" id="edit">
-          Change year
-        </button>
+        <>
+          <button type="button" id="refocus" class="change" hidden>
+            <Fragment set:html={icons.sliders.toSVG({ height: 16 })} /> Change focus
+          </button>
+          <button type="button" id="edit" class="change">
+            <Fragment set:html={icons['arrow-left'].toSVG()} /> Change year
+          </button>
+        </>
       )}
+      <button type="button" id="image" class="change" disabled>
+        <Fragment set:html={icons.image.toSVG({ height: 17 })} />
+        <span>Scene 1 PNG</span>
+      </button>
     </div>
-    <progress hidden id="progress" max={frames} aria-label="Video rendering progress"></progress>
-    <p id="result" role="status"></p>
-    <details>
+    <details id="cards">
+      <summary>
+        Share cards <span>9 PNGs</span>
+      </summary>
+      <div id="previews"></div>
+      <div class="pack-row">
+        <span>Story · Feed · Link preview</span>
+        <span id="pack-status" role="status"></span>
+        <a class="secondary" id="pack" hidden>
+          <Fragment set:html={icons['file-zip'].toSVG({ height: 17 })} /> Download ZIP
+        </a>
+      </div>
+    </details>
+    <details id="script">
       <summary>Video transcript</summary>
-      <p id="transcript">{info?.transcript}</p>
+      <ol id="transcript">
+        {info?.lines.map((line, i) => (
+          <li>
+            <strong>{film!.scenes[i]!.label}</strong> {line}
+          </li>
+        ))}
+      </ol>
+    </details>
+    <details id="explain">
+      <summary>Check the numbers</summary>
+      <div id="comparison" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Activity</th>
+              <th scope="col"></th>
+              <th scope="col"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <button type="button" id="compare-download" class="change">
+          <Fragment set:html={icons.image.toSVG({ height: 17 })} />
+          Comparison PNG
+        </button>
+      </div>
+      <p id="evidence">{film?.evidence}</p>
     </details>
   </div>
-  <div class="movie">
+  <div class="movie" role="group" aria-label="Story player">
     <canvas
       id="film"
       width={width}
@@ -100,24 +150,10 @@ const info = example ? describe(compose(exampleDays())) : undefined
       aria-describedby="transcript"
     ></canvas>
     {example && (
-      <img
-        id="poster"
-        width="720"
-        height="1280"
-        fetchpriority="high"
-        src={posterPath('skyline')}
-        alt=""
-      />
+      <img id="poster" width="720" height="1280" fetchpriority="high" src="/opening.webp" alt="" />
     )}
-    <button type="button" id="listen">
-      <Fragment set:html={icons['triangle-right'].toSVG({ height: 20 })} />
-      <span>Play with music</span>
-    </button>
-    <div class="controls">
-      <button type="button" id="play" aria-label="Play">
-        <Fragment set:html={icons['triangle-right'].toSVG({ height: 24 })} />
-        <Fragment set:html={icons.pause.toSVG({ height: 20 })} />
-      </button>
+    <div class="timeline">
+      <div id="segments" aria-hidden="true"></div>
       <input
         type="range"
         id="scrub"
@@ -127,6 +163,39 @@ const info = example ? describe(compose(exampleDays())) : undefined
         step="0.033333333"
         value="0"
       />
+    </div>
+    <button
+      type="button"
+      id="previous"
+      class="step"
+      aria-label="Previous scene"
+      aria-keyshortcuts="ArrowLeft"
+    >
+      <Fragment set:html={icons['chevron-left'].toSVG({ height: 26 })} />
+    </button>
+    <button
+      type="button"
+      id="next"
+      class="step"
+      aria-label="Next scene"
+      aria-keyshortcuts="ArrowRight"
+    >
+      <Fragment set:html={icons['chevron-right'].toSVG({ height: 26 })} />
+      <Fragment set:html={icons.sync.toSVG({ height: 19 })} />
+    </button>
+    <button type="button" id="listen">
+      <Fragment set:html={icons['triangle-right'].toSVG({ height: 20 })} />
+      <span>Play with music</span>
+    </button>
+    <div class="controls">
+      <button type="button" id="play" aria-label="Play">
+        <Fragment set:html={icons['triangle-right'].toSVG({ height: 24 })} />
+        <Fragment set:html={icons.pause.toSVG({ height: 20 })} />
+      </button>
+      <div class="current-scene" aria-live="polite" aria-atomic="true">
+        <span id="counter"></span>
+        <span id="scene-label"></span>
+      </div>
       <button type="button" id="sound" aria-label="Mute" class="audible">
         <Fragment set:html={icons.mute.toSVG({ height: 21 })} />
         <Fragment set:html={icons.unmute.toSVG({ height: 21 })} />

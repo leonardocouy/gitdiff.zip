@@ -5,16 +5,14 @@ import Review from '../ui/Review.astro'
 
 <Base
   title="Example GitHub video"
-  description="Try six animated GitHub recaps. Choose a style and an original soundtrack, play the 15-second story and save a vertical MP4."
+  description="Tap through twelve stories from a year on GitHub. Watch animated highlights with original music. Download a scene or the full vertical video."
 >
   <Review example />
 </Base>
 <script>
-  import '../ui/skip'
   import { review } from '../ui/review'
-  import { compose } from '../story/compose'
-  import { exampleDays } from '../story/example'
-  void review(compose(exampleDays()), 'Example data').catch(() => {
+  import { exampleFilm } from '../story/example'
+  void review(exampleFilm(), 'Example data').catch(() => {
     document.getElementById('result')!.textContent =
       'This browser could not load the preview. Read the transcript below.'
   })

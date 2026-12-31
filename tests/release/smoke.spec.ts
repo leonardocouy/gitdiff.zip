@@ -1,6 +1,9 @@
+import { test } from '../fixtures/director'
 import { hash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { defaultSong } from '../../src/story/songs'
+import { fps } from '../../src/story/timeline'
 import { inspectVideo } from '../../scripts/inspect-video'
 import { deployment } from '../../src/config/deployment'
 
@@ -16,6 +19,12 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
   const home = await readFile(assets + 'index.html')
   const files = [
     'example.html',
+    'gitdiff.mjs',
+    'opening.webp',
+    'social.png',
+    'ridge.svg',
+    ...(await readdir(assets + 'logos')).map((file) => 'logos/' + file),
+    ...(await readdir(assets + 'icons')).map((file) => 'icons/' + file),
     'story.m4a',
     ...(await readdir(assets + '_astro')).map((file) => '_astro/' + file),
     ...(await readdir(assets + 'music')).map((file) => 'music/' + file),
@@ -34,7 +43,7 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
     const response = await page.goto(origin + '/', { timeout: 15000 })
     expect(response?.ok()).toBe(true)
     expect(home.equals(await response!.body()), 'Chrome received stale HTML').toBe(true)
-    await expect(page.getByRole('button', { name: 'Make my video' })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Copy command' })).toBeEnabled()
     const mismatches = await page.evaluate(async (files) => {
       const results = await Promise.all(
         files.map(async ({ path, digest }) => {
@@ -82,15 +91,16 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
       responses.push(request.response().then((response) => response?.status() ?? 0))
     }
   })
+  await page.getByRole('button', { name: 'Use my username' }).click()
   await page.getByLabel('GitHub username').fill('torvalds')
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
   const activity = page.waitForResponse('**/api/calendar', { timeout: 20000 })
-  await page.getByRole('button', { name: 'Make my video' }).click()
+  await page.getByRole('button', { name: 'Unzip my year' }).click()
   expect((await activity).status()).toBe(200)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your 2025 video', {
     timeout: 15000,
   })
-  await page.getByRole('button', { name: 'Save MP4' }).click()
+  await page.getByRole('button', { name: 'Save full MP4' }).click()
   const result = page.getByRole('status')
   await expect(result).not.toHaveText('Creating your MP4…', { timeout: 85000 })
   await expect(result).toHaveText('Your video is ready.')
@@ -98,7 +108,10 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
   await page.getByRole('link', { name: 'Download MP4' }).click()
   const file = await pending
   try {
-    inspectVideo(await file.path(), 'skyline')
+    inspectVideo(await file.path(), defaultSong.id, {
+      start: 0,
+      frames: Math.round(Number(await page.getByRole('slider').getAttribute('max')) * fps),
+    })
   } finally {
     await file.delete()
   }

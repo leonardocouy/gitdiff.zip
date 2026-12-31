@@ -15,4 +15,4 @@
 .DS_Store
 *.log
 *.tsbuildinfo
-/calendar*.json
+calendar*.json

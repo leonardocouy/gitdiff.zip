@@ -1,8 +1,9 @@
-import { duration } from '../../src/story/timeline'
+import { duration, sceneSeconds } from '../../src/story/timeline'
 
 const tau = 2 * Math.PI
 const rate = 48000
 const frames = rate * duration
+const chapter = rate * sceneSeconds
 const { sin, exp, tanh, min, max, pow } = Math
 type Instrument =
   | 'pad'
@@ -221,7 +222,9 @@ export class Synth {
         if (index % 2) l += tail * gain
         else r += tail * gain
       }
-      const fade = min(1, (frames - i) / (rate * 0.38))
+      const inScene = i % chapter
+      // Leave the downbeat clear and let an isolated scene end without a click.
+      const fade = min(1, (frames - i) / (rate * 0.38), inScene / 110, (chapter - inScene) / 630)
       const gain = this.kickGain[i]! * fade
       out[i * 2] = tanh(l * gain * 1.25)
       out[i * 2 + 1] = tanh(r * gain * 1.25)

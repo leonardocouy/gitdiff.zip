@@ -7,11 +7,79 @@ import icons from '@primer/octicons'
 
 <Guide
   title="How it works"
-  description="Learn what each GitHub square means, how the video counts active days and streaks, and how to use your own calendar."
+  description="Copy one GitHub CLI command or use your public profile. See how gitdiff.zip chooses highlights and music. Save a scene or the full video."
 >
   <p class="lead">
-    {site.name} turns a year of GitHub activity into a free 15-second video. Enter a GitHub username
-    and a year, or import a calendar file.
+    {site.name} turns your year on GitHub into up to 12 animated stories with music. Watch them
+    together or share a single scene.
+  </p>
+  <h2>How do I get my data?</h2>
+  <p>
+    Choose a year and copy the command in <strong>GitHub CLI</strong>. Run it in a terminal where
+    you’ve signed in with <a href="https://cli.github.com/">GitHub CLI</a>. Paste the JSON result
+    into the creator or choose a JSON file up to 256 KiB. The file command works in Bash and Zsh. It
+    won’t replace an existing file.
+  </p>
+  <p>
+    For a public calendar, choose <strong>Username</strong> and enter a GitHub handle. This works
+    without a terminal. Public calendars support dates, totals, streaks and weekends.
+  </p>
+  <h2 id="focus">Can I choose what goes into my story?</h2>
+  <p>
+    Yes. Open <strong>Story focus</strong> under the GitHub CLI command. All topics start checked.
+    Keep any combination of languages, pull requests and issues, reviews, fixes, daily rhythm and
+    year-over-year comparisons. You can clear the list with <strong>Select all</strong> and pick
+    one.
+  </p>
+  <p>
+    Copy the command after you choose. Every command includes your calendar for the skyline. Clear{' '}
+    <strong>Fixes</strong> to skip titles. Clear <strong>Year over year</strong> to skip last year’s
+    data. The first available year, 2008, has no earlier comparison.
+  </p>
+  <p>
+    To try a different story, choose <strong>Change focus</strong> on the preview. You can reuse the
+    same import for any topics it covers. If you add a missing topic, copy the updated command and
+    paste its result. Choose <strong>Unzip my year</strong>
+    for a fresh AI decision.
+  </p>
+  <h2 id="detailed-export">How do I check every merged change?</h2>
+  <p>
+    With Fixes selected, the short command samples up to 100 titles. The optional full scan covers
+    all topics. It checks accessible merged pull requests, counts submitted reviews and ranks the
+    languages in changed files.
+  </p>
+  <ol>
+    <li>
+      <a href="/gitdiff.mjs" download="gitdiff.mjs">
+        Download gitdiff.mjs
+      </a>{' '}
+      and inspect it in a text editor. The script uses <a href="https://bun.sh/">Bun</a> and your
+      signed-in GitHub CLI.
+    </li>
+    <li>
+      In the download folder, run <code>bun gitdiff.mjs 2026</code>. Replace 2026 with your chosen
+      year. Large accounts can reach GitHub’s request limit.
+    </li>
+    <li>
+      Choose <code>calendar-2026-stories.json</code> in the <a href="/">creator</a>. If the scan
+      stops early, the first calendar file remains available.
+    </li>
+  </ol>
+  <p>
+    The script creates files locally and never overwrites them. It discards titles, names and paths.
+    Keep both files private. See <a href="/privacy">what the AI director receives</a>.
+  </p>
+  <h2>What goes into the story?</h2>
+  <p>
+    Choose <strong>Unzip my year</strong>. Your browser checks the counts. An AI director uses{' '}
+    <a href="/privacy">summary numbers and topic codes</a> to pick the highlights, closing tone and
+    music. It also writes a short nickname for your year card. Your browser calculates the numbers
+    and draws every frame.
+  </p>
+  <p>
+    Your first active date, busiest month or longest streak can appear alongside language rankings
+    and weekend habits. A year card, your contribution skyline and a closing message finish the
+    story. Open <strong>Check the numbers</strong> to see where each result came from.
   </p>
   <figure>
     <div class="week" aria-hidden="true">
@@ -43,36 +111,65 @@ import icons from '@primer/octicons'
     today in UTC. Completed years end on December 31.
   </p>
   <p>
-    The video shows how often you were active, including weekends. If you have no weekend activity,
-    it features the month with the most active days.
+    A full weekend includes both Saturday and Sunday in the selected period. Working both days
+    counts once. A streak counts consecutive active dates. We use the current run when it includes
+    today and lasts at least two days. Otherwise we use the earliest longest run.
+  </p>
+  <h2>How do you compare two years?</h2>
+  <p>
+    We compare contributions and active days from January 1 through the same date in both years. For
+    February 29, we use February 28 in the previous year. We skip the comparison if the earlier
+    calendar is missing or empty. When the comparison appears, open{' '}
+    <strong>Check the numbers</strong>. Choose <strong>Comparison PNG</strong> to save the two years
+    in one image. The image includes only selected metrics with counts in both periods.
+  </p>
+  <h2>What do pull requests and reviews mean?</h2>
+  <p>
+    A pull request (PR) proposes a change. A merge brings it into the project. A PR can open in one
+    year and merge in another. An issue can describe a problem or suggest an improvement.
   </p>
   <p>
-    A streak means consecutive active dates. We show your current streak if it includes today and
-    lasts at least two days. Otherwise, we show the earliest longest streak, or your busiest day if
-    there is no streak.
+    The short command counts GitHub search results. It includes other people’s PRs opened in the
+    period that you reviewed, even if you reviewed them later. A detailed export counts each review
+    by the day you submitted it. You can review the same change more than once.
+  </p>
+  <h2>How do you rank languages?</h2>
+  <p>
+    The short command groups visible commits by each project’s main language. A commit records a
+    change. We show up to five languages when the counts match and there is a clear leader. A
+    detailed export counts each merged PR once for each supported language it changed.
+  </p>
+  <h2>What counts as a fix?</h2>
+  <p>
+    The short command checks up to 100 merged PRs, newest by opening date first. We count a title
+    once if it contains a marker such as <code>fix:</code>, <code>hotfix:</code> or{' '}
+    <code>fix(login):</code>. A title cannot tell us who caused a bug or how many bugs a change
+    fixed.
   </p>
   <h2>Why might the numbers look different?</h2>
   <p>
-    We read what a signed-out visitor can see. Your profile settings can hide activity or show
-    private contributions as counts. Dates can differ when you sign in. Recent work can take time to
-    appear.
+    A GitHub profile can show a rolling year. Here the year begins on January 1. Public and
+    signed-in views can differ. Some private contributions appear only as counts. Recent changes can
+    take time to appear.
+  </p>
+  <h2>How do I move between scenes?</h2>
+  <p>
+    Tap the right side to advance or the left side to go back. The arrow keys work too. Select a
+    scene in <strong>Video transcript</strong> to jump to it. Playback continues if the music is
+    playing. A paused jump shows the finished image. Press play to hear the scene from its first
+    beat.
   </p>
   <p>
-    For your own view, choose <strong>Import my calendar</strong> and select the year. Follow the
-    GitHub CLI instructions there. You choose a JSON file up to 256 KiB. It stays on your device.
-  </p>
-  <h2>Can I choose the music?</h2>
-  <p>
-    Yes. Each <a href="/example">video style</a> starts with its own track. Choose
-    <strong>Soundtrack</strong> to swap music or keep only the original effects. Changing the style
-    selects its matching track again. Choose <strong>Make my video</strong> in the example to keep
-    your mix.
+    Each scene lasts 4.8 seconds. A full set runs for 57.6 seconds. Fewer scenes appear when you
+    limit the topics or the calendar has fewer highlights. The weekly average uses all dates in the
+    selected period.
   </p>
   <h2>How do I save or share it?</h2>
   <p>
-    Review the dates and play the preview. Choose <strong>Save MP4</strong> and keep this tab open.
-    Choose <strong>Download MP4</strong> when it finishes, or <strong>Share</strong> if your device
-    supports file sharing.
+    Choose <strong>Save full MP4</strong> for the entire video or <strong>Save scene</strong> for
+    the current clip. Keep this tab open. When the file is ready, download it or use{' '}
+    <strong>Share</strong> on supported devices. The PNG button saves the current scene as a still
+    image.
   </p>
   <p>
     The file is vertical, 1080 × 1920 at 30 frames per second. It includes sound even when the
@@ -80,14 +177,30 @@ import icons from '@primer/octicons'
     current Chrome or Safari.
   </p>
   <p>
+    Open <strong>Share cards</strong> and choose <strong>Download ZIP</strong> for nine PNGs. The
+    cover, active days and closing card each come in three sizes. Use 1080 × 1920 for stories, 1080
+    × 1350 for feeds and 1200 × 630 for link previews. You can save these without a video encoder.
+  </p>
+  <p>
     <a href="/example">Watch an example</a> with invented activity or read{' '}
     <a href="/privacy">how we handle your data</a>.
   </p>
   <a class="primary" href="/">
-    Make my video <Fragment set:html={icons['arrow-right'].toSVG({ height: 18 })} />
+    Unzip my year <Fragment set:html={icons['arrow-right'].toSVG({ height: 18 })} />
   </a>
 </Guide>
 <style>
+  ol {
+    padding-left: 1.45rem;
+    color: var(--gray);
+    line-height: 1.72;
+  }
+  li + li {
+    margin-top: 10px;
+  }
+  code {
+    overflow-wrap: anywhere;
+  }
   figure {
     margin: 32px 0 48px;
     padding: clamp(14px, 4vw, 28px);
@@ -108,9 +221,7 @@ import icons from '@primer/octicons'
     align-items: center;
     flex-direction: column;
     gap: 10px;
-    font:
-      500 clamp(0.7rem, 2vw, 0.84rem) StoryMono,
-      monospace;
+    font: 500 0.875rem/1.4 var(--gd-data);
     color: var(--gray);
   }
   .week span {

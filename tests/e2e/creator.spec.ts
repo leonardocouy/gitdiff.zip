@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { test } from '../fixtures/director'
+import { expect } from '@playwright/test'
 import { enterProfile, fileOf, openReview, ownerFile, profile } from '../fixtures/profile'
 
 test('reviews the selected dates, preserves inputs and restores focus', async ({ page }) => {
@@ -7,12 +8,12 @@ test('reviews the selected dates, preserves inputs and restores focus', async ({
   await expect(page.getByText('Public profile', { exact: true })).toBeVisible()
   await expect(page.getByText(/Jan 1 – Dec 31, 2025/)).toBeVisible()
   await page.getByText('Video transcript').click()
-  await expect(page.getByText(/294 days out of 365/)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Save MP4' })).toBeEnabled()
+  await expect(page.getByText(/294 days building software/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeEnabled()
   await page.getByRole('button', { name: 'Change year' }).click()
   await expect(page.getByLabel('Year', { exact: true })).toBeFocused()
   await expect(page.getByLabel('GitHub username')).toHaveValue('octocat')
-  await expect(page.getByRole('button', { name: 'Save MP4' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Save full MP4' })).toHaveCount(0)
   expect(new URL(page.url()).search).toBe('')
 })
 test('keeps the calendar local, validates it, then asks for review', async ({ page }) => {
@@ -21,19 +22,19 @@ test('keeps the calendar local, validates it, then asks for review', async ({ pa
     if (request.method() !== 'GET') posts.push(request.url())
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Import my calendar' }).click()
+  await page.getByRole('button', { name: 'GitHub CLI', exact: true }).click()
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
   const file = page.getByLabel('Calendar file')
   await file.setInputFiles(fileOf({}))
   await expect(page.getByRole('alert')).toContainText('GitHub calendar')
   await file.setInputFiles(ownerFile)
   await expect(page.getByText(/Jan 1 – Dec 31, 2025/)).toBeVisible()
-  await page.getByRole('button', { name: 'Make my video' }).click()
+  await page.getByRole('button', { name: 'Unzip my year' }).click()
   await expect(page.getByText('Local file', { exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Save MP4' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeEnabled()
   await page.getByRole('button', { name: 'Change year' }).click()
   await expect(file).toHaveValue('')
-  expect(posts).toEqual([])
+  expect(posts.map((url) => new URL(url).pathname)).toEqual(['/api/direct'])
 })
 test('discards stale responses after the visitor edits a lookup', async ({ page }) => {
   let release!: () => void
@@ -44,16 +45,16 @@ test('discards stale responses after the visitor edits a lookup', async ({ page 
   })
   await enterProfile(page)
   const pending = page.waitForRequest('**/api/calendar')
-  await page.getByRole('button', { name: 'Make my video' }).click()
+  await page.getByRole('button', { name: 'Unzip my year' }).click()
   await pending
   await page.getByLabel('GitHub username').fill('new-user')
   release()
-  await expect(page.getByRole('button', { name: 'Make my video' })).toBeEnabled()
-  await expect(page.getByRole('button', { name: 'Save MP4' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Unzip my year' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Save full MP4' })).toHaveCount(0)
 })
 test('uses an actionable error for each failure, then allows a retry', async ({ page }) => {
   await enterProfile(page)
-  const submit = page.getByRole('button', { name: 'Make my video' })
+  const submit = page.getByRole('button', { name: 'Unzip my year' })
   for (const [status, pattern] of [
     [400, /username/],
     [404, /find/],
@@ -79,7 +80,7 @@ test('uses an actionable error for each failure, then allows a retry', async ({ 
   await expect(page.getByRole('alert')).toContainText('No activity visible')
   await page.route('**/api/calendar', (route) => route.fulfill({ json: profile }), { times: 1 })
   await submit.click()
-  await expect(page.getByRole('button', { name: 'Save MP4' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeVisible()
 })
 test('respects reduced motion and permits keyboard playback and seeking', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -91,14 +92,18 @@ test('respects reduced motion and permits keyboard playback and seeking', async 
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
   await page.keyboard.press('Space')
   await page.getByRole('slider').press('End')
-  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', '15 of 15 seconds')
+  const end = Math.round(Number(await page.getByRole('slider').getAttribute('max')))
+  await expect(page.getByRole('slider')).toHaveAttribute(
+    'aria-valuetext',
+    end + ' of ' + end + ' seconds',
+  )
 })
 test('a missing encoder keeps the transcript and preview intact', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'VideoEncoder', { value: undefined })
   })
   await openReview(page)
-  await page.getByRole('button', { name: 'Save MP4' }).click()
+  await page.getByRole('button', { name: 'Save full MP4' }).click()
   await expect(page.getByText(/cannot save H.264/)).toBeVisible()
   await expect(page.getByText('Video transcript')).toBeVisible()
   await expect(page.getByRole('slider')).toBeVisible()
@@ -108,7 +113,7 @@ test('a retired editor chunk leaves the form intact with reload instructions', a
   await page.route('**/api/calendar', (route) => route.fulfill({ json: profile }))
   await page.route('**/review.*.js', (route) => route.fulfill({ status: 404 }))
   await enterProfile(page)
-  await page.getByRole('button', { name: 'Make my video' }).click()
+  await page.getByRole('button', { name: 'Unzip my year' }).click()
   await expect(page.getByRole('alert')).toContainText(/reload the page/i)
   await expect(page.getByLabel('GitHub username')).toHaveValue('octocat')
   await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2025')
@@ -130,7 +135,144 @@ test('explains the wait supplied by the server for a limited lookup', async ({ p
         }),
       { times: 1 },
     )
-    await page.getByRole('button', { name: 'Make my video' }).click()
+    await page.getByRole('button', { name: 'Unzip my year' }).click()
     await expect(page.getByRole('alert')).toContainText(wait)
   }
+})
+
+test('invalid paste stays local before sending the corrected summary', async ({ page }) => {
+  const outgoing: string[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST') outgoing.push(r.url())
+  })
+  await page.goto('/')
+  await page.getByLabel('Year', { exact: true }).selectOption('2025')
+  const box = page.getByLabel('Paste the result')
+  await box.fill('{"errors":[{}]}')
+  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await expect(page.getByRole('alert')).toContainText(/calendar/i)
+  expect(outgoing).toEqual([])
+  await box.fill(ownerFile.buffer.toString())
+  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await expect(page.locator('#origin')).toHaveText('GitHub CLI')
+  expect(outgoing.map((url) => new URL(url).pathname)).toEqual(['/api/direct'])
+})
+
+test('changing year discards a pending private read', async ({ page }) => {
+  await page.addInitScript(() => {
+    const read = File.prototype.text
+    File.prototype.text = async function () {
+      await new Promise<void>((resolve) =>
+        window.addEventListener('resume-read', () => resolve(), { once: true }),
+      )
+      return read.call(this)
+    }
+  })
+  await page.goto('/')
+  const year = page.getByLabel('Year', { exact: true })
+  await year.selectOption('2025')
+  await page.getByLabel('Paste the result').fill(ownerFile.buffer.toString())
+  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await expect(page.getByText('Reading your file…')).toBeVisible()
+  await year.selectOption('2024')
+  await page.evaluate(() => window.dispatchEvent(new Event('resume-read')))
+  await expect(page.getByLabel('Paste the result')).toHaveValue('')
+  await expect(page.getByRole('button', { name: 'Unzip my year' })).toBeDisabled()
+  await expect(page.locator('#file-info')).toBeEmpty()
+})
+
+test('the first screen offers one gh command for the selected year', async ({ page }) => {
+  await page.goto('/')
+  const command = page.getByLabel('GitHub CLI command')
+  await expect(command).toBeVisible()
+  await expect(page.getByLabel('Paste the result')).toBeVisible()
+  await page.getByLabel('Year', { exact: true }).selectOption('2025')
+  await expect(command).toHaveValue(/^gh api graphql .*2025-12-31T23:59:59Z.*$/)
+  await expect(page.getByRole('button', { name: 'Copy command' })).toBeEnabled()
+})
+
+test('pasting or choosing the same CLI output offers the same facts to the director', async ({
+  page,
+}) => {
+  const requests: string[] = []
+  page.on('request', (r) => {
+    if (r.method() !== 'GET') requests.push(r.url())
+  })
+  const raw = JSON.parse(ownerFile.buffer.toString())
+  const input = fileOf({
+    totalContributions: raw.totalContributions,
+    days: profile.days.map((d) => [d.date, d.count, ['NO', 'FI', 'SE', 'TH', 'FO'][d.level]]),
+    extras: { commits: 111, repos: 3, opened: 12, reviews: 9, issues: 4, restricted: 0 },
+    work: { opened: 16, issues: 3, reviewed: 14 },
+    prior: {
+      start: '2024-01-01',
+      end: '2024-12-31',
+      total: 2032,
+      active: 212,
+      work: { opened: 9, issues: 1, reviewed: 6 },
+    },
+    activity: {
+      languages: [
+        ['Python', 34],
+        ['TypeScript', 77],
+      ],
+      previous: { commits: 0, repos: 0, languages: [], merged: 7 },
+      merged: 12,
+      checked: 10,
+      fix: 1,
+      hotfix: 0,
+      weekdays: [0, 0, 0, 0, 0, 1, 0],
+    },
+  })
+  await page.goto('/')
+  await page.getByLabel('Year', { exact: true }).selectOption('2025')
+  const box = page.getByLabel('Paste the result')
+  await expect(box).toBeVisible()
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', { name: 'Choose file' }).click(),
+  ])
+  await chooser.setFiles(input)
+  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await expect(page.locator('#origin')).toHaveText('Local file')
+  const transcript = await page.locator('#transcript').textContent()
+  await page.getByRole('button', { name: 'Change year' }).click()
+  await box.fill(input.buffer.toString())
+  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await expect(page.locator('#origin')).toHaveText('GitHub CLI')
+  await expect(page.locator('#transcript')).toHaveText(transcript!)
+  expect(requests.map((url) => new URL(url).pathname)).toEqual(['/api/direct', '/api/direct'])
+  expect(transcript).toContain('TypeScript')
+  expect(transcript).toContain('PRs merged — 7 in 2024, 12 in 2025.')
+  expect(transcript).toContain('14 pull requests opened in 2025 that I reviewed.')
+  expect(transcript).toContain('1 of 10 sampled PRs')
+  await page.getByText('Check the numbers').click()
+  const comparison = page.getByRole('table', { name: /2024.*2025/ })
+  await expect(comparison.getByRole('row', { name: 'PRs I reviewed 6 14' })).toBeVisible()
+  await expect(comparison).not.toContainText('PRs marked as fixes')
+  await expect(comparison).not.toContainText('Code reviews')
+})
+
+test('the optional full scan follows the selected year and downloads only on demand', async ({
+  page,
+}) => {
+  const requests: string[] = []
+  page.on('request', (r) => {
+    if (new URL(r.url()).pathname === '/gitdiff.mjs') requests.push(r.method())
+  })
+  await page.goto('/')
+  await page.getByText('Save a file or run a full scan').click()
+  const year = page.getByLabel('Year', { exact: true })
+  await year.selectOption('2024')
+  await expect(page.getByText('bun gitdiff.mjs 2024', { exact: true })).toBeVisible()
+  await year.selectOption('2025')
+  await expect(page.getByText('calendar-2025-stories.json', { exact: true })).toBeVisible()
+  expect(requests).toEqual([])
+  const pending = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'download gitdiff.mjs' }).click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('gitdiff.mjs')
+  expect(await file.failure()).toBeNull()
+  await page.getByRole('button', { name: 'Use my username' }).click()
+  await expect(page.getByText('bun gitdiff.mjs 2025', { exact: true })).toBeHidden()
 })

@@ -1,87 +1,180 @@
 ---
 import icons from '@primer/octicons'
+import { focuses, topics } from '../calendar/focus'
+import '../styles/creator.css'
 
 const current = new Date().getUTCFullYear()
 const years = Array.from({ length: current - 2007 }, (_, index) => current - index)
 ---
 
-<section id="creator" class="stage" aria-labelledby="hero-title">
+<section id="creator" aria-labelledby="hero-title">
   <div class="creator-copy">
+    <div class="edition">
+      <div class="year">
+        <label class="sr-only" for="year">
+          Year
+        </label>
+        <select id="year" form="lookup" autocomplete="off">
+          {years.map((year) => (
+            <option>{year}</option>
+          ))}
+        </select>
+        <Fragment set:html={icons['chevron-down'].toSVG({ height: 16 })} />
+      </div>
+      <span aria-hidden="true">/</span> GitHub recap
+    </div>
     <h1 id="hero-title">
       Your year
-      <br /> on GitHub,
-      <br /> <span>in 15 seconds.</span>
+      <br /> in code<span>.</span>
     </h1>
+    <p class="intro">Revisit the changes you made on GitHub.</p>
     <form id="lookup" method="post" autocomplete="off">
-      <div class="fields">
-        <div id="profile-field">
-          <label for="username">GitHub username</label>
-          <div class="control handle">
-            <span aria-hidden="true">@</span>
-            <input
-              id="username"
-              required
-              maxlength="42"
-              autocapitalize="none"
-              spellcheck="false"
-              autocorrect="off"
-              type="text"
-              placeholder="octocat"
-            />
-          </div>
-        </div>
-        <div id="file-field" hidden>
-          <label for="calendar-file">Calendar file</label>
+      <div class="methods" role="group" aria-label="Data source">
+        <button id="mode-cli" type="button" disabled aria-pressed="true">
+          <Fragment set:html={icons.terminal.toSVG({ height: 17 })} /> GitHub CLI
+        </button>
+        <button
+          id="mode-profile"
+          type="button"
+          disabled
+          aria-pressed="false"
+          aria-label="Use my username"
+        >
+          <Fragment set:html={icons.person.toSVG({ height: 17 })} /> Username
+        </button>
+        <a href="/example" class="example-link">
+          <Fragment set:html={icons.play.toSVG({ height: 17 })} /> Watch example
+        </a>
+      </div>
+      <div id="cli-field">
+        <span id="quick-help" class="sr-only">
+          Run this command in a terminal with GitHub CLI.
+        </span>
+        <div class="quick-command">
+          <span aria-hidden="true">$</span>
           <input
-            class="control"
+            id="quick"
+            aria-label="GitHub CLI command"
+            aria-describedby="quick-help"
+            placeholder="gh api graphql …"
+            readonly
+          />
+          <button type="button" id="copy-quick" aria-label="Copy command" disabled>
+            <Fragment set:html={icons.copy.toSVG({ height: 16 })} />
+            <span aria-live="polite">Copy</span>
+          </button>
+        </div>
+        <details id="focus">
+          <summary>
+            <Fragment set:html={icons.sliders.toSVG({ height: 16 })} />
+            Story focus
+            <span id="focus-name" aria-live="polite">
+              All topics
+            </span>
+            <Fragment set:html={icons['chevron-down'].toSVG({ height: 16 })} />
+          </summary>
+          <fieldset id="topics" disabled>
+            <legend class="sr-only">Choose topics for your story</legend>
+            <label class="all-topics">
+              <input type="checkbox" id="all-topics" checked />
+              Select all
+            </label>
+            {focuses.map((key) => (
+              <label>
+                <input type="checkbox" id={`focus-${key}`} checked aria-label={topics[key].name} />
+                <Fragment set:html={icons[topics[key].icon].toSVG({ height: 17 })} />
+                <span>
+                  {topics[key].name}
+                  <small>{topics[key].detail}</small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <p id="focus-hint" role="status">
+            AI picks highlights from all topics. Every command includes your calendar.
+          </p>
+        </details>
+        <div class="input-source">
+          <label for="calendar-json">Paste the result</label>
+          <button id="choose-file" type="button" class="link" disabled>
+            <Fragment set:html={icons['file-directory-open-fill'].toSVG({ height: 16 })} /> Choose
+            file
+          </button>
+          <input
             id="calendar-file"
             type="file"
             accept="application/json,.json"
+            hidden
+            aria-label="Calendar file"
             disabled
           />
         </div>
-        <div>
-          <label for="year">Year</label>
-          <div class="control year">
-            <select id="year">
-              {years.map((year) => (
-                <option>{year}</option>
-              ))}
-            </select>
-            <Fragment set:html={icons['chevron-down'].toSVG({ height: 18 })} />
-          </div>
-        </div>
-      </div>
-      <div id="import-help" hidden>
-        <details>
-          <summary>How to export your calendar</summary>
-          <p>
-            Sign in with <a href="https://cli.github.com/">GitHub CLI</a>. Run the command in Bash
-            or Zsh, then choose the saved JSON file. Use a new folder if the file already exists.
-          </p>
-          <pre><code id="command"></code></pre>
-          <button type="button" class="secondary" id="copy">
-            <Fragment set:html={icons.copy.toSVG()} /> <span>Copy command</span>
-          </button>
-        </details>
+        <textarea
+          id="calendar-json"
+          rows="2"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder="Paste the JSON from your terminal"
+        ></textarea>
         <p id="file-info" role="status"></p>
       </div>
-      <p id="error" role="alert"></p>
-      <button class="primary" type="submit" id="create" disabled>
-        <span>Make my video</span>
-        <Fragment set:html={icons['arrow-right'].toSVG({ height: 20 })} />
-      </button>
-      <p class="source" id="source">
-        If loading stalls, reload the page.
-      </p>
-      <p role="status" class="sr-only" id="loading"></p>
-      <div class="alternatives">
-        <a href="/example" class="example-link">
-          <Fragment set:html={icons.play.toSVG({ height: 20 })} /> Try 6 styles
-        </a>
-        <button id="switch-source" type="button" disabled class="link">
-          <Fragment set:html={icons.upload.toSVG({ height: 18 })} /> <span>Import my calendar</span>
+      <div class="submit-row">
+        <label id="profile-field" hidden>
+          <span aria-hidden="true">@</span>
+          <input
+            id="username"
+            aria-label="GitHub username"
+            autocomplete="off"
+            disabled
+            required
+            maxlength="42"
+            autocapitalize="none"
+            spellcheck="false"
+            autocorrect="off"
+            type="text"
+            placeholder="GitHub username"
+          />
+        </label>
+        <button class="primary" type="submit" id="create" disabled>
+          <span>Unzip my year</span>
+          <Fragment set:html={icons['arrow-right'].toSVG({ height: 20 })} />
         </button>
+      </div>
+      <p id="error" role="alert"></p>
+      <p class="source">OpenRouter uses summary counts to choose highlights and music.</p>
+      <p role="status" class="sr-only" id="loading"></p>
+      <span id="stalled">If stuck, reload the page.</span>
+      <div id="import-help" hidden>
+        <details>
+          <summary>
+            <span id="export-label">Save a file or run a full scan</span>
+          </summary>
+          <h2>Save the quick result</h2>
+          <p>
+            In Bash or Zsh, run this command to save a private JSON file. Choose it above. Existing
+            files stay untouched.
+          </p>
+          <pre tabindex="0" role="region" aria-label="File command"><code id="command"></code></pre>
+          <button type="button" class="secondary" id="copy">
+            <Fragment set:html={icons.copy.toSVG()} /> <span>Copy file command</span>
+          </button>
+          <div id="full-scan">
+            <h2>Scan all topics</h2>
+            <p>
+              For submitted reviews, fix counts and languages in changed files,{' '}
+              <a href="/gitdiff.mjs" download="gitdiff.mjs">
+                download gitdiff.mjs
+              </a>
+              . Inspect it first. Run it with Bun and GitHub CLI in the download folder.
+            </p>
+            <pre><code id="scan-command"></code></pre>
+            <p>
+              Choose <code id="scan-file"></code> above.{' '}
+              <a href="/how-it-works#detailed-export">How the scan works</a>
+            </p>
+          </div>
+        </details>
       </div>
       <noscript>
         <p>
@@ -91,20 +184,11 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
       </noscript>
     </form>
   </div>
-  <div class="poster-wrap">
-    <a href="/example" class="poster example-link" aria-label="Play the example video, 0:15">
-      <img
-        width="720"
-        height="1280"
-        fetchpriority="high"
-        src="/example.webp"
-        alt="An example video ending with a green skyline of GitHub contributions"
-      />
-      <span class="poster-play" aria-hidden="true">
-        <Fragment set:html={icons['triangle-right'].toSVG({ height: 20 })} />
-        0:15
-      </span>
-    </a>
+  <div class="ridge" aria-hidden="true">
+    <img src="/ridge.svg" alt="" width="1080" height="792" />
+    <span>+</span>
+    <span>−</span>
+    <span>+</span>
   </div>
 </section>
 <script>

@@ -1,20 +1,29 @@
 # Calendar and video terms
 
-| Term         | Meaning                                                                                                                              |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Contribution | One action GitHub counts toward a profile calendar. Its exact type is outside this dataset.                                          |
-| Active day   | A date with at least one visible contribution. Three contributions on one date give one active day.                                  |
-| Level        | GitHub’s display intensity from 0 to 4. A higher level changes the illustration. Totals use the actual counts.                       |
-| Cutoff       | The last included date. A past year ends December 31. The current year ends today in UTC.                                            |
-| Run          | Consecutive active dates. A current run reaches today. Show it if it has at least two dates. Otherwise use the earliest longest run. |
-| Highlight    | The active Saturdays and Sundays. If neither has activity, use the month with the most active dates.                                 |
-| Story        | Calendar facts, selected highlights, labels and positions shared across styles.                                                      |
-| Style        | The animated presentation. Skyline is the original. Styles select a default soundtrack.                                              |
-| Soundtrack   | A 15-second stereo mix. The preview mute button affects only playback.                                                               |
-| Frame        | One canvas drawing at an integer index from 0 through 449. Divide by 30 for seconds.                                                 |
-| Export       | A finished MP4. Download and share each require a separate action.                                                                   |
-| Visit        | A random identifier held in memory for one public page load. It cannot identify a recurring visitor.                                 |
+| Term             | Meaning                                                                                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contribution     | One action GitHub counts toward a profile calendar.                                                                                                   |
+| Active day       | One date with activity. Three contributions on Wednesday still count as one active day.                                                               |
+| Level            | GitHub’s display intensity from 0 to 4. Only the actual counts determine totals.                                                                      |
+| Cutoff           | Last included date. Past years end December 31. This year ends today in UTC.                                                                          |
+| Streak           | Consecutive active dates. Use a current run of two or more dates. Otherwise use the earliest longest run.                                             |
+| Complete weekend | Saturday and the following Sunday both fall within the calendar. Activity on either day and activity on both days are different measures.             |
+| Commit           | A saved change. The short CLI result groups visible commits by the current main language of each repository.                                          |
+| Merged change    | One verified merged pull request. The detailed collector counts each affected language once per change.                                               |
+| Review           | In a detailed export, one review submitted on someone else’s pull request within the period. A pull request can have several reviews.                 |
+| Reviewed PR      | The short command counts distinct pull requests opened in the period that the viewer reviewed. The review can occur later.                            |
+| Comparison       | Both periods start on January 1. Match the end month and day. Compare February 29 with February 28.                                                   |
+| Marked fix       | A merged change with a `fix:` or `hotfix:` marker in the title. Count it once. The marker cannot establish who introduced a bug.                      |
+| Story focus      | A selection of topics that controls the CLI query and the eligible highlights. All available topics start selected.                                   |
+| Scope            | Validated topic groups in a limited import. The current calendar is always present.                                                                   |
+| Brief            | Approved topic codes and numeric summaries. It contains no names, dated activity or file content.                                                     |
+| Decision         | One favorite, surprise, score and tone from eligible options, plus a short original nickname.                                                         |
+| Film             | An opening, measured highlights, a reveal, a year card and the skyline. Preview and export share one decision.                                        |
+| Score            | An original stereo mix spanning up to 12 scenes. Muting changes only the preview.                                                                     |
+| Frame            | A drawing at an integer index. Divide by 30 for seconds. A 12-scene video uses frames 0 through 1,727.                                                |
+| Scene            | An individually playable and downloadable 4.8-second section. The player derives it from 144 consecutive frames.                                      |
+| Year card        | An illustrated nickname with active days, active weeks and the longest run. A single day or an excluded rhythm topic replaces the run with the total. |
+| Export           | A full MP4, a scene MP4, a still PNG or nine PNG cards in a ZIP. The clip uses the same audio interval as the full video.                             |
+| Visit            | A random identifier in memory for one public page load. It cannot identify a recurring visitor.                                                       |
 
-Keep the ISO dates GitHub supplies. Never convert them to local midnight. Validate the entire range before summarizing. A missing or hidden date cannot establish inactivity.
-
-A signed-out profile and a signed-in owner may see different counts. A calendar cannot tell us how many hours someone worked or how valuable their work was.
+Keep GitHub’s ISO dates in UTC. Validate the entire range before summarizing. A missing date cannot establish inactivity. A signed-in owner and a signed-out visitor can see different totals. The calendar cannot measure hours worked or the value of that work.

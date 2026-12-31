@@ -1,4 +1,5 @@
 import { isRecord, todayUTC, validateCalendar, yearRange, type Range } from '../calendar/validate'
+import { previousRange } from '../calendar/evidence'
 import { reply } from './http'
 
 type Lookup = { username: string; range: Range }
@@ -59,22 +60,48 @@ export async function readProfile(response: Response, range: Range) {
   return validateCalendar(days, total, range)
 }
 
+function calendarRequest(username: string, start: string, timeout: number) {
+  const url = new URL('https://github.com/users/' + username + '/contributions')
+  url.searchParams.set('from', start)
+  url.searchParams.set('to', start.slice(0, 4) + '-12-31')
+  return new Request(url, {
+    redirect: 'manual',
+    headers: {
+      'User-Agent': 'gitdiff.zip calendar reader',
+      'Accept-Language': 'en-US',
+      Accept: 'text/html',
+    },
+    signal: AbortSignal.timeout(timeout),
+  })
+}
+
+async function comparison(
+  { username, range }: Lookup,
+  send: (request: Request) => Promise<Response>,
+) {
+  const prior = previousRange(range)
+  if (!prior) return
+  try {
+    const res = await send(calendarRequest(username, prior.start, 4500))
+    if (!res.ok) return
+    const fullYear = await readProfile(res, { ...prior, end: prior.start.slice(0, 4) + '-12-31' })
+    const days = fullYear.filter((day) => day.date <= prior.end)
+    return {
+      ...prior,
+      total: days.reduce((sum, d) => sum + d.count, 0),
+      active: days.filter((day) => day.count).length,
+    }
+  } catch {
+    // An unavailable comparison must not erase a complete selected year.
+    return
+  }
+}
+
 export async function requestCalendar(
   { username, range }: Lookup,
   send: (request: Request) => Promise<Response> = fetch,
 ) {
-  const url = new URL('https://github.com/users/' + username + '/contributions')
-  url.searchParams.set('from', range.start)
-  url.searchParams.set('to', range.start.slice(0, 4) + '-12-31')
-  const request = new Request(url, {
-    redirect: 'manual',
-    headers: {
-      'User-Agent': 'RetroGH calendar reader',
-      'Accept-Language': 'en-US',
-      Accept: 'text/html',
-    },
-    signal: AbortSignal.timeout(8000),
-  })
+  const request = calendarRequest(username, range.start, 8000)
   try {
     const response = await send(request)
     if (response.status === 404) return reply({ error: 'missing' }, 404)
@@ -82,7 +109,8 @@ export async function requestCalendar(
       return reply({ error: 'limited' }, 429, response.headers.get('retry-after') ?? '60')
     if (!response.ok) return reply({ error: 'unavailable' }, 502)
     const days = await readProfile(response, range)
-    return reply({ days, range, total: days.reduce((sum, day) => sum + day.count, 0) })
+    const prior = await comparison({ username, range }, send)
+    return reply({ days, range, prior, total: days.reduce((sum, day) => sum + day.count, 0) })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError')
       return reply({ error: 'timeout' }, 504)

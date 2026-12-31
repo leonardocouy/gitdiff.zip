@@ -5,17 +5,41 @@ import { site } from '../config/site'
 
 <Guide
   title="Privacy"
-  description="Learn what happens to GitHub usernames, imported calendars and videos, which anonymous actions PostHog receives and how to clear a result."
+  description="See which numbers go to OpenRouter, what stays in your browser, when GitHub and PostHog receive requests and how to clear your result."
 >
   <p class="lead">
-    {site.name} creates the video in your browser. Your imported calendar and finished MP4 stay on
+    {site.name} creates the video in your browser. Your imported calendar, clips and images stay on
     your device unless you choose to share them.
+  </p>
+  <h2>How the AI director works</h2>
+  <p>
+    When you choose <strong>Unzip my year</strong>, the browser sends summary counts and topic codes
+    to our Cloudflare Worker. The Worker sends them to OpenRouter and the model provider. This
+    applies to both input methods. Counts can include private activity.
+  </p>
+  <p>
+    These numbers include active days, days covered, contributions and totals for eligible
+    highlights. For example, the model might see 22 of 52 weekends or 48 changes compared with 4. We
+    can include the sample size and count of contributions with restricted details. A distinctive
+    combination of counts may be recognizable.
+  </p>
+  <p>
+    The model receives no username, repository or language names, calendar dates, change titles,
+    file paths, raw JSON or video. It chooses highlights, tone and music from fixed options. It
+    writes a short nickname for your year card. We request{' '}
+    <a href="https://openrouter.ai/docs/guides/features/zdr">zero data retention</a>
+    for inference. We do not store the prompt or reply.
+  </p>
+  <p>
+    Changing checkboxes, watching the example, switching scenes and saving files make no AI request.
+    A new submission, including a retry or a new cut with different topics, sends a new summary.
   </p>
   <h2>Public lookups</h2>
   <p>
     When you submit a username and year, our Cloudflare Worker requests the public calendar from
-    GitHub. It sends back dates, activity levels and counts. A public calendar can include private
-    contribution counts if the owner enabled them.
+    GitHub. It returns the selected dates, activity levels and counts. It also requests the previous
+    year and returns totals for the same period when available. A public calendar can include
+    private contribution counts if the owner enabled them.
   </p>
   <p>
     The app has no database, account system or public results page. It does not log handles or save
@@ -25,7 +49,15 @@ import { site } from '../config/site'
   <h2>Imported calendars</h2>
   <p>
     The export command talks to GitHub through your own GitHub CLI. You never enter a GitHub token
-    here. The app reads your file locally and skips analytics for the imported video.
+    here. With <strong>Story focus</strong>, all topics start selected. Each command requests the
+    current calendar and the data for your selection. Only Fixes requests PR titles. Only Year over
+    year requests the previous period. The optional full scan covers every topic. It reads review
+    times and changed paths on your device. Both methods discard titles, file paths and account
+    names. Language names stay in the import when you include them.
+  </p>
+  <p>
+    Your terminal history, clipboard or saved file may keep a copy. The app reads pasted data and
+    files locally. It skips analytics for imported videos.
   </p>
   <h2>Anonymous analytics</h2>
   <p>
@@ -41,9 +73,10 @@ import { site } from '../config/site'
   </p>
   <h2>Clearing your result</h2>
   <p>
-    Choose <strong>Change year</strong> to discard the preview and its download link. Reload or
-    close this tab to clear the form and page memory. Delete downloaded files and calendar exports
-    from your device separately.
+    <strong>Change focus</strong> closes the video and keeps the import in this tab for another cut.
+    <strong>Change year</strong> discards the import, preview and download links. Reload or close
+    this tab to clear the form and page memory. Delete downloaded files and calendar exports from
+    your device separately.
   </p>
   <p>
     Sharing opens your device’s share menu. You choose the destination. Its own privacy policy

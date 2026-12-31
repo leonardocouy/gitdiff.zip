@@ -1,87 +1,103 @@
-# RetroGH · product and motion brief
+# gitdiff.zip · product and motion
 
-**Working name.** “RetroGH” is a candidate. Keep it in one site setting. The repository is `github-wrapped`. The video header stays “GitHub / {year}”. A rename should change neither the renderer nor its snapshots.
+Turn a GitHub year into a story a friend can follow with sound off. Show the difference between active days and contributions. Give the opening question a personal answer.
 
-**Promise.** Turn a year of GitHub activity into a 15-second Story that a friend can understand with the sound off. The first green square explains the unit. The last frame shows how those days added up.
-
-## One screen to start
+## Creator
 
 ```text
-  ▦ RetroGH                             How it works
-
-  Your year on GitHub,
-  in 15 seconds.
-
-  GitHub username              Year
-  [ octocat              ]     [ 2026 ▾ ]
-  [          Make my video              ]
-
-  ▷ Try 6 styles           Import my calendar
+  gitdiff.zip                                   How it works   Privacy
+  2026 ▾  /  GITHUB RECAP
+  Your year
+  in code.                                        +
+  Revisit the changes you made on GitHub.                   ▦
+                                                     −     ▦▦
+  GitHub CLI     Username        Watch example             ▦▦▦
+  [ $ gh api graphql …                Copy ]             ▦▦▦▦▦
+    Story focus                  All topics ▾         ▦▦▦▦▦▦▦▦▦▦
+  Paste the result              Choose file        ▦▦▦▦▦▦▦▦▦▦▦▦▦▦▦▦
+  [                                         ]
+  [           Unzip my year  →              ]
 ```
 
-The example uses a synthetic calendar. Keep the poster visible below the form on mobile and beside it on desktop. The poster is a frame from the same renderer. Use a still until the visitor presses Play. Start with the current year, allow completed years and show the exact date range in review.
+Start with the current UTC year. Put the collapsible topic selector under the read-only command. Preserve a visible **Username** option. Keep the decorative pixel ridge beside the form on large screens and below it on small screens.
 
-**Review.** Replace the form in place. Show a 9:16 preview, native playback controls or equivalent keyboard controls, and an expandable text summary. Put “Save MP4” within thumb reach and “Change year” next to it. Once a file exists, enable “Share” on devices that accept it. A share tap opens the device sheet. The visitor chooses the destination. Restore form values and focus on back. A new input invalidates the prior file.
+All available checkboxes start selected. The master checkbox shows a mixed state for subsets. With no topics selected, disable copying and creation. Update the terminal and file commands together. Avoid guessing when a topic lacks evidence.
 
-**Trust.** Say “Uses activity visible on your GitHub profile.” Explain why totals may differ. A local import accepts an aggregate calendar exported with GitHub CLI. The import stays on the device. Never ask for a pasted access token. No account wall, repository names, public result pages or personal examples in the repository.
+Keep one player. Tap the edges, press an arrow key or choose a chapter from the transcript. Start sound only after a gesture. Let **Change focus** reuse the import. **Change year** clears the data and focuses the year control.
 
-**Identity.** Build an original mark with three rounded contribution tiles ascending like the final skyline. Use a restrained graphite canvas, subtle grid and one green action. No mascot, platform logo, marketing carousel, dashboard or badges. Use a single 1px divider beneath the header. The application belongs to RetroGH. The film belongs to the person.
+## Identity
+
+Use the supplied vector geometry. The upper minus and lower plus form a diff. Keep at least one bar height of clear space around the mark. Use the standalone mark where the wordmark would be narrower than 120 px. All logos and fonts load from the same origin.
 
 | Role | Value |
 | --- | --- |
-| Background, surface, border | `#0d1117`, `#161b22`, `#30363d` |
-| Primary text, supporting text | `#f0f6fc`, `#a4afbc` |
-| Primary action | `#56d364` with `#0d1117` text |
-| Link and keyboard focus | `#79c0ff`, 3px outline with 3px offset |
-| Calendar levels 0–4 | `#202830`, `#0b592c`, `#19853c`, `#31ae4c`, `#56d364` |
-| Sweeping highlight | `#aff5b4` |
-| Type | Inter variable for headings and copy, JetBrains Mono Medium for dates. Self-host Latin files with license notices. |
-| Layout | 8px base, 20px mobile gutters, 48px controls, 8px control radius. Body 17px/1.5. Inputs at least 16px. |
+| Ink | `#061710` for the background and text on mint |
+| Pine | `#103C2B` for surfaces and the middle ridge |
+| Leaf | `#218649` for active shapes and outlines |
+| Mint | `#52EF89` for actions, focus, numbers and the cover |
+| Paper | `#F1F8ED` for primary text and the closing card |
+| Titles | Inter Tight 900, tracking −0.026 em |
+| Body | Inter Tight 500, 16 px with 24 px line height |
+| Data | IBM Plex Mono Medium, 14 px or larger for interface text |
 
-Use semantic tokens for both CSS and canvas. Reserve low-contrast greens for the illustration. Give the same facts as text. At 320px, stack username and year if needed. At 200% zoom, allow copy and actions to wrap. Under reduced motion, open on the summary with a still and explicit Play. Keep audio under user control.
+Share tokens from `src/story/theme.ts` with the page and renderer. Use the local WOFF2 fonts and preserve both SIL notices. Keep a visible outline on keyboard focus. Use touch targets of at least 44 px. Verify 320 px screens, 200% text and reduced motion. Show meaningful facts in the transcript.
 
-## Approved Skyline film
+The ridge is decorative. It uses a stable seed derived from local counts. Its peaks have no statistical meaning. The skyline represents actual dates. Use a lit block for every active date, including low counts.
 
-Local reference files live under the ignored `.reference/` directory. Use `approved.mp4` as the visual authority, `film.js` for positions and easing, `build.cjs` for cue times and `dates.json` for local comparison. The scripts document the original render and depend on its original environment. Use the MP4 for playback. Other clones use deterministic synthetic fixtures.
+## Share cards
 
-Exactly **450 frames**, 1080 × 1920, 30 fps, 15 seconds. H.264, 4:2:0, AAC stereo 48 kHz. Preserve the small branch icon, year, dates and fine green progress line across all five movements. Keep key copy between y=200 and y=1330 and inside 10% side margins. Preserve the dark field, sparse dots and green glow. Use the approved visual timing, including overlapping entrances.
+Each ZIP contains a cover, active-day count and sign-off in three sizes. Story is 1080 × 1920, feed is 1080 × 1350 and wide is 1200 × 630. Keep names out of file paths. Use the same drawing functions in the video and the ZIP. The static link preview uses the generic 2026 artwork. Review it when the edition changes.
 
-| Time | Action | Copy for the synthetic example |
+## One film, up to twelve scenes
+
+Use 1080 × 1920 at 30 fps. Each 4.8-second scene has 144 frames. A full set has 1,728 frames and lasts 57.6 seconds. Deliver H.264, 4:2:0, stereo AAC at 48 kHz. Keep the wordmark, year, date range and progress line on the dark scenes. Center captions within 80% of the width. Leave space for sharing controls at the bottom.
+
+The [director](docs/agents/director.md) chooses a favorite, a surprise, a tone and a score. It gives the illustrated year card a short nickname. The browser builds the script from the same evidence that supplies the drawings. Smaller calendars skip unsupported topics. Open with “You made a diff.” and the chosen hook. Follow the reveal with the year card and skyline. Close with “See you next push.”
+
+| Example scene | Motion | What the viewer learns |
 | --- | --- | --- |
-| 0–2.5s | Pointer taps one tile. Its neighbours light up. | One green square. One day I worked on software. |
-| 2.5–5.9s | Pull back into three bands of actual weeks. Count while filling. | 294 days out of 365 in 2025. |
-| 5.9–8.8s | Weekdays recede. Weekend tiles gather by day. | That includes 30 Saturdays and 34 Sundays. |
-| 8.8–11.6s | Regroup by week, sweep the active run and outline its end. | 67 days in a row. Oct 26 – Dec 31. My longest streak. |
-| 11.6–15s | Lift the cells into an isometric skyline. Hold the final value. | 7,947 GitHub contributions. What a year. |
+| Opening | The mint cover rises above a growing pixel ridge. | Just a little side quest? |
+| First day | Split flaps settle on the date. | My first active day was January 1. |
+| Active days | A chip unfolds into my calendar. | 294 active days, about six days a week. |
+| Peak month | A bank of meters lights up. | December had 1,223 contributions. |
+| Streak | The squares light up in sequence. | 67 days in a row. |
+| Weekends | Two paths meet at a counter. | Code on both days of 22 full weekends. |
+| Pull requests | The columns fill in order. | A pull request proposes a change. |
+| Reviews | A lens moves across the code. | I reviewed 246 pull requests. |
+| Languages | Ranked bars reveal language symbols. | My top five across 348 changes. |
+| Fixes | A radar sweep finds the peak day. | 21 of 83 marked fixes landed on Wednesdays. |
+| Year over year | Paired bars compare the same dates. | Contributions and active days changed at different rates. |
+| Breakout | The terminal reveals Python. | 4 changes became 48. |
+| Year card | A custom pixel character blinks on a foil card. | Side Quest Specialist. |
+| Total | The skyline rises. The plus and minus slide into place on paper. | 7,947 contributions across 294 days. |
 
-These figures belong only to the synthetic example. Keep private references in the ignored local directory. Each green square records a date with activity. It says nothing about hours, employment or output quality. Give “How it works” a worked example of three contributions on one day.
+A public calendar can instead feature a milestone, busiest weekday or peak day. A detailed history can reveal a language absent last year, a pair of languages or a review habit. Skip comparisons without matching coverage.
+
+### Motion and music
+
+| BPM | Beats per scene | Scores |
+| --- | --- | --- |
+| 100 | 8 | Side A, First Light |
+| 125 | 10 | Green Lights, Sweep, New High, Night Flight, Call Back |
+| 150 | 12 | Full Tilt |
+
+Use Full Tilt by default. The director can choose another track when the story calls for it. A comparison image combines the calendar, pull requests and review activity for matching years. Keep sampled fixes out of this image.
+
+The preview uses the audio clock even when muted. Move the sound to the next downbeat when skipping scenes. Paused navigation shows the settled image. Playback starts at the beginning of that scene. Frame scrubbing still shows the exact requested frame.
+
+Keep all motifs in the same palette. Use a symbol’s silhouette and one internal detail to distinguish languages at phone size. See the [motion study](docs/research/2026-12-17-language-shapes.md).
 
 ### Adaptation rules
 
-- Keep dates as GitHub supplies them. Never shift calendar keys through the viewer's timezone. A partial year ends on the displayed UTC cutoff. A past year ends December 31.
-- Select a real active tile from the highest available level. Empty years get “No activity visible for this year” plus change-year and import actions.
-- Fit the actual number of week columns in three bands. A 54-column year needs 18 per band. Distribute odd weekend counts with integer row lengths. When both counts are zero, use the busiest month and its active days.
-- Prefer an ongoing run of at least two dates for the current year. Otherwise show the longest run and its dates, breaking ties by earliest start. Only call a run current when it reaches today's cutoff. If all dates are isolated, feature the busiest day. A single active day gets its date, contribution count and a singular ending without repetitive streak claims.
-- Use the same number formatter across summary and film. Fit large values by measuring glyphs and splitting labels before reducing text size. Never round the final total. Normalize skyline heights against the available vertical space.
-- Keep the original click, typing, shifts and ending accent in sync. Offer the original mix separately and blend its accents into Green Lights. Keep provenance in the project. Recheck permitted distribution before shipping audio assets.
-
-## Style and music
-
-Use a six-tile row of actual final-frame details. The selected tile has a green outline and brighter name. Stack preview, style, soundtrack and save controls on phones. Keep the transcript reachable. Make the choice explicit before starting sound.
-
-| Style | Motion and data | Type and color | Score |
-| --- | --- | --- | --- |
-| Skyline | Each square becomes a city block. If most days are empty, fit the full city into the frame. | Inter, graphite and calendar green | Green Lights · synth pop · 128 BPM |
-| Orbit | Active dates light up a rotating sphere. Highlighted stars move onto separate paths. | Inter, midnight and lavender | Night Flight · ambient · 128 BPM |
-| Arcade | A pixel powers a lightning bolt. The year fills a grid before the trophy appears. | Silkscreen, violet and cyan | New High · chiptune · 128 BPM |
-| Vinyl | Daily grooves spin under a tonearm. The record splits for the highlights. | Oswald, peach and plum | Side A · funk · 96 BPM |
-| Bloom | Each active month grows a flower with one petal per active date. The streak forms a wreath. | Fraunces, cream and ultramarine | First Light · acoustic · 96 BPM |
-| Rally | A red racer follows a winding track. One rev bar shows each Sunday-based calendar week. | Slanted Oswald, red and asphalt | Full Tilt · drum and bass · 160 BPM |
-
-Keep the app's controls consistent across styles. Only the canvas changes its visual language. Each preset owns its cue times. A custom track changes the sound and preserves the visuals. Every score ends at the same edit point. The audio clock drives normal and muted playback. On the public example, seek or play replaces the generated poster with live frames.
+- Use GitHub’s date keys. End a partial year at the displayed UTC cutoff. Compare the same periods across years.
+- Treat an active day as a date with one or more contributions. Never infer hours or productivity.
+- Offer only supported facts. Mark samples, restricted details and language scope in **Check the numbers**. A fix label cannot establish a bug count.
+- For a single date, use the first-day story if daily rhythm is selected. For isolated dates, use an actual busiest day. Keep singular labels grammatical.
+- Measure glyphs before shrinking text. Format the final total exactly. Normalize the city’s height to fit sparse and dense calendars.
+- Keep the original Skyline reference in the ignored `.reference/` directory. Use synthetic fixtures elsewhere.
 
 ## Reference choices
 
-The GitHub study suggests a fine grid and a green primary action. The approved movie sets the typography and dark colors. The Letterboxd flow shows how a single object can lead each reveal. Keep the form and share path shorter than its editorial introduction. [GitHub design study](https://getdesign.md/github/design-md) · [Letterboxd year in review](https://mobbin.com/flows/b548392f-baef-4382-acf3-3f9deb8d6cc3?tab=screens)
+[Spotify’s 2026 recap](https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience/) inspired a sequence of distinct discoveries and a collectible card. The GitHub study suggests a fine grid and a green primary action. The supplied gitdiff.zip identity sets the type, colors, wordmark and ridge. The Letterboxd flow shows how a single object can lead each reveal. Keep the form and share path shorter than its editorial introduction. [GitHub design study](https://getdesign.md/github/design-md) · [Letterboxd year in review](https://mobbin.com/flows/b548392f-baef-4382-acf3-3f9deb8d6cc3?tab=screens)
 
-Review with someone unfamiliar with GitHub. After one muted play, ask what a green square means and how often the person showed up. If they answer in commits or hours, revise the opening.
+Review with someone unfamiliar with GitHub. After one muted play, ask how often the person showed up and what surprised them. If they confuse days with contributions, revise the captions.

@@ -1,8 +1,21 @@
 export const width = 1080
 export const height = 1920
 export const fps = 30
-export const duration = 15
-export const frames = fps * duration
+// One chapter spans 225 whole AAC packets at 48 kHz, with no rounding between cuts.
+export const sceneFrames = 144
+export const sceneSeconds = sceneFrames / fps
+export const stillFrame = Math.floor(sceneFrames * 0.6)
+export const maxScenes = 12
+export const frames = maxScenes * sceneFrames
+export const duration = frames / fps
+
+export function movieRange(scenes: number, scene?: number) {
+  if (scene === undefined) return { start: 0, frames: scenes * sceneFrames }
+  if (!Number.isInteger(scene) || scene < 0 || scene >= scenes)
+    throw new RangeError('Unknown scene')
+  return { start: scene * sceneFrames, frames: sceneFrames }
+}
+
 export const clamp = (value: number) => Math.max(0, Math.min(1, value))
 export const progress = (time: number, start: number, end: number) =>
   clamp((time - start) / (end - start))

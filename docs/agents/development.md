@@ -5,9 +5,13 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
+The dev server and the build use Bun to bundle the [optional GitHub scanner](github.md). Restart the dev server after changing its source.
+
 Use the Node and Bun versions in `.node-version` and `.bun-version`. Bun installs and runs project commands. Node runs Astro. Verify the home page with `curl -fsS http://localhost:4321/`. It should include the title and the example link.
 
 Open [the example](http://localhost:4321/example) to work without a network dependency on GitHub. A public lookup needs access to GitHub. Personal import uses GitHub CLI on the owner's machine. Local analytics stay off.
+
+For live creation, supply `OPENROUTER_API_KEY` only to the server. For example, run `bun --env-file="$HOME/.env.openrouter" run dev` with an existing private file. Restart the development server after changing bindings. Never inspect credential values, copy them into the checkout or prefix the key with `PUBLIC_`. The example and tests require no key. Read [the director contract](director.md).
 
 ## Daily workflow
 
@@ -29,7 +33,7 @@ The container installs Linux dependencies and mounts `src` and `public` read-onl
 
 ## Configuration
 
-No environment file is required. Copy `.env.example` only to customize local defaults. In a worktree, inspect local environment filenames and copy required untracked settings from the source checkout. Keep them ignored. Do not transfer production secrets into local builds.
+No environment file is required for development with the example. Copy `.env.example` only to customize local defaults. In a worktree, inspect local environment filenames and copy required untracked settings from the source checkout. Keep them ignored. Do not transfer production secrets into local builds.
 
 Use `bun outdated` and inspect peer dependencies before upgrading. Pin direct dependencies and commit `bun.lock`. Update CI and Docker when a runtime changes. Regenerate credits with `bun run licenses`. Check `bun pm view @astrojs/check@latest peerDependencies` before moving beyond TypeScript 6. The checker currently accepts 5 and 6.
 

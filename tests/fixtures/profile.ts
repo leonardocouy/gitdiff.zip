@@ -27,11 +27,12 @@ export const ownerFile = fileOf({
 
 export async function enterProfile(page: Page) {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Use my username' }).click()
   await page.getByLabel('GitHub username').fill('octocat')
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
 }
 export async function openReview(page: Page) {
   await page.route('**/api/calendar', (route) => route.fulfill({ json: profile }))
   await enterProfile(page)
-  await page.getByRole('button', { name: 'Make my video' }).click()
+  await page.getByRole('button', { name: 'Unzip my year' }).click()
 }

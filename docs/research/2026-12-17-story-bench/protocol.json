@@ -1,0 +1,322 @@
+{
+  "date": "2026-12-17",
+  "route": "https://openrouter.ai/api/v1/chat/completions",
+  "provider": {
+    "data_collection": "deny",
+    "require_parameters": true,
+    "zdr": true
+  },
+  "max_tokens": 320,
+  "timeoutMs": 18000,
+  "models": {
+    "deepseek/deepseek-v4.1-flash-1214": {
+      "effort": "none",
+      "listedPerMillion": [0.034, 0.46],
+      "maxPrice": [0.16, 0.7]
+    },
+    "anthropic/claude-haiku-5.5": {
+      "effort": "none",
+      "listedPerMillion": [0.1, 0.5],
+      "maxPrice": [0.14, 0.6]
+    },
+    "google/gemini-3.8-flash": {
+      "effort": "low",
+      "listedPerMillion": [0.825, 4.125],
+      "maxPrice": [0.9, 4.6]
+    },
+    "openai/gpt-5.4-mini": {
+      "effort": "none",
+      "listedPerMillion": [0.75, 4.5],
+      "maxPrice": [0.82, 4.7]
+    },
+    "openai/gpt-6-luna": {
+      "effort": "none",
+      "listedPerMillion": [0.1, 0.5],
+      "maxPrice": [0.13, 0.65]
+    },
+    "google/gemini-3.5-flash-lite": {
+      "effort": "minimal",
+      "listedPerMillion": [0.3, 2.5],
+      "maxPrice": [0.4, 2.75]
+    },
+    "deepseek/deepseek-v4-flash": {
+      "effort": "none",
+      "listedPerMillion": [0.09, 0.18],
+      "maxPrice": [0.15, 0.45]
+    },
+    "qwen/qwen4-35b-a3b": {
+      "effort": "none",
+      "listedPerMillion": [0.02, 0.15],
+      "maxPrice": [0.08, 0.35]
+    },
+    "mistralai/mistral-5-nano": {
+      "effort": "low",
+      "listedPerMillion": [0.0525, 0.15],
+      "maxPrice": [0.08, 0.28]
+    }
+  },
+  "trials": [
+    {
+      "group": "director",
+      "system": "Write two beats for my 15-second silent-friendly year-in-code film. Friends who don't code will watch. Pick the most distinctive supplied fact. Its precise label and number appear separately. Return that fact's key as pick. Write an English aside (max 6 words, 32 characters) and a closing echo (max 4 words, 24 characters). Make a tiny setup and payoff. Use one concrete image tied to the fact. Style can inspire the image. Speak as me. A gentle roast is affectionate self-mockery. Warm is understated. No tech jargon, emojis, names, figures, dates, hashtags, generic praise, or facts outside the input. Never infer hours, solved bugs, learning, intent, exhaustion or inactivity. A thin record can be celebrated without assuming a first day. Use sentence case. Only the three JSON fields.",
+      "schema": "director",
+      "cases": [
+        {
+          "id": "rescue",
+          "tone": "gentle roast",
+          "style": "vinyl",
+          "facts": {
+            "regular": "activity most weeks",
+            "repair": "many merged changes whose titles start with fix or hotfix",
+            "thursday": "Thursday was busiest"
+          }
+        },
+        {
+          "id": "quiet",
+          "tone": "warm",
+          "style": "bloom",
+          "facts": {
+            "month": "peak activity around spring",
+            "review": "more reviews of other people's changes than proposals of my own",
+            "streak": "brief run of active days"
+          }
+        },
+        {
+          "id": "detour",
+          "tone": "gentle roast",
+          "style": "arcade",
+          "facts": {
+            "debut": "a language appeared among my projects this year, absent last year",
+            "active": "active several months",
+            "saturday": "some active Saturdays"
+          }
+        },
+        {
+          "id": "start",
+          "tone": "warm",
+          "style": "orbit",
+          "facts": {
+            "start": "one day with visible activity, history incomplete"
+          }
+        },
+        {
+          "id": "return",
+          "tone": "warm",
+          "style": "rally",
+          "facts": {
+            "peak": "busiest month near the end",
+            "return": "activity resumed after a long gap in visible days",
+            "regular": "active in many weeks"
+          }
+        },
+        {
+          "id": "weekend",
+          "tone": "gentle roast",
+          "style": "skyline",
+          "facts": {
+            "long": "a long run of active days",
+            "sunday": "more activity on Sundays than any weekday",
+            "peak": "busiest month in summer"
+          }
+        }
+      ]
+    },
+    {
+      "group": "single",
+      "system": "Write the final card of my year-in-code film. Friends unfamiliar with software will see it. The preceding shot already showed the exact fact. Write only its punchline, in English. Max 5 words and 27 characters including spaces. Use one concrete image suggested by the prop. Short fragments work. Sound like me, never address me. Warm means tender. Roast means playful self-mockery. No new claims, numbers, frequency, dates, names, jargon, labels, generic praise or emoji. Never claim a bug was solved, that I learned a language or that a gap was time off. Do not repeat the stat. Never imply a first day. Think of a movie ending, not a slogan.\nExamples on unrelated topics:\nFinding an old project again + attic = \"Look who kept the keys.\"\nMany drafts + bakery = \"Still a little doughy.\"\nReturn {\"line\":\"...\"}.",
+      "schema": "single",
+      "cases": [
+        {
+          "id": "rescue",
+          "tone": "roast",
+          "style": "vinyl",
+          "beat": "fix_titles",
+          "prop": "a record that skips"
+        },
+        {
+          "id": "quiet",
+          "tone": "warm",
+          "style": "bloom",
+          "beat": "reviewing",
+          "prop": "a borrowed garden"
+        },
+        {
+          "id": "detour",
+          "tone": "roast",
+          "style": "arcade",
+          "beat": "new_file_family",
+          "prop": "a character selection screen"
+        },
+        {
+          "id": "start",
+          "tone": "warm",
+          "style": "orbit",
+          "beat": "one_visible_day",
+          "prop": "a lone star"
+        },
+        {
+          "id": "return",
+          "tone": "warm",
+          "style": "rally",
+          "beat": "resumed_activity",
+          "prop": "a pit stop"
+        },
+        {
+          "id": "weekend",
+          "tone": "roast",
+          "style": "skyline",
+          "beat": "sunday_peak",
+          "prop": "a snooze button"
+        }
+      ]
+    },
+    {
+      "group": "trio",
+      "system": "Write three alternative final lines for my silent 15-second year-in-code film. A friend with no tech background should get the joke. The fact is already on screen. Use it for subtext. Connect the twist with the image. No stat recap.\nwarm = a personal, understated observation.\nwry = a dry joke at my own expense.\nodd = the object gets the last word.\nEach line: English, aim for 3 words. Hard maximum 5 words, 27 characters including spaces. Choose specific nouns and verbs. Three distinct ideas. No counts, dates, titles, names, emoji, addresses to the viewer, jargon, praise, slogans or hashtags. Never invent outcomes, learning, hours, sleep, solved bugs, feelings or reasons for a gap. No first-ever claim. Only return warm, wry and odd.\nExample for an unrelated fact about drafts and baking:\n{\"warm\":\"I kept the recipe.\",\"wry\":\"Needs more butter.\",\"odd\":\"The oven has notes.\"}",
+      "schema": "trio",
+      "cases": [
+        {
+          "id": "rescue",
+          "style": "vinyl",
+          "beat": "titles_marked_fix",
+          "twist": "same_weekday_stands_out",
+          "image": "a scratched record"
+        },
+        {
+          "id": "quiet",
+          "style": "bloom",
+          "beat": "many_reviews_for_others",
+          "twist": "more_reading_than_proposing",
+          "image": "a borrowed garden"
+        },
+        {
+          "id": "detour",
+          "style": "arcade",
+          "beat": "file_type_absent_last_year",
+          "twist": "now_common",
+          "image": "a character selection screen"
+        },
+        {
+          "id": "start",
+          "style": "orbit",
+          "beat": "one_visible_day",
+          "twist": "limited_context",
+          "image": "a lone star"
+        },
+        {
+          "id": "return",
+          "style": "rally",
+          "beat": "activity_resumed",
+          "twist": "late_peak",
+          "image": "a pit stop"
+        },
+        {
+          "id": "weekend",
+          "style": "skyline",
+          "beat": "weekend_peak",
+          "twist": "long_streak",
+          "image": "a lit office window"
+        }
+      ]
+    },
+    {
+      "group": "unseen",
+      "system": "Write three alternative final lines for my silent 15-second year-in-code film. A friend with no tech background should get the joke. The fact is already on screen. Use it for subtext. Connect the twist with the image. No stat recap.\nwarm = a personal, understated observation.\nwry = a dry joke at my own expense.\nodd = the object gets the last word.\nEach line: English, aim for 3 words. Hard maximum 5 words, 27 characters including spaces. Choose specific nouns and verbs. Three distinct ideas. No counts, dates, titles, names, emoji, addresses to the viewer, jargon, praise, slogans or hashtags. Never invent outcomes, learning, hours, sleep, solved bugs, feelings or reasons for a gap. No first-ever claim. Only return warm, wry and odd.\nExample for an unrelated fact about drafts and baking:\n{\"warm\":\"I kept the recipe.\",\"wry\":\"Needs more butter.\",\"odd\":\"The oven has notes.\"}",
+      "schema": "trio",
+      "cases": [
+        {
+          "id": "side",
+          "style": "vinyl",
+          "beat": "rare_file_type_became_common",
+          "twist": "a_side_project_grew",
+          "image": "a B-side on a record"
+        },
+        {
+          "id": "patch",
+          "style": "rally",
+          "beat": "many_titles_marked_fix",
+          "twist": "same_weekday_keeps_returning",
+          "image": "a toolbox with a weekly appointment"
+        },
+        {
+          "id": "collab",
+          "style": "skyline",
+          "beat": "more_reviews_than_proposals",
+          "twist": "many_different_projects",
+          "image": "a borrowed red pen"
+        },
+        {
+          "id": "rare",
+          "style": "bloom",
+          "beat": "one_visible_day",
+          "twist": "limited_context",
+          "image": "a sprout through pavement"
+        },
+        {
+          "id": "play",
+          "style": "arcade",
+          "beat": "most_days_active",
+          "twist": "a_long_run_still_going",
+          "image": "a pause button collecting dust"
+        },
+        {
+          "id": "duet",
+          "style": "orbit",
+          "beat": "file_types_appear_together",
+          "twist": "a_rare_pair",
+          "image": "two planets sharing an orbit"
+        }
+      ]
+    },
+    {
+      "group": "machines",
+      "schema": "trio",
+      "system": "Write three alternative final lines for my silent 15-second year-in-code film. A friend with no tech background should get the joke. The fact is already on screen. Use it for subtext. Connect the twist with the image. No stat recap.\nwarm = a personal, understated observation.\nwry = a dry joke at my own expense.\nodd = the object gets the last word.\nEach line: English, aim for 3 words. Hard maximum 5 words, 27 characters including spaces. Choose specific nouns and verbs. Three distinct ideas. No counts, dates, titles, names, emoji, addresses to the viewer, jargon, praise, slogans or hashtags. Never invent outcomes, learning, hours, sleep, solved bugs, feelings or reasons for a gap. No first-ever claim. Only return warm, wry and odd.\nExample for an unrelated fact about drafts and baking:\n{\"warm\":\"I kept the recipe.\",\"wry\":\"Needs more butter.\",\"odd\":\"The oven has notes.\"}",
+      "cases": [
+        {
+          "id": "blocks",
+          "style": "skyline",
+          "beat": "file_types_appear_together",
+          "twist": "a_rare_pair",
+          "image": "neighbors in matching green windows"
+        },
+        {
+          "id": "switch",
+          "style": "circuit",
+          "beat": "new_visible_file_type",
+          "twist": "a_new_regular",
+          "image": "an empty socket on a chip finally lights up"
+        },
+        {
+          "id": "ping",
+          "style": "radar",
+          "beat": "file_type_became_common",
+          "twist": "quiet_start_then_big_presence",
+          "image": "a faint blip growing on a radar screen"
+        },
+        {
+          "id": "repair",
+          "style": "terminal",
+          "beat": "many_titles_marked_fix",
+          "twist": "same_weekday_keeps_returning",
+          "image": "a keyboard with a worn repair key"
+        },
+        {
+          "id": "joint",
+          "style": "merge",
+          "beat": "more_reviews_than_proposals",
+          "twist": "helping_changes_fit",
+          "image": "plugs and sockets that click together"
+        },
+        {
+          "id": "satellite",
+          "style": "orbit",
+          "beat": "one_visible_day",
+          "twist": "limited_context",
+          "image": "a lone satellite passing overhead"
+        }
+      ]
+    }
+  ],
+  "lineFilter": "def passed(v):return (isinstance(v,str) and 0<len(v.strip())<=27 and len(v.split())<=5 and bool(re.search('[a-zA-Z]',v)) and not re.search(r'\\d|\\b(one|two|three|four|five|six|seven|eight|nine|ten|half|never|always|every|all|first|last|zero|most|everywhere|everybody|once|twice|hour|hours|morning|midnight|night|nights|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?|january|february|march|april|may|june|july|august|september|october|november|december|learned|solved|bugs?|ships?|shipped|slept|sleep|insomnia|dollars?|again)\\b|[<>\\\\/@#\\n\\r]|://|[^\\x20-\\x7e’“”…—–]',v,re.I))"
+}

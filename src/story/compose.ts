@@ -77,7 +77,8 @@ export function compose(input: Day[], today = todayUTC()) {
   const last = days.at(-1)!
   const year = first.date.slice(0, 4)
   const ongoing = last.date === today && summary.currentRun >= 2
-  const focus = summary.active === 1 ? 'first' : summary.longestRun === 1 ? 'busiest' : 'streak'
+  const focus: 'first' | 'busiest' | 'streak' =
+    summary.active === 1 ? 'first' : summary.longestRun === 1 ? 'busiest' : 'streak'
   const start =
     focus !== 'streak'
       ? summary.busiest

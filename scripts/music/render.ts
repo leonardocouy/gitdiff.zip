@@ -1,17 +1,17 @@
 import { execFileSync } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
-import { styles, audioPath } from '../../src/story/styles'
+import { songs, audioPath } from '../../src/story/songs'
 import { duration } from '../../src/story/timeline'
-import { scores } from './scores'
+import { arrange } from './arrange'
 import { Synth } from './synth'
 
 await mkdir('public/music', { recursive: true })
-for (const style of styles) {
+for (const style of songs) {
   const synth = new Synth(style.bpm)
-  scores[style.id](synth)
+  arrange(synth, style.id)
   const withEffects = style.id === 'skyline'
   const mix = withEffects
-    ? '[1:a]volume=0.42[fx];[0:a][fx]amix=inputs=2:duration=first:normalize=0,'
+    ? '[1:a]atempo=1.041667,volume=0.39,adelay=43200:all=1[fx];[0:a][fx]amix=inputs=2:duration=first:normalize=0,'
     : '[0:a]'
   const master =
     'loudnorm=I=-14.5:TP=-1.7:LRA=8,aresample=48000,apad=whole_dur=' +
@@ -51,5 +51,5 @@ for (const style of styles) {
     ],
     { input: new Uint8Array(synth.mix().buffer) },
   )
-  console.log(style.name, style.track)
+  console.log(style.id, style.track)
 }

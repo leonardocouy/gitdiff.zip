@@ -1,5 +1,6 @@
+import { test } from '../fixtures/director'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { enterProfile, openReview, profile, ownerFile } from '../fixtures/profile'
 
 async function accessible(page: Page) {
@@ -21,14 +22,17 @@ for (const width of [320, 390, 768, 820, 1024, 1440]) {
     await enterProfile(page)
     await page.evaluate(() => document.fonts.ready)
     await fits(page)
-    await page.getByRole('button', { name: 'Import my calendar' }).click()
-    await page.getByText('How to export your calendar').click()
+    await page.getByRole('button', { name: 'GitHub CLI', exact: true }).click()
+    await page.locator('#focus summary').click()
+    await fits(page)
+    await page.locator('#focus summary').click()
+    await page.getByText('Save a file or run a full scan').click()
     await fits(page)
     await page.getByLabel('Calendar file').setInputFiles(ownerFile)
-    await page.getByRole('button', { name: 'Make my video' }).click()
+    await page.getByRole('button', { name: 'Unzip my year' }).click()
     await expect(page.getByRole('slider')).toBeVisible()
     await fits(page)
-    await expect(page.getByRole('button', { name: 'Save MP4' })).toBeInViewport({ ratio: 0.9 })
+    await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeInViewport({ ratio: 0.9 })
   })
 }
 test('keyboard and screen reader flow through errors, local import and review', async ({
@@ -46,15 +50,19 @@ test('keyboard and screen reader flow through errors, local import and review', 
   await page.getByLabel('GitHub username').press('Enter')
   await expect(page.getByRole('alert')).toContainText('find')
   await accessible(page)
-  await page.getByRole('button', { name: 'Import my calendar' }).press('Enter')
-  await expect(page.getByLabel('Calendar file')).toBeFocused()
-  await page.getByText('How to export your calendar').click()
+  await page.getByRole('button', { name: 'GitHub CLI', exact: true }).press('Enter')
+  await expect(page.getByRole('button', { name: 'Choose file' })).toBeVisible()
+  await page.locator('#focus summary').press('Enter')
+  await page.getByRole('checkbox', { name: 'Fixes' }).press('Space')
+  await accessible(page)
+  await page.getByRole('checkbox', { name: 'Fixes' }).press('Space')
+  await page.getByText('Save a file or run a full scan').click()
   await accessible(page)
   await page.getByRole('button', { name: 'Use my username' }).click()
   await expect(page.getByLabel('GitHub username')).toBeFocused()
   await page.route('**/api/calendar', (route) => route.fulfill({ json: profile }))
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('button', { name: 'Save MP4' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeVisible()
   await accessible(page)
 })
 test('a doubled text size keeps controls readable', async ({ page }) => {
@@ -64,5 +72,21 @@ test('a doubled text size keeps controls readable', async ({ page }) => {
   await expect(page.getByText('Video transcript')).toBeVisible()
   await fits(page)
   await page.getByRole('button', { name: 'Change year' }).click()
+  await page.getByRole('button', { name: 'GitHub CLI', exact: true }).click()
+  await page.locator('#focus summary').click()
   await fits(page)
+})
+
+test('the desktop player stays visible while reading the expanded transcript and evidence', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/example')
+  const movie = page.getByRole('group', { name: 'Story player' })
+  await expect(page.locator('#transcript')).toBeVisible()
+  await expect(movie).toBeInViewport({ ratio: 0.95 })
+  await page.getByText('Check the numbers').click()
+  await page.keyboard.press('End')
+  await expect(movie).toBeInViewport({ ratio: 0.95 })
 })
