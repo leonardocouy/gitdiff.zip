@@ -5,12 +5,12 @@ Run `bun test tests/unit/{github,command,focus,import,evidence,collector,work,we
 ## Input methods
 
 - **GitHub CLI** is the first tab. `src/calendar/command.ts` builds a single read-only `gh api graphql` command for the selected UTC year. The [built-in jq filter](https://cli.github.com/manual/gh_api) returns compact JSON. No external jq, remote installer or browser token is required.
-- Paste the result or choose the same JSON file. `src/calendar/import.ts` validates both through the same path. The Bash and Zsh file command sets a private umask, waits for success and refuses to replace an existing file.
+- Paste command output or choose the same JSON file. `src/calendar/import.ts` validates both through the same path. The Bash and Zsh file command sets a private umask, waits for success and refuses to replace an existing file.
 - **Username** sends a same-origin request to `/api/calendar`. The Worker applies a rate limit. `src/server/github.ts` reads the signed-out calendar. Match date cells to tooltip IDs, sort dates and compare their sum with the heading. Honor Retry-After on a 429. Validate the previous calendar separately. Keep only its matching totals. If that lookup fails, use the selected year alone.
 
 Validate the year, every date, activity level, total and optional evidence before composing the film. Offer to switch to the imported year when the calendar starts on January 1 of another supported year. Recheck the same file locally. Wait for explicit submission before contacting the director. A partial year ends today in UTC. A closed year ends December 31. Public and owner views can differ. A rolling profile year can also differ from a calendar year.
 
-## Story focus
+## Choose topics
 
 `src/calendar/focus.ts` defines the checkbox order. All six topics start checked. Hide the comparison for 2008. Regenerate both commands whenever the selection or year changes. Clear both commands when no topics remain.
 
@@ -41,7 +41,7 @@ The command checks up to 100 merged results, newest by creation date first. It c
 
 ## Detailed local collector
 
-The optional [standalone download](http://localhost:4321/gitdiff.mjs) needs Bun and an authenticated GitHub CLI. Visitors can inspect it before running `bun gitdiff.mjs 2025`. The file needs no repository or package install. This export covers all topics. Show **Save a file or run a full scan** only with the full selection. Users can narrow the result locally.
+The optional [standalone download](http://localhost:4321/gitdiff.mjs) needs Bun and an authenticated GitHub CLI. Visitors can inspect it before running `bun gitdiff.mjs 2025`. The file needs no repository or package install. This export covers all topics. Show **File and scan options** only with the full selection. Users can narrow the result locally.
 
 The Vite plugin in `astro.config.ts` bundles `scripts/gh/main.ts` as readable code. The static route `src/pages/gitdiff.mjs.ts` serves the result. No server executes the collector. After changing the collector, rebuild and compare the published file with `bun build scripts/gh/main.ts --target=bun`. Use a private directory for real scans.
 

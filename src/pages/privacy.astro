@@ -5,86 +5,82 @@ import { repository, site } from '../config/site'
 
 <Guide
   title="Privacy"
-  description="See which numbers go to OpenRouter, what stays in your browser, when GitHub and PostHog receive requests and how to clear your result."
+  description="See what stays on your device, which counts go to OpenRouter, and when gitdiff.zip contacts GitHub or PostHog."
 >
   <p class="lead">
-    {site.name} creates the video in your browser. Your imported calendar, clips and images stay on
-    your device unless you choose to share them.
+    {site.name} creates your video in your browser. Your JSON, video and images stay on your device
+    unless you share them. AI receives counts that can include private activity.
   </p>
-  <h2>How the AI director works</h2>
+  <h2 id="ai">What does OpenRouter see?</h2>
   <p>
-    When you choose <strong>Unzip my year</strong>, the browser sends summary counts and topic codes
-    to our Cloudflare Worker. The Worker sends them to OpenRouter and the model provider. This
-    applies to both input methods. Counts can include private activity.
-  </p>
-  <p>
-    These numbers include active days, days covered, contributions and totals for eligible
-    highlights. For example, the model might see 22 of 52 weekends or 48 changes compared with 4. We
-    can include the sample size and count of contributions with restricted details. A distinctive
-    combination of counts may be recognizable.
+    When you select <strong>Create my video</strong>, our Cloudflare Worker sends counts and topic
+    codes to OpenRouter and the AI provider. This applies to both input methods.
   </p>
   <p>
-    The model receives no username, repository or language names, calendar dates, change titles,
-    file paths, raw JSON or video. It chooses highlights, tone and music from fixed options. It
-    writes a short nickname for your year card. We request{' '}
-    <a href="https://openrouter.ai/docs/guides/features/zdr">zero data retention</a>
-    for inference. We do not store the prompt or reply.{' '}
-    <a href={repository.director}>Read the AI prompt on GitHub</a>.
+    The model sees totals, active days, days covered and possible highlights, such as activity on 22
+    of 52 weekends. It can also see sample sizes and counts of contributions with hidden details. A
+    unique combination of numbers could identify you.
   </p>
   <p>
-    Changing checkboxes, watching the example, switching scenes and saving files make no AI request.
-    A new submission, including a retry or a new cut with different topics, sends a new summary.
-  </p>
-  <h2>Public lookups</h2>
-  <p>
-    When you submit a username and year, our Cloudflare Worker requests the public calendar from
-    GitHub. It returns the selected dates, activity levels and counts. It also requests the previous
-    year and returns totals for the same period when available. A public calendar can include
-    private contribution counts if the owner enabled them.
+    We exclude your username, repository and language names, dates, pull request titles, file paths,
+    raw JSON and video. AI picks highlights, tone and music from a list and names your year card.{' '}
+    <a href={repository.director}>Read the AI prompt</a>.
   </p>
   <p>
-    The app has no database, account system or public results page. It does not log handles or save
-    calendars. Cloudflare processes web requests and uses your IP address to limit repeated
-    requests.
+    We request <a href="https://openrouter.ai/docs/guides/features/zdr">zero data retention</a> and
+    don’t store prompts or replies. Each retry or new video sends another summary. No AI request
+    runs when you change topics, watch the example, play scenes or download files.
   </p>
-  <h2>Imported calendars</h2>
+  <h2>What if I use a username?</h2>
   <p>
-    The export command talks to GitHub through your own GitHub CLI. You never enter a GitHub token
-    here. With <strong>Story focus</strong>, all topics start selected. Each command requests the
-    current calendar and the data for your selection. Only Fixes requests PR titles. Only Year over
-    year requests the previous period. The optional full scan covers every topic. It reads review
-    times and changed paths on your device. Both methods discard titles, file paths and account
-    names. Language names stay in the import when you include them.
+    Our Worker sends the username and year to GitHub to get the public calendar. It also requests
+    the previous year to compare matching dates when available. Public calendars can include private
+    contribution counts if the owner allows it.
   </p>
   <p>
-    Your terminal history, clipboard or saved file may keep a copy. The app reads pasted data and
-    files locally. It skips analytics for imported videos.
+    We don’t log usernames, save calendars or publish results. There’s no database or account to
+    create. Cloudflare processes web requests and uses your IP address to limit repeated requests.
   </p>
-  <h2>Anonymous analytics</h2>
+  <h2 id="imports">What’s in my JSON file?</h2>
   <p>
-    We use <a href="https://posthog.com/privacy">PostHog</a> to see when people open the example
-    from the creator, request a public recap, encounter a problem, export, download or share. The
-    app sends the action name, its time and a random ID that lasts for this page load. The Worker
-    labels the environment.
-  </p>
-  <p>
-    We do not send usernames, URLs, dates from your calendar, totals, files or error messages to
-    PostHog. We use no analytics cookies, visitor profiles or session recordings. We skip events
-    when your browser sends Do Not Track or Global Privacy Control.
-  </p>
-  <h2>Clearing your result</h2>
-  <p>
-    <strong>Change focus</strong> closes the video and keeps the import in this tab for another cut.
-    <strong>Change year</strong> discards the import, preview and download links. Reload or close
-    this tab to clear the form and page memory. Delete downloaded files and calendar exports from
-    your device separately.
+    GitHub CLI uses your existing sign-in. You never give {site.name} a GitHub token. The short
+    command includes all topics by default. Uncheck <strong>Fixes</strong> to skip pull request
+    titles. Uncheck <strong>Year over year</strong> to skip the previous year.
   </p>
   <p>
-    Sharing opens your device’s share menu. You choose the destination. Its own privacy policy
-    applies.
+    The full scan covers all topics. It uses your GitHub username to find your reviews and checks
+    review dates and file paths locally. Neither command includes your username, titles or paths in
+    the JSON. The file can include language names, dates and counts.
   </p>
   <p>
-    <a href="/how-it-works">How the video works</a> ·{' '}
-    <a href="/licenses.txt">Software, fonts and audio credits</a>
+    Your clipboard or terminal may keep a copy. The app reads JSON locally and skips analytics for
+    imported videos.
+  </p>
+  <h2>What does PostHog collect?</h2>
+  <p>
+    We use <a href="https://posthog.com/privacy">PostHog</a> to count visits to the example from the
+    creator. For public recaps, we also count requests, errors, exports, downloads and shares.
+  </p>
+  <p>
+    We send the action, its time and a random ID that changes on every page load. Our Worker adds
+    the deployment environment. We don’t send usernames, URLs, calendar dates, totals, files or
+    error messages to PostHog.
+  </p>
+  <p>
+    We use no analytics cookies, visitor profiles or session recordings. We skip analytics when your
+    browser sends Do Not Track or Global Privacy Control.
+  </p>
+  <h2>How do I clear my data?</h2>
+  <p>
+    <strong>Change topics</strong> closes the video but keeps your import in this tab.{' '}
+    <strong>Change year</strong> clears the import, preview and download links. Reload or close the
+    tab to clear the form and its data. Delete saved files separately.
+  </p>
+  <p>
+    Sharing opens your device’s share menu. You choose where to send the file. The destination’s
+    privacy policy applies.
+  </p>
+  <p>
+    <a href="/how-it-works">How it works</a> · <a href="/licenses.txt">Credits and licenses</a>
   </p>
 </Guide>

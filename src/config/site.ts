@@ -2,7 +2,7 @@ export const site = {
   name: 'gitdiff.zip',
   title: 'Your year in code · GitHub recap',
   description:
-    'Turn your GitHub activity into a video with music. Choose the topics and save an MP4, a scene or share cards. Free and open source.',
+    'Turn your GitHub activity into a video with music. Download the full MP4, a scene or 9 images to share. Free and open source.',
   locale: 'en',
 }
 

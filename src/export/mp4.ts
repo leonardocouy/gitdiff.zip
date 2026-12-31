@@ -28,10 +28,7 @@ export async function exportMovie(
     typeof VideoEncoder === 'undefined' ||
     !(await canEncodeVideo('avc', { width, height, frameRate: fps, quality }))
   ) {
-    throw new DOMException(
-      'This browser can preview the video but cannot save H.264. Try a current version of Chrome or Safari.',
-      'NotSupportedError',
-    )
+    throw new DOMException('H.264 encoding is unavailable.', 'NotSupportedError')
   }
   signal.throwIfAborted()
   const input = new Input({

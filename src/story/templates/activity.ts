@@ -39,7 +39,7 @@ function icon(c: Pen, kind: string) {
     disc(c, 0, 0, 11, bright)
     return
   }
-  if (kind === 'PRs merged') {
+  if (kind === 'Changes merged') {
     line(c, mint, 8, -24, -33, -24, 33)
     c.beginPath()
     c.moveTo(-24, -29)
@@ -88,7 +88,11 @@ export function changes(c: Pen, rows: Metric[], year: string) {
         c.translate(177, 0)
         icon(c, row.label)
         c.restore()
-        label(c, row.label, 272, 17, 55, 667, ink, 'left', paired ? 260 : 435)
+        const lines = paired ? row.label.split(' ') : [row.label]
+        for (const [index, text] of lines.entries()) {
+          const offset = (index - (lines.length - 1) / 2) * 56
+          label(c, text, 272, 17 + offset, 55, 667, ink, 'left', paired ? 260 : 435)
+        }
         if (row.before !== undefined)
           label(c, format(row.before), 637, 20, 60, 616, '#b1cbb9', 'center', 176)
         box(c, 847, 0, 204, 148, 23, '#163e23')

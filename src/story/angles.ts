@@ -86,7 +86,10 @@ export function favorites(story: Story, facts: Facts, { active, both }: Pairs): 
     {
       kind: 'month',
       stats: { count, of: dates.length },
-      slide: [month, countLabel(count, 'day') + ' of code', 'in one month.'],
+      slide:
+        dates.length === 1
+          ? [month, '1 active day.']
+          : [month, 'I was active on', count + ' of ' + dates.length + ' days.'],
       evidence: month + ' had ' + countLabel(count, 'active day') + '. No other month had more.',
     },
   ]
@@ -95,8 +98,8 @@ export function favorites(story: Story, facts: Facts, { active, both }: Pairs): 
     options.push({
       kind: 'weekendActivity',
       stats: { count: touched, of: active.length },
-      slide: ['That includes', touched + ' of ' + active.length, 'weekends.'],
-      evidence: `I worked on at least one day of ${touched} of ${active.length} complete weekends.`,
+      slide: ['I was active on', touched + ' of ' + active.length, 'weekends.'],
+      evidence: `I contributed on ${touched} of ${active.length} complete weekends, on Saturday, Sunday or both.`,
       weekends: active,
     })
   }
@@ -107,13 +110,13 @@ export function favorites(story: Story, facts: Facts, { active, both }: Pairs): 
     options.push({
       kind: 'projects',
       stats: { count: projects, of: changes },
-      slide: [projects, 'projects with', 'my code in them.'],
+      slide: [projects, 'projects with', 'my contributions.'],
       evidence:
         format(changes) +
         (current?.searchComplete ? ' merged changes' : ' visible commits') +
         ' across ' +
         format(projects) +
-        ' distinct repositories. A project here means one repository.',
+        ' projects. Each repository counts once.',
     })
   const files = current?.filesComplete
   const ranks: Rank[] = []
@@ -140,13 +143,13 @@ export function favorites(story: Story, facts: Facts, { active, both }: Pairs): 
       kind: 'languages',
       stats: { count: top.count, of },
       slide: [
-        shown.length === 1 ? 'My #1' : 'My top ' + shown.length,
+        shown.length === 1 ? 'My top' : 'My top ' + shown.length,
         (files ? '' : 'project ') + (shown.length === 1 ? 'language across' : 'languages across'),
         countLabel(of, files ? 'code change' : 'visible commit') + '.',
       ],
       evidence: files
-        ? 'Each merged change counts once per supported language with added or modified files. A change can count for several languages.'
-        : 'GitHub groups visible commits by the current main language of each project. We rank named languages only. A project can use several languages.',
+        ? 'Each merged change counts once for every supported language it adds or modifies.'
+        : 'We group visible commits by each project’s current primary language. We skip projects without a named language.',
       ranks: shown,
     })
   }
@@ -160,8 +163,8 @@ function weekendAngle({ active, both }: Pairs): Angle | null {
     kind: 'weekend',
     stats: { count: both, of: active.length },
     hook: ['Free this', 'weekend?'],
-    reveal: [both + ' of ' + active.length, 'weekends with code', 'on both days.'],
-    evidence: `On ${both} of ${active.length} complete weekends I contributed on both Saturday and Sunday.`,
+    reveal: [both + ' of ' + active.length, 'weekends with activity', 'on both days.'],
+    evidence: `Across ${active.length} complete weekends, I contributed on both days ${both} times.`,
     marks: { before: touched, after: both },
   }
 }
@@ -187,19 +190,14 @@ function repairs(
     hook: ['Who’s on', 'bug patrol?'],
     reveal: [
       'Bug patrol.',
-      format(count) +
-        ' of ' +
-        format(of) +
-        (sampled
-          ? of === 1
-            ? ' sampled PR'
-            : ' sampled PRs'
-          : of === 1
-            ? ' merged PR'
-            : ' merged PRs'),
+      of === 1
+        ? sampled
+          ? 'The sampled change'
+          : 'My merged change'
+        : format(count) + ' of ' + countLabel(of, sampled ? 'sampled change' : 'merged change'),
       count === 1 ? 'was marked as a fix.' : 'were marked as fixes.',
     ],
-    evidence: `Of ${format(of)} merged changes checked, ${format(fix)} had a fix marker and ${format(hotfix)} had a hotfix marker.${day ? ' ' + format(peak) + ' landed on ' + day + 's (UTC).' : ''} A title cannot show who caused a bug or how many bugs a change solved.`,
+    evidence: `We checked ${countLabel(of, 'title')}. ${format(fix)} had a fix marker and ${format(hotfix)} had a hotfix marker.${day ? ' ' + format(peak) + ' landed on ' + day + 's (UTC).' : ''} Titles can’t tell us who caused a bug or how many bugs a change fixed.`,
     marks: { before: count, after: peak, bins, fixes: { fix, hotfix, peak: peakLine } },
   }
 }
@@ -240,7 +238,7 @@ function compare(
     result.push({
       kind: start ? 'breakout' : 'guest',
       stats: { count, of, before: start, priorOf },
-      hook: start ? ['Just a little', 'side quest?'] : ['A new player', 'joined my code.'],
+      hook: start ? ['Which language', 'took off?'] : ['What joined', 'my toolkit?'],
       reveal:
         start && count % start === 0
           ? [
@@ -256,14 +254,14 @@ function compare(
                 '.',
             ]
           : [
-              files ? name + ' files' : name + ' projects',
+              files ? name + ' files.' : name + ' projects.',
               format(count) + (files ? ' changes in ' : ' visible commits in ') + year + '.',
               'Up from ' + format(start) + ' in ' + (Number(year) - 1) + '.',
             ],
       evidence:
-        `Comparing the same period last year, ${unit} went from ${format(start)} of ${format(priorOf)} to ${format(count)} of ${format(of)} ${label}.` +
+        `${unit} accounted for ${format(start)} of ${format(priorOf)} ${label} in ${Number(year) - 1} and ${format(count)} of ${format(of)} in ${year}.` +
         (files ? '' : ' Each project uses its current primary language.') +
-        (start ? '' : ' Earlier work may exist.'),
+        (start ? '' : ' I may have used this language in earlier years.'),
       marks: { before: start, after: count, first: family, second: family },
     })
   }
@@ -279,16 +277,16 @@ export function surprises(story: Story, facts: Facts, pairs: Pairs): Angle[] {
     result.push({
       kind: 'streak',
       stats: { count: run.length, of: story.days.length },
-      hook: ['How long', 'could I keep going?'],
-      reveal: [run.length, 'days in a row.', runRange + '.'],
-      evidence: (ongoing ? 'Current streak' : 'Longest streak') + ' from ' + runRange + ' (UTC).',
+      hook: ongoing ? ['How long is', 'my current streak?'] : ['How long did', 'my streak last?'],
+      reveal: [run.length, ongoing ? 'days in a row so far.' : 'days in a row.', runRange + '.'],
+      evidence: (ongoing ? 'Current streak' : 'Longest streak') + ' · ' + runRange + ' (UTC).',
       marks: { before: 0, after: run.length },
     })
   } else {
     result.push({
       kind: focus,
       stats: { count: day.count, of: summary.total },
-      hook: focus === 'first' ? ['It started', 'with one day.'] : ['My biggest', 'day of code?'],
+      hook: focus === 'first' ? ['Where did', 'I start?'] : ['My busiest', 'day on GitHub?'],
       reveal: [runRange, countLabel(day.count, 'contribution'), 'in one day.'],
       evidence:
         runRange + ' had ' + countLabel(day.count, 'contribution') + '. No other day had more.',
@@ -324,7 +322,7 @@ export function surprises(story: Story, facts: Facts, pairs: Pairs): Angle[] {
         result.push({
           kind: 'duet',
           stats: { count: hits, of: merged },
-          hook: ['My code', 'had a duet.'],
+          hook: ['Which languages', 'paired up?'],
           reveal: [hits, 'changes touched both', names[a] + ' and ' + names[b] + '.'],
           evidence: `${format(hits)} of ${format(merged)} merged changes included both ${names[a]} and ${names[b]} files.`,
           marks: { before: files[a]!, after: hits, first: a, second: b },
@@ -366,31 +364,35 @@ export function surprises(story: Story, facts: Facts, pairs: Pairs): Angle[] {
         ? prior?.work?.reviews
         : prior?.work?.reviewed
     const verified = work && submitted !== undefined
+    const byProposal = !verified && Boolean(work || checked)
     result.push({
       kind: 'review',
       stats: { count: reviews, ...(verified && last !== undefined ? { before: last } : {}) },
-      hook: ['My second job?', 'Reading code.'],
+      hook: byProposal
+        ? ['How many changes', 'did I review?']
+        : ['How often did', 'I review code?'],
       reveal: verified
         ? [
             reviews,
-            reviews === 1 ? 'code review.' : 'code reviews.',
-            'Across ' + countLabel(work.reviewed, 'pull request') + '.',
+            (reviews === 1 ? 'code review' : 'code reviews') +
+              (work.reviewed === 1 ? ' on' : ' across'),
+            countLabel(work.reviewed, 'proposed change') + '.',
           ]
-        : work || checked
+        : byProposal
           ? [
               reviews,
-              reviews === 1 ? 'pull request opened' : 'pull requests opened',
+              reviews === 1 ? 'change proposed' : 'changes proposed',
               'in ' + story.year + ' that I reviewed.',
             ]
           : [
               reviews,
               reviews === 1 ? 'visible code review.' : 'visible code reviews.',
-              'I checked changes, too.',
+              'I read the code, too.',
             ],
       evidence: verified
-        ? 'We counted submitted reviews on other people’s pull requests by review date. Multiple reviews on one change count separately. Pending reviews do not count.'
-        : work || checked
-          ? 'GitHub matched pull requests opened in this period by other authors that I reviewed. A review may have happened later. Each pull request counts once.'
+        ? 'Each review counts on the day I submitted it. We skip pending reviews and reviews of my own changes.'
+        : byProposal
+          ? 'We count each change I reviewed once, on the date someone else proposed it. A review may have happened later.'
           : 'GitHub’s calendar reports visible review contributions. A review can include several comments.',
       marks: {
         before: extras?.commits ?? 0,
@@ -398,7 +400,9 @@ export function surprises(story: Story, facts: Facts, pairs: Pairs): Angle[] {
         ...((work || checked) && last !== undefined
           ? {
               previousReviews:
-                countLabel(last, verified ? 'review' : 'PR') + ' in ' + (Number(story.year) - 1),
+                (verified ? countLabel(last, 'review') : countLabel(last, 'change') + ' proposed') +
+                ' in ' +
+                (Number(story.year) - 1),
             }
           : {}),
       },

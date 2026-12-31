@@ -36,7 +36,7 @@ test('a temporary music failure can resume the chosen scene without a reload', a
   await page.getByRole('button', { name: 'Next scene', exact: true }).click()
   const play = page.getByRole('button', { name: 'Play', exact: true })
   await play.click()
-  await expect(page.getByRole('status')).toContainText('Could not play')
+  await expect(page.getByRole('status')).toContainText('The video didn’t play')
   await play.click()
   await expect
     .poll(() => page.locator('audio').evaluate((el: HTMLAudioElement) => el.currentTime))

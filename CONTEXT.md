@@ -10,11 +10,11 @@
 | Complete weekend | Saturday and the following Sunday both fall within the calendar. Activity on either day and activity on both days are different measures.             |
 | Commit           | A saved change. The short CLI result groups visible commits by the current main language of each repository.                                          |
 | Merged change    | One verified merged pull request. The detailed collector counts each affected language once per change.                                               |
-| Review           | In a detailed export, one review submitted on someone else’s pull request within the period. A pull request can have several reviews.                 |
+| Review           | In a full scan, one review submitted on someone else’s pull request within the period. A pull request can have several reviews.                       |
 | Reviewed PR      | The short command counts distinct pull requests opened in the period that the viewer reviewed. The review can occur later.                            |
 | Comparison       | Both periods start on January 1. Match the end month and day. Compare February 29 with February 28.                                                   |
 | Marked fix       | A merged change with a `fix:` or `hotfix:` marker in the title. Count it once. The marker cannot establish who introduced a bug.                      |
-| Story focus      | A selection of topics that controls the CLI query and the eligible highlights. All available topics start selected.                                   |
+| Choose topics    | A selection of topics that controls the CLI query and the eligible highlights. All available topics start selected.                                   |
 | Scope            | Validated topic groups in a limited import. The current calendar is always present.                                                                   |
 | Brief            | Approved topic codes and numeric summaries. It contains no names, dated activity or file content.                                                     |
 | Decision         | One favorite, surprise, score and tone from eligible options, plus a short original nickname.                                                         |

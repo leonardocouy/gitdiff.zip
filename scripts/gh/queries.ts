@@ -35,7 +35,7 @@ export async function gh(args: string[], payload?: string) {
   try {
     return JSON.parse(body) as unknown
   } catch {
-    throw new Error('GitHub returned invalid JSON.')
+    throw new Error('We couldn’t read GitHub’s response. Run the command again.')
   }
 }
 
@@ -45,7 +45,7 @@ export async function request(query: string, variables: Record<string, string | 
     JSON.stringify({ query, variables }),
   )
   if (!isRecord(result) || 'errors' in result || !isRecord(result.data))
-    throw new Error('GitHub returned incomplete results.')
+    throw new Error('GitHub returned partial results. Run the command again later.')
   return result.data
 }
 export function searchReader(
@@ -62,7 +62,7 @@ export function searchReader(
         !Number.isSafeInteger(result.issueCount) ||
         result.issueCount < 0
       )
-        throw new Error('GitHub returned an invalid search count.')
+        throw new Error('GitHub didn’t return a usable search count. Try again later.')
       return result.issueCount
     },
     page(range, after) {

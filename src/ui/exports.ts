@@ -37,7 +37,7 @@ export function downloads(
         status.textContent = ''
       } catch {
         if (!lifetime.aborted)
-          status.textContent = 'Could not create the ZIP. Reopen Share cards to retry.'
+          status.textContent = 'We couldn’t create the ZIP. Reopen Share cards to try again.'
       } finally {
         preparing = false
       }
@@ -77,14 +77,15 @@ export function downloads(
           measure('share_completed')
         } catch (error) {
           if (!lifetime.aborted && !(error instanceof DOMException && error.name === 'AbortError'))
-            result.textContent = 'Sharing failed. You can still download the file.'
+            result.textContent =
+              'We couldn’t share the file. Download it and share it from your device.'
         }
       },
       { signal: lifetime },
     )
     function update() {
       if (clip) {
-        save.querySelector('span')!.textContent = 'Save scene ' + (current + 1)
+        save.querySelector('span')!.textContent = 'Export scene ' + (current + 1)
         link.querySelector('span')!.textContent = 'Download scene ' + (current + 1)
         share.setAttribute('aria-label', 'Share scene ' + (current + 1))
       }
@@ -156,8 +157,8 @@ export function downloads(
         const unsupported = error instanceof DOMException && error.name === 'NotSupportedError'
         measure(unsupported ? 'export_unsupported' : 'export_failed')
         result.textContent = unsupported
-          ? error.message
-          : 'Could not save the video. Try again or reload the page.'
+          ? 'This browser can’t export MP4s. Try the latest Chrome or Safari, or save a PNG.'
+          : 'We couldn’t export the video. Try again or save a scene as a PNG.'
       }
     } finally {
       if (!lifetime.aborted) {
@@ -177,8 +178,7 @@ export function downloads(
       link.download = name + '.png'
       link.click()
     } catch {
-      if (!lifetime.aborted)
-        result.textContent = 'Could not save this image. Reload the page and try again.'
+      if (!lifetime.aborted) result.textContent = 'We couldn’t save the image. Try again.'
     }
   }
   image.addEventListener('click', () => saveImage(snapshot(current), filename(current)), {
@@ -222,7 +222,7 @@ export function downloads(
   return (index: number) => {
     current = index
     image.disabled = false
-    image.querySelector('span')!.textContent = 'Scene ' + (index + 1) + ' PNG'
+    image.querySelector('span')!.textContent = 'Save scene ' + (index + 1) + ' as PNG'
     clip.update()
     result.textContent = ''
   }

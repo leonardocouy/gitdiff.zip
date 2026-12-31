@@ -90,16 +90,10 @@ function chart(story: Story, period: 'month' | 'weekday'): Scene | undefined {
     slide: [
       noun,
       countLabel(top, 'contribution') + '.',
-      monthly ? 'My biggest month.' : 'My busiest weekday.',
+      monthly ? 'My busiest month.' : 'My busiest weekday.',
     ],
     art: { kind: 'chart', values, peak, period },
-    evidence:
-      noun +
-      ' accounted for ' +
-      format(top) +
-      ' of my contributions, more than any other ' +
-      period +
-      '.',
+    evidence: noun + ' had ' + format(top) + ' contributions, more than any other ' + period + '.',
   }
 }
 
@@ -117,8 +111,7 @@ function milestone(story: Story): Scene | undefined {
       label: 'Milestone',
       slide: [target, 'contributions', 'by ' + shortDate(day.date) + '.'],
       art: { kind: 'milestone', target, day },
-      evidence:
-        'The running total first reached ' + format(target) + ' on ' + shortDate(day.date) + '.',
+      evidence: 'I reached ' + format(target) + ' on ' + shortDate(day.date) + '.',
     }
   }
 }
@@ -145,7 +138,7 @@ export function comparisonAngle(story: Story, { prior }: Facts): Angle | undefin
           ]
   return {
     kind: 'comparison',
-    hook: ['How did I do', 'against last year?'],
+    hook: ['How did this year', 'compare?'],
     reveal: slide,
     stats: { count: total, before: prior.total },
     marks: { before: prior.total, after: total },
@@ -154,7 +147,7 @@ export function comparisonAngle(story: Story, { prior }: Facts): Angle | undefin
       { label: 'Contributions', before: prior.total, count: total },
       { label: 'Active days', before: prior.active, count: active },
     ],
-    evidence: `We compared ${prior.start} through ${prior.end} with ${story.days[0]!.date} through ${story.days.at(-1)!.date}. Totals reflect activity visible to GitHub. Ratios use at most one decimal place.`,
+    evidence: `We compared ${prior.start} through ${prior.end} with ${story.days[0]!.date} through ${story.days.at(-1)!.date}. We round ratios to 1 decimal place.`,
   }
 }
 
@@ -171,9 +164,9 @@ export function pullAngle(
   const last = insights?.previous?.searchComplete ? insights.previous : undefined
   const lastMerged = pulls?.previous?.merged ?? last?.merged ?? activity?.previous?.merged
   const before = pulls?.previous ?? (lastMerged !== undefined && work ? prior?.work : undefined)
-  const rows: Metric[] = [{ label: 'PRs opened', count: opened, before: before?.opened }]
+  const rows: Metric[] = [{ label: 'Changes proposed', count: opened, before: before?.opened }]
   if (merged !== undefined)
-    rows.push({ label: 'PRs merged', count: merged, before: before ? lastMerged : undefined })
+    rows.push({ label: 'Changes merged', count: merged, before: before ? lastMerged : undefined })
   rows.push({ label: 'Issues opened', count: issues, before: before?.issues })
   const count = merged || opened || issues
   const lastCount = merged ? lastMerged : opened ? before?.opened : before?.issues
@@ -181,7 +174,7 @@ export function pullAngle(
     kind: 'pulls',
     year,
     rows,
-    hook: ['What did I', 'put in motion?'],
+    hook: ['What did I', 'set in motion?'],
     stats: {
       count,
       opened,
@@ -193,21 +186,17 @@ export function pullAngle(
     reveal: current?.projects
       ? [
           current.projects,
-          current.projects === 1 ? 'project with my code.' : 'projects with my code.',
-          'A PR proposes a change.',
+          current.projects === 1 ? 'project accepted' : 'projects accepted',
+          'my changes.',
         ]
-      : [
-          'My paper trail.',
-          'Pull requests and issues',
-          work || pulls ? 'in GitHub search.' : 'on my visible calendar.',
-        ],
+      : ['Changes and issues.', work || pulls ? 'From GitHub search.' : 'From my GitHub calendar.'],
     evidence:
       (current
-        ? 'We verified authors and dates. The project count covers repositories where my code merged. '
+        ? 'We checked who proposed each change and when it merged. '
         : work || pulls
-          ? 'The short command reports GitHub search matches, without checking every author. '
+          ? 'The short command uses GitHub search without checking each author. '
           : 'These counts cover visible contributions. ') +
-      'A PR is a proposed change. We count openings and merges by separate dates. A PR can merge in a later year.',
+      'A pull request proposes a change. We count proposals and merges on their own dates.',
   }
 }
 
@@ -238,14 +227,14 @@ export function chapters(
   const rhythm: Scene = {
     label: 'Active days',
     slide: pace
-      ? [summary.active, 'days building software.', pace]
-      : [summary.active, 'days building software', story.period + '.'],
+      ? [summary.active, 'days active on GitHub.', pace]
+      : [summary.active, 'days active on GitHub', story.period + '.'],
     art: { kind: 'days' },
     evidence: pace
       ? story.daysLabel +
-        ' with activity out of ' +
+        ' active out of ' +
         days.length +
-        ' dates. The weekly average includes partial weeks.'
+        '. The weekly average includes partial weeks.'
       : undefined,
   }
   const card: Scene = {
@@ -253,7 +242,7 @@ export function chapters(
     slide: ['My year in code.', title + '.', countLabel(weeks, 'active week') + '.'],
     art: { kind: 'card', title, weeks, showRun: showRhythm && summary.active > 1 },
     evidence:
-      'An active week has at least one contribution. Weeks begin on Sunday. The nickname is a creative interpretation.',
+      'Active weeks start on Sunday and include at least 1 contribution. AI picked my nickname.',
   }
   const skyline: Scene = {
     label: 'Skyline',
@@ -272,16 +261,15 @@ export function chapters(
 
   const start: Scene = {
     label: 'First day',
-    slide: [shortDate(first.date), 'My first day of code', story.period + '.'],
+    slide: [shortDate(first.date), 'My first contribution', story.period + '.'],
     art: { kind: 'date', day: first },
-    evidence:
-      shortDate(first.date) + ' was the first date with visible activity in ' + story.year + '.',
+    evidence: shortDate(first.date) + ' was my first active day in ' + story.year + '.',
   }
   const best: Scene = {
     label: 'Peak day',
     slide: [peak.count, 'contributions on', shortDate(peak.date) + '.'],
     art: { kind: 'date', day: peak },
-    evidence: shortDate(peak.date) + ' was a peak day. No other day had more contributions.',
+    evidence: shortDate(peak.date) + ' had my highest daily contribution count.',
   }
   const other = (kind: Angle['kind']) => {
     const item = twists.find((a) => a.kind === kind && a !== edit)

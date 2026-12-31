@@ -92,8 +92,10 @@ export function player(film: Film, signal: AbortSignal, onScene: (index: number)
     const index = Math.floor(n / sceneFrames)
     if (current !== index) {
       current = index
-      get('counter').textContent = index + 1 + ' / ' + scenes.length
-      get('scene-label').textContent = scenes[index]!.label
+      const label = scenes[index]!.label
+      get('counter').textContent = index + 1 + '/' + scenes.length
+      get('scene-label').textContent = label
+      get('scene-position').textContent = `Scene ${index + 1} of ${scenes.length}. ${label}.`
       previous.disabled = index === 0
       const last = index === scenes.length - 1
       next.classList.toggle('replay', last)
@@ -135,7 +137,7 @@ export function player(film: Film, signal: AbortSignal, onScene: (index: number)
     }
     if (!draw) loading = undefined
     canvas.setAttribute('aria-busy', 'false')
-    result.textContent = 'Could not play this preview. Check your connection and press Play again.'
+    result.textContent = 'The video didn’t play. Check your connection and try again.'
   }
   function playReady() {
     position(time)

@@ -34,7 +34,7 @@ const song = songs.find((s) => s.id === film?.song)
     <div class="actions">
       <div id="full-file" class="file-tools">
         <button class="primary" type="button" id="save" disabled>
-          <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Save full MP4
+          <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Export full MP4
         </button>
         <a class="primary" id="download" hidden>
           <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Download MP4
@@ -52,7 +52,7 @@ const song = songs.find((s) => s.id === film?.song)
       <div id="scene-file" class="file-tools">
         <button type="button" id="scene-save" class="secondary" disabled>
           <Fragment set:html={icons.stack.toSVG({ height: 18 })} />
-          <span>Save scene 1</span>
+          <span>Export scene 1</span>
         </button>
         <a id="scene-download" class="secondary" hidden>
           <Fragment set:html={icons.download.toSVG({ height: 18 })} />
@@ -69,7 +69,7 @@ const song = songs.find((s) => s.id === film?.song)
         </button>
       </div>
       <div class="encoding" id="encoding" hidden>
-        <progress id="progress" max={frames} aria-label="Video rendering progress"></progress>
+        <progress id="progress" max={frames} aria-label="Video export progress"></progress>
         <button type="button" class="secondary" id="cancel">
           Cancel
         </button>
@@ -79,12 +79,12 @@ const song = songs.find((s) => s.id === film?.song)
     <div class="review-links">
       {example ? (
         <a href="/" id="make" class="change">
-          Unzip my year <Fragment set:html={icons['arrow-right'].toSVG()} />
+          Create my video <Fragment set:html={icons['arrow-right'].toSVG()} />
         </a>
       ) : (
         <>
           <button type="button" id="refocus" class="change" hidden>
-            <Fragment set:html={icons.sliders.toSVG({ height: 16 })} /> Change focus
+            <Fragment set:html={icons.sliders.toSVG({ height: 16 })} /> Change topics
           </button>
           <button type="button" id="edit" class="change">
             <Fragment set:html={icons['arrow-left'].toSVG()} /> Change year
@@ -93,7 +93,7 @@ const song = songs.find((s) => s.id === film?.song)
       )}
       <button type="button" id="image" class="change" disabled>
         <Fragment set:html={icons.image.toSVG({ height: 17 })} />
-        <span>Scene 1 PNG</span>
+        <span>Save scene 1 as PNG</span>
       </button>
     </div>
     <details id="cards">
@@ -134,18 +134,18 @@ const song = songs.find((s) => s.id === film?.song)
         </table>
         <button type="button" id="compare-download" class="change">
           <Fragment set:html={icons.image.toSVG({ height: 17 })} />
-          Comparison PNG
+          Save comparison PNG
         </button>
       </div>
       <p id="evidence">{film?.evidence}</p>
     </details>
   </div>
-  <div class="movie" role="group" aria-label="Story player">
+  <div class="movie" role="group" aria-label="Video player">
     <canvas
       id="film"
       width={width}
       height={height}
-      aria-label="GitHub year in review"
+      aria-label="GitHub recap video"
       role="img"
       aria-describedby="transcript"
     ></canvas>
@@ -193,8 +193,9 @@ const song = songs.find((s) => s.id === film?.song)
         <Fragment set:html={icons.pause.toSVG({ height: 20 })} />
       </button>
       <div class="current-scene" aria-live="polite" aria-atomic="true">
-        <span id="counter"></span>
-        <span id="scene-label"></span>
+        <span id="counter" aria-hidden="true"></span>
+        <span id="scene-label" aria-hidden="true"></span>
+        <span class="sr-only" id="scene-position"></span>
       </div>
       <button type="button" id="sound" aria-label="Mute" class="audible">
         <Fragment set:html={icons.mute.toSVG({ height: 21 })} />

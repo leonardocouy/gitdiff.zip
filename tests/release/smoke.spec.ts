@@ -97,12 +97,12 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
   await page.getByLabel('GitHub username').fill('torvalds')
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
   const activity = page.waitForResponse('**/api/calendar', { timeout: 20000 })
-  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await page.getByRole('button', { name: 'Create my video' }).click()
   expect((await activity).status()).toBe(200)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your 2025 video', {
     timeout: 15000,
   })
-  await page.getByRole('button', { name: 'Save full MP4' }).click()
+  await page.getByRole('button', { name: 'Export full MP4' }).click()
   const result = page.getByRole('status')
   await expect(result).not.toHaveText('Creating your MP4…', { timeout: 85000 })
   await expect(result).toHaveText('Your video is ready.')

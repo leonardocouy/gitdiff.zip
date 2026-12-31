@@ -19,7 +19,8 @@ export async function countOpened(range: Range, reader: SearchReader) {
     if (node.author.id === viewer) opened++
     return true
   })
-  if (!result.complete) throw new Error('Could not verify opened items. Run the export again.')
+  if (!result.complete)
+    throw new Error('We couldn’t verify opened pull requests and issues. Run the scan again.')
   return opened
 }
 
@@ -78,7 +79,7 @@ export async function countReviews(range: Range, reader: ReviewsReader) {
       return false
     },
   )
-  if (!result.complete) throw new Error('Could not verify submitted reviews. Run the export again.')
+  if (!result.complete) throw new Error('We couldn’t verify submitted reviews. Run the scan again.')
   return { reviewed, reviews }
 }
 
@@ -89,7 +90,7 @@ const reviewFields = `reviews(author:$who,first:20,after:$more){
 export async function collectWork(range: Range) {
   const { viewer } = await request('query {viewer{login}}', {})
   if (!isRecord(viewer) || typeof viewer.login !== 'string' || !viewer.login)
-    throw new Error('Missing GitHub account.')
+    throw new Error('GitHub didn’t identify your account. Check gh auth status.')
   const who = viewer.login
   const page = (
     type: 'Issue' | 'PullRequest',
