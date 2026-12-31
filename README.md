@@ -86,6 +86,8 @@ Try the [example](https://gitdiff.zip/example) with fictional data. If a scene i
 
 Never attach a calendar export, token or private project details to a public issue. [Report security problems privately](SECURITY.md).
 
+If you enjoyed your recap, you can [buy me a beer](https://buymeacoffee.com/leonardoflores).
+
 ## Project map
 
 - [Agent instructions](AGENTS.md) · [Terms](CONTEXT.md) · [Visual direction](DESIGN.md)
