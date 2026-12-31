@@ -34,9 +34,34 @@ For a new metric, explain what it measures and where the data comes from. For ex
 
 ## Send a pull request
 
-1. Keep one change per pull request. For a bug, add a test that reproduces the problem when practical.
-2. Run `bun run check`. For changes to the interface or video, follow the [browser and media checks](docs/agents/quality.md).
-3. Push your branch to your fork. Open a pull request against `leonardocouy/gitdiff.zip:main`.
-4. Explain the change and how you tested it. For visual changes, show the result on a phone and a desktop with fictional data.
+**1. Check your change.** Keep each pull request focused. For a bug, add a test that reproduces the problem when practical. Stop the development server or use a second terminal in the project directory.
+
+```sh
+bun run check
+git status --short
+```
+
+For interface or video changes, also run the relevant [browser and media checks](docs/agents/quality.md).
+
+**2. Review and push your branch.** Stage only your files. For example, if you edited the README, run `git add -- README.md`. Check the staged changes for private data before you commit.
+
+```sh
+git diff --cached
+git commit
+git push -u origin HEAD
+```
+
+**3. Open the pull request.** With [GitHub CLI](https://cli.github.com/) signed in to the account that owns your fork, run the following commands. They open the form in your browser for review.
+
+```sh
+owner=$(gh api user --jq .login)
+branch=$(git branch --show-current)
+gh pr create --web --repo leonardocouy/gitdiff.zip \
+  --base main --head "$owner:$branch"
+```
+
+Without GitHub CLI, [compare across forks](https://github.com/leonardocouy/gitdiff.zip/compare). Select your fork and branch as the head and `leonardocouy/gitdiff.zip:main` as the base.
+
+Complete the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Explain what changed, why and how you tested it. For visual changes, include phone and desktop screenshots with fictional data. Select **Create pull request**.
 
 The [agent guide](AGENTS.md) maps tasks to source files. Contributions to the application code use the [MIT license](LICENSE). Check the [third-party notices](public/licenses.txt) before adding assets.
