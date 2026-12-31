@@ -5,8 +5,11 @@ export function deployment(target = 'local', siteUrl?: string) {
   if ((target !== 'local' && url.protocol !== 'https:') || url.href !== url.origin + '/') {
     throw new Error('SITE_URL must be an HTTPS origin without a path or credentials')
   }
+  if (target === 'production' && url.port)
+    throw new Error('A production custom domain cannot include a port')
   return {
     origin: url.origin,
+    domain: target === 'production' ? url.hostname : undefined,
     deployed: target !== 'local',
     production: target === 'production',
     indexable:

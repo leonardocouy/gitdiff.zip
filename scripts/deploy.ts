@@ -11,6 +11,9 @@ const manifest = await Bun.file(output + 'worker.config.json').json()
 const html = await Bun.file(output + 'assets/index.html').text()
 if (
   manifest.name !== target.worker ||
+  manifest.workersDev !== !target.production ||
+  manifest.domains?.[0] !== target.domain ||
+  manifest.domains?.length > 1 ||
   manifest.env.POSTHOG_PROJECT_TOKEN?.type !== 'secret' ||
   manifest.env.OPENROUTER_API_KEY?.type !== 'secret' ||
   !html.includes('rel="canonical" href="' + target.origin + '/"') ||

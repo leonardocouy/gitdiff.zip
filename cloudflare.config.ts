@@ -7,7 +7,8 @@ export default defineConfig({
     name: target.worker,
     compatibilityDate: '2026-12-17',
     entrypoint: '@astrojs/cloudflare/entrypoints/server',
-    workersDev: true,
+    workersDev: !target.production,
+    domains: target.domain ? [target.domain] : undefined,
     compatibilityFlags: ['nodejs_compat'],
     env: {
       ...(target.deployed ? { POSTHOG_PROJECT_TOKEN: bindings.secret() } : {}),

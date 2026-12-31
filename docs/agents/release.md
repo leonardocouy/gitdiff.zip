@@ -12,7 +12,7 @@ See the [December 17 staging report](../releases/2026-12-17.md) for measured res
 | Staging    | `github-wrapped-preview` | HTTPS origin, `noindex` and staging events.                           |
 | Production | `github-wrapped`         | Approved HTTPS origin, crawlable pages and production events.         |
 
-Use `src/config/deployment.ts` and `cloudflare.config.ts` as the source of truth. The product name is gitdiff.zip. Keep the existing Worker identifiers. Before production, confirm the origin, routing and [phone results](video.md#phone-release-checks). A site URL configures metadata and origin checks. It does not attach a DNS route.
+Use `src/config/deployment.ts` and `cloudflare.config.ts` as the source of truth. The product name is gitdiff.zip. Keep the existing Worker identifiers. Before production, confirm the origin, routing and [phone results](video.md#phone-release-checks). The production build uses the `SITE_URL` hostname as its [Worker custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). It disables `workers.dev` for production. Staging uses only its `workers.dev` address.
 
 | Setting                                         | Owner and purpose                                                                                                                                      |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -51,6 +51,20 @@ Use the same checkout and prebuilt output for both steps. The deployment script 
 Check all four public routes, the example with sound, a signed-out public lookup, the downloaded MP4 and [staging events](analytics.md). The smoke test uses a public fixture and disables analytics in production. Before lookup, Chrome compares the deployed pages, scripts, fonts and audio with `index.html`, `example.html`, `gitdiff.mjs`, `_astro/*`, `music/*` and `story.m4a` in the same prebuilt output. It waits for matching content and an enabled form. Any lasting difference fails the check. The lookup and export each run once.
 
 During the rehearsal, a new page reached the edge before its script. Read the [Cloudflare version skew guide](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/) and [Vite guidance for dynamic imports](https://vite.dev/guide/build#load-error-handling). If the form stays disabled, check its module request. Keep the last verified build and version until checks pass.
+
+## Production
+
+Confirm that the zone is active and the hostname has no other service. Cloudflare manages the DNS record and certificate when it attaches the domain. For a fork, choose your own zone, Worker names and analytics project before deploying.
+
+```sh
+export DEPLOY_TARGET=production
+export SITE_URL=https://gitdiff.zip
+bunx cf zones list --name gitdiff.zip | jq '.[] | {name,status}'
+bun run build
+bun --env-file="$HOME/.env.openrouter" run deploy --from-hog
+```
+
+Check the current deployment and save its version as in staging. Confirm that the dry run lists `github-wrapped` and `gitdiff.zip`. Publish the same build with `--publish`. Verify HTTPS and run `bun run smoke`. Check a live decision with synthetic counts. Never use an imported calendar as a release fixture.
 
 ## Restore an existing version
 

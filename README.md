@@ -2,7 +2,7 @@
 
 Turn a year of GitHub activity into a vertical video with music. Let AI pick the highlights, or narrow the topics before you copy the command. Watch up to 12 scenes, save a clip or download nine share cards.
 
-[Open the local creator](http://localhost:4321/) · [Watch the fictional example](http://localhost:4321/example) · [Agent guide](AGENTS.md)
+[Create your recap](https://gitdiff.zip/) · [Watch the example](https://gitdiff.zip/example) · [Agent guide](AGENTS.md)
 
 ## Run locally
 
@@ -80,4 +80,4 @@ The full suite uses Chrome, WebKit, unzip, FFmpeg and FFprobe. On a compatible M
 - [Model research](docs/research/2026-12-17-story-bench/README.md) · [Visual references](docs/research/2026-12-17-language-shapes.md)
 - [Cloudflare release and rollback](docs/agents/release.md) · [Architecture decisions](docs/adr/) · [Third-party notices](public/licenses.txt)
 
-The repository and Cloudflare Worker keep the infrastructure name `github-wrapped`. This project is independent of GitHub.
+The Bun package and production Worker keep the name `github-wrapped`. This project is independent of GitHub.
