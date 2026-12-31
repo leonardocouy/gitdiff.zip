@@ -68,6 +68,7 @@ test('keyboard and screen reader flow through errors, local import and review', 
   await accessible(page)
 })
 test('the repository link fits beside navigation and enlarged guide text stays readable', async ({
+  browserName,
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 640 })
@@ -82,7 +83,8 @@ test('the repository link fits beside navigation and enlarged guide text stays r
   await fits(page)
   const footer = page.getByRole('contentinfo')
   await footer.getByRole('link', { name: 'Report an issue' }).focus()
-  await page.keyboard.press('Tab')
+  const macWebKit = browserName === 'webkit' && process.platform === 'darwin'
+  await page.keyboard.press(macWebKit ? 'Alt+Tab' : 'Tab')
   const contribute = footer.getByRole('link', { name: 'Contribute' })
   await expect(contribute).toBeFocused()
   await expect(contribute).toBeInViewport({ ratio: 1 })
