@@ -3,6 +3,12 @@ import { site } from '../src/config/site'
 const notices = [
   site.name + ' credits',
   '',
+  'Application source code',
+  '',
+  (await Bun.file('LICENSE').text()).trim(),
+  '',
+  'Audio and third-party notices',
+  '',
   'All eight scores are original compositions synthesized for ' +
     site.name +
     '. The Skyline mix and the separate effects track feature an arrangement of click, click-soft, whoosh-short, typing, pop, ping, impact-bass-1 and chime effects from Pixabay. It was mixed for this film. The original sound files are not included.',
