@@ -169,14 +169,22 @@ export function downloads(
     }
   }
 
-  async function saveImage(source: Promise<string | undefined>, name: string) {
+  // Keep the blob available while Safari waits for download confirmation.
+  let imageUrl: string | undefined
+  async function saveImage(source: Promise<HTMLCanvasElement | undefined>, name: string) {
     try {
-      const src = await source
-      if (!src || lifetime.aborted) return
+      const canvas = await source
+      if (!canvas || lifetime.aborted) return
+      const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+      if (lifetime.aborted) return
+      if (!png) throw new Error('Cannot encode the image.')
+      if (imageUrl) URL.revokeObjectURL(imageUrl)
+      imageUrl = URL.createObjectURL(png)
       const link = document.createElement('a')
-      link.href = src
+      link.href = imageUrl
       link.download = name + '.png'
       link.click()
+      result.textContent = ''
     } catch {
       if (!lifetime.aborted) result.textContent = 'We couldn’t save the image. Try again.'
     }
@@ -204,6 +212,7 @@ export function downloads(
     'abort',
     () => {
       controller?.abort()
+      if (imageUrl) URL.revokeObjectURL(imageUrl)
       for (const { url } of saved.values()) URL.revokeObjectURL(url)
       saved.clear()
       if (pack.hasAttribute('href')) URL.revokeObjectURL(pack.href)

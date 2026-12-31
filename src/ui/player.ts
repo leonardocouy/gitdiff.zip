@@ -267,7 +267,7 @@ export function player(film: Film, signal: AbortSignal, onScene: (index: number)
     if (!draw) await prepare()
     if (signal.aborted || current !== index) return
     jump(index)
-    return canvas.toDataURL('image/png')
+    return canvas
   }
   return { load, pause, jump, snapshot, loadMix }
 }

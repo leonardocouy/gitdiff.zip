@@ -31,7 +31,7 @@ export function drawComparison({ previous, year, rows, slide }: Comparison, date
   label(c, slide.slice(1).join(' '), 540, 604, 61, 690, ink)
   if (rows.length === 2) {
     comparison(c, rows, year)(shot(stillFrame, defaultSong.bpm, 2))
-    return canvas.toDataURL('image/png')
+    return canvas
   }
   const step = Math.min(200, 954 / rows.length)
   const top = 1240 - (step * rows.length) / 2
@@ -67,5 +67,5 @@ export function drawComparison({ previous, year, rows, slide }: Comparison, date
       if (len) box(c, x - 74 + len / 2, y + step - 22, len, 8, 4, j ? bright : '#8da89a')
     }
   }
-  return canvas.toDataURL('image/png')
+  return canvas
 }
