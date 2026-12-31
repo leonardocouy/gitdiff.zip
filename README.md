@@ -1,4 +1,4 @@
-<h1>
+<h1 align="center">
   <a href="https://gitdiff.zip/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="public/logos/gitdiff-on-dark.svg">
@@ -6,10 +6,40 @@
     </picture>
   </a>
 </h1>
+<p align="center">
+  <a href="https://github.com/leonardocouy/gitdiff.zip/actions/workflows/ci.yml"><img src="https://github.com/leonardocouy/gitdiff.zip/actions/workflows/ci.yml/badge.svg?branch=main" alt="Build and test status on main"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/leonardocouy/gitdiff.zip?color=218649" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://gitdiff.zip/example">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/recap-still.webp">
+      <img src="docs/readme/recap.webp" width="1200" alt="Watch the fictional 2025 recap with 294 active days and a Side Quest Specialist year card.">
+    </picture>
+  </a>
+</p>
 
 Turn a year on GitHub into a vertical video with music. Enter your username or import GitHub CLI data. Share the full video, a scene or a set of 9 images.
 
-[Create your recap](https://gitdiff.zip/) · [Watch the example](https://gitdiff.zip/example) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Create your recap](https://gitdiff.zip/) · [Watch with music](https://gitdiff.zip/example) · [Architecture](#architecture) · [Contribute](CONTRIBUTING.md)
+
+<details>
+<summary><strong>Explore the example in three steps</strong></summary>
+
+**1. Start with a fictional year.** Select [Watch example](https://gitdiff.zip/example) next to **GitHub CLI** and **Username**. You can try every export without signing in.
+
+<img src="docs/readme/source.webp" width="560" alt="The creator offers GitHub CLI, Username and Watch example.">
+
+**2. Which language took off?** Open **Video transcript** and select **07 Languages**. TypeScript leads with 134 changes. Jump to **10 Breakout** to see how Python grew from 4 changes to 48.
+
+<img src="docs/readme/transcript.webp" width="560" alt="Scene 7 lists TypeScript first with 134 changes, followed by Python with 48.">
+
+**3. Save a favorite.** Choose **Export scene** for a single scene or **Export full MP4** for all 12. For still images, open **Share cards** and select **Download ZIP**.
+
+<img src="docs/readme/cards.webp" width="560" alt="A preview shows the cover, active days and closing card. The ZIP includes story, feed and link preview sizes.">
+
+</details>
 
 ## Make a video
 
@@ -83,9 +113,19 @@ bun run verify
 
 The full suite uses Chrome, WebKit, unzip, FFmpeg and FFprobe. On a compatible Mac, run `bun run test:media:webkit` after the main suite finishes. See [quality checks](docs/agents/quality.md).
 
+## Architecture
+
+Your browser reads CLI files and renders videos on your device. A Cloudflare Worker handles both API routes. For a public calendar, the Worker sends your username and year to GitHub.
+
+<p align="center">
+  <img src="docs/readme/architecture.svg" width="570" alt="The browser gets a public calendar through /api/calendar or reads a CLI export locally. It exchanges a summary for story choices through /api/direct and exports MP4, PNG or ZIP files locally.">
+</p>
+
+The [director](src/server/director.ts) sends counts and topic codes to OpenRouter. The model chooses highlights and music. The example uses a [recorded choice](src/story/example.ts) and needs no API key. The [renderer](src/story/render.ts) draws the same frames for playback and [MP4 export](src/export/mp4.ts).
+
 ## Contribute
 
-Try the [example](https://gitdiff.zip/example) with fictional data. If a scene is confusing, [suggest a change](https://github.com/leonardocouy/gitdiff.zip/issues/new/choose). For a code change, start with the [contribution guide](CONTRIBUTING.md). Coding agents can use [AGENTS.md](AGENTS.md).
+Try the [example](https://gitdiff.zip/example) with fictional data. If a scene is confusing, [suggest a change](https://github.com/leonardocouy/gitdiff.zip/issues/new/choose). To change the code, [run the example locally](CONTRIBUTING.md#run-the-example) and [open a pull request](CONTRIBUTING.md#send-a-pull-request). Coding agents can use [AGENTS.md](AGENTS.md).
 
 Never attach a calendar export, token or private project details to a public issue. [Report security problems privately](SECURITY.md).
 
@@ -97,6 +137,10 @@ Never attach a calendar export, token or private project details to a public iss
 - [Cloudflare release and rollback](docs/agents/release.md) · [Architecture decisions](docs/adr/) · [Third-party notices](public/licenses.txt)
 
 The Bun package and production Worker keep the name `github-wrapped`. This project is independent of GitHub.
+
+## Contributors
+
+[@leonardocouy](https://github.com/leonardocouy) created gitdiff.zip. [Meet everyone who contributed](https://github.com/leonardocouy/gitdiff.zip/graphs/contributors).
 
 ## License
 
