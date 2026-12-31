@@ -1,0 +1,33 @@
+name: Report a bug
+description: Explain a problem with a count, the creator, playback or a download.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Use the [fictional example](https://gitdiff.zip/example) when possible. Never share a calendar file, terminal output, token or private project name.
+        [Report security problems privately](https://github.com/leonardocouy/gitdiff.zip/security/advisories/new).
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Tell us what you expected and what you saw instead.
+      placeholder: I saved one scene, but the file contained the full video.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: List the steps. Use made-up numbers for any counting problem.
+      placeholder: |
+        1. Open the example.
+        2. Go to the third scene.
+        3. Choose Save scene.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: Safari on iPhone, Chrome on Windows or another setup

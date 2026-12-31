@@ -1,8 +1,8 @@
 # gitdiff.zip
 
-Turn a year of GitHub activity into a vertical video with music. Let AI pick the highlights, or narrow the topics before you copy the command. Watch up to 12 scenes, save a clip or download nine share cards.
+gitdiff.zip is an open-source app that turns a year of GitHub activity into a vertical video with music. Let AI pick the highlights, or narrow the topics before you copy the command. Watch up to 12 scenes, save a clip or download nine share cards.
 
-[Create your recap](https://gitdiff.zip/) · [Watch the example](https://gitdiff.zip/example) · [Agent guide](AGENTS.md)
+[Create your recap](https://gitdiff.zip/) · [Watch the example](https://gitdiff.zip/example) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 ## Run locally
 
@@ -73,6 +73,12 @@ bun run verify
 
 The full suite uses Chrome, WebKit, unzip, FFmpeg and FFprobe. On a compatible Mac, run `bun run test:media:webkit` after the main suite finishes. See [quality checks](docs/agents/quality.md).
 
+## Contribute
+
+Try the [example](https://gitdiff.zip/example) with fictional data. If a scene is confusing, [suggest a change](https://github.com/leonardocouy/gitdiff.zip/issues/new/choose). For a code change, start with the [contribution guide](CONTRIBUTING.md). Coding agents can use [AGENTS.md](AGENTS.md).
+
+Never attach a calendar export, token or private project details to a public issue. [Report security problems privately](SECURITY.md).
+
 ## Project map
 
 - [Agent instructions](AGENTS.md) · [Terms](CONTEXT.md) · [Visual direction](DESIGN.md)
@@ -81,3 +87,7 @@ The full suite uses Chrome, WebKit, unzip, FFmpeg and FFprobe. On a compatible M
 - [Cloudflare release and rollback](docs/agents/release.md) · [Architecture decisions](docs/adr/) · [Third-party notices](public/licenses.txt)
 
 The Bun package and production Worker keep the name `github-wrapped`. This project is independent of GitHub.
+
+## License
+
+The application source code uses the [MIT license](LICENSE). See [credits and separate terms](public/licenses.txt) for third-party code, fonts and sound effects.

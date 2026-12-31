@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/leonardocouy/gitdiff.zip/security/advisories/new
+    about: Use this private form if a bug could expose data or credentials.
+  - name: Make your first contribution
+    url: https://github.com/leonardocouy/gitdiff.zip/blob/main/CONTRIBUTING.md
+    about: Run the example without API keys and learn how to send a pull request.

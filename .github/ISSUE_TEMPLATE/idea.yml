@@ -1,0 +1,22 @@
+name: Suggest a scene or improvement
+description: Share an idea for a highlight, a clearer explanation or a better way to use the app.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This idea is public.** Use made-up numbers. Leave out calendar files, tokens and private project names.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: What is hard to do today, and how would your idea help?
+      placeholder: I want to see which month had the biggest jump in active days.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Can you show an example?
+      description: For a scene, try writing the line a friend would read.
+      placeholder: I went from 4 days in March to 18 in April.
