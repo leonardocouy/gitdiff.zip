@@ -71,6 +71,23 @@ test('public content, summaries and navigation work without JavaScript', async (
   expect(titles.size).toBe(paths.length)
   await context.close()
 })
+test('the first setup step stays in place when guide fonts arrive late', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 823 })
+  const fonts = Promise.withResolvers<void>()
+  await page.route('**/*.woff2', async (route) => {
+    await fonts.promise
+    await route.continue()
+  })
+  await page.goto('/how-it-works', { waitUntil: 'domcontentloaded' })
+  const step = page.getByRole('listitem').filter({ hasText: 'gh auth login' })
+  const top = () => step.evaluate((item) => item.getBoundingClientRect().top)
+  // Let the browser paint fallback text before releasing the font requests.
+  await page.waitForTimeout(300)
+  const before = await top().finally(() => fonts.resolve())
+  await page.evaluate(() => document.fonts.ready)
+  expect(Math.abs((await top()) - before)).toBeLessThan(1)
+})
+
 test('opening the source keeps the draft in its tab and sends no referrer', async ({
   page,
   context,
