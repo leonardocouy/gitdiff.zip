@@ -102,6 +102,21 @@ test('a doubled text size keeps controls readable', async ({ page }) => {
   await fits(page)
 })
 
+test('the comparison keeps both years visible with enlarged text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/example')
+  await page.addStyleTag({ content: 'html {font-size:200%}' })
+  await page.getByText('Check the numbers').click()
+  const table = page.getByRole('table')
+  await expect(table.getByRole('rowheader', { name: 'Contributions' })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await fits(page)
+  const years = table.getByRole('columnheader', { name: /^\d{4}$/ })
+  await expect(years).toHaveCount(2)
+  await years.first().scrollIntoViewIfNeeded()
+  await expect(years.last()).toBeInViewport({ ratio: 1 })
+})
+
 test('the desktop player stays visible while reading the expanded transcript and evidence', async ({
   page,
 }) => {

@@ -531,17 +531,23 @@ progress {
   padding: 10px 14px;
   font-size: 0.9375rem;
 }
+#comparison {
+  container-type: inline-size;
+}
 #comparison table {
   width: 100%;
+  overflow-wrap: anywhere;
   border-collapse: collapse;
   font-size: 0.94rem;
   font-variant-numeric: tabular-nums;
   margin-top: 8px;
 }
+#comparison tr {
+  border-bottom: 1px solid var(--border);
+}
 #comparison :is(th, td) {
   padding: 8px 0;
   text-align: end;
-  border-bottom: 1px solid var(--border);
 }
 #comparison th:first-child {
   text-align: start;
@@ -550,6 +556,26 @@ progress {
 #comparison :is(th, td):last-child {
   color: var(--bright);
   font-weight: 650;
+}
+@container (width > 17rem) {
+  #comparison tr > * + * {
+    padding-inline-start: 0.6em;
+  }
+}
+@container (width <= 17rem) {
+  #comparison tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.5em;
+  }
+  #comparison th:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+    color: var(--gray);
+  }
+  #comparison tr > :nth-child(2) {
+    text-align: start;
+  }
 }
 #transcript {
   padding: 0;
