@@ -16,6 +16,17 @@ test('public content, summaries and navigation work without JavaScript', async (
     expect(response?.status()).toBe(200)
     expect(response?.request().redirectedFrom()).toBeNull()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const joined = await page.locator('main :is(p, li) :is(strong, code, a)').evaluateAll((nodes) =>
+      nodes.flatMap((node) => {
+        const left = node.previousSibling?.textContent ?? ''
+        const right = node.nextSibling?.textContent ?? ''
+        const label = node.textContent ?? ''
+        const joinedWords = (a: string, b: string) =>
+          /[a-z0-9.:?!]$/i.test(a) && /^[a-z0-9]/i.test(b)
+        return joinedWords(left, label) || joinedWords(label, right) ? [label] : []
+      }),
+    )
+    expect(joined, 'Missing spaces around inline text on ' + path).toEqual([])
     titles.add(await page.title())
     await expect(page).toHaveTitle(/gitdiff\.zip$/)
     await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
@@ -54,7 +65,7 @@ test('public content, summaries and navigation work without JavaScript', async (
     expect(schema['@graph'].map((entry: { url: string }) => entry.url)).toContain(canonical.href)
     if (path === '/example') await expect(page.locator('main')).toContainText('294 days')
     if (path === '/how-it-works')
-      await expect(page.locator('main')).toContainText(/three contributions/i)
+      await expect(page.locator('main')).toContainText(/3 contributions/i)
     if (path === '/privacy') await expect(page.locator('main')).toContainText('PostHog')
   }
   expect(titles.size).toBe(paths.length)
@@ -68,7 +79,7 @@ test('opening the source keeps the draft in its tab and sends no referrer', asyn
     route.fulfill({ contentType: 'text/html', body: 'Source' }),
   )
   await page.goto('/')
-  const paste = page.getByLabel('Paste the result')
+  const paste = page.getByLabel('Paste command output')
   await paste.fill('fictional calendar draft')
   const next = context.waitForEvent('page')
   await page.getByRole('link', { name: /Open source on GitHub/ }).click()
@@ -147,11 +158,11 @@ test('a missing creator script cannot submit a native form or lose input', async
   })
   await page.route('**/*.js', (route) => route.abort())
   await page.goto('/')
-  await page.getByLabel('Paste the result').fill('octocat')
-  await page.getByLabel('Paste the result').press('Tab')
+  await page.getByLabel('Paste command output').fill('octocat')
+  await page.getByLabel('Paste command output').press('Tab')
   expect(posts).toEqual([])
-  await expect(page.getByLabel('Paste the result')).toHaveValue('octocat')
-  await expect(page.getByRole('button', { name: 'Unzip my year' })).toBeDisabled()
+  await expect(page.getByLabel('Paste command output')).toHaveValue('octocat')
+  await expect(page.getByRole('button', { name: 'Create my video' })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Choose file' })).toBeDisabled()
   await expect(page.getByText(/reload the page/i)).toBeVisible()
 })
@@ -203,6 +214,6 @@ test('the form keeps its height while the GitHub command loads on mobile', async
     })
     .finally(() => start.resolve())
   await expect(page.getByRole('button', { name: 'Copy command' })).toBeEnabled()
-  await expect(page.getByText('Save a file or run a full scan')).toBeVisible()
+  await expect(page.getByText('File and scan options')).toBeVisible()
   expect(await ridge.evaluate((el) => el.getBoundingClientRect().top)).toBeCloseTo(top, 0)
 })

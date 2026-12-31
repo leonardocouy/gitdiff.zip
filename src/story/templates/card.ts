@@ -53,9 +53,9 @@ export function yearCard(c: Pen, story: Story, title: string, weeks: number, sho
     }),
   )
   const stats: [string, number][] = [
-    ['DAYS', story.summary.active],
-    ['WEEKS', weeks],
-    !showRun ? ['TOTAL', story.summary.total] : ['BEST RUN', story.summary.longestRun],
+    [story.summary.active === 1 ? 'DAY' : 'DAYS', story.summary.active],
+    [weeks === 1 ? 'WEEK' : 'WEEKS', weeks],
+    !showRun ? ['TOTAL', story.summary.total] : ['STREAK', story.summary.longestRun],
   ]
   return ({ since, enter, beat, pulse, exit }: Shot) => {
     const reveal = arrive(since, 0.06, 0.74)

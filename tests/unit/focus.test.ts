@@ -71,7 +71,9 @@ test('the same full scan can support any selection without leaking omitted topic
       if (!topics.includes('reviews')) expect(text).not.toMatch(/review/i)
       if (!topics.includes('fixes')) expect(text).not.toMatch(/bug patrol|hotfix|marked as fixes/i)
       if (!topics.includes('pulls'))
-        expect(text).not.toMatch(/PRs opened|PRs merged|Issues opened|projects with my code/i)
+        expect(text).not.toMatch(
+          /Changes proposed|Changes merged|Issues opened|projects accepted|projects with my contributions/i,
+        )
       if (!topics.includes('rhythm'))
         expect(text).not.toMatch(/streak|days in a row|weekend|busiest weekday|a week\./i)
       if (!topics.includes('comparison')) expect(text).not.toContain('2024')
@@ -161,7 +163,7 @@ test('a focused comparison includes only the requested metrics with a verified b
     'Contributions',
     'Active days',
     'Code reviews',
-    'PRs marked as fixes',
+    'Changes marked as fixes',
   ])
   expect(labels(['comparison'])).toEqual(['Contributions', 'Active days'])
 })

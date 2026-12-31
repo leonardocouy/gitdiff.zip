@@ -39,7 +39,7 @@ for (const [asset, pattern] of [
 test('cancel unlocks the editor while the first encoder download is pending', async ({ page }) => {
   const gate = await holdRequest(page, '**/mp4.*.js')
   await page.goto('/example')
-  const save = page.getByRole('button', { name: 'Save full MP4' })
+  const save = page.getByRole('button', { name: 'Export full MP4' })
   await save.click()
   await gate.started
   await page.getByRole('button', { name: /Cancel/ }).click()
@@ -64,7 +64,7 @@ test('keyboard skip focuses the main form and URL fragments cannot change the sc
   await page.getByRole('button', { name: 'Use my username' }).click()
   await page.getByLabel('GitHub username').fill('octocat')
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
-  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await page.getByRole('button', { name: 'Create my video' }).click()
   await expect(page.locator('#score')).toHaveText('Full Tilt · Drum & bass')
 })
 
@@ -80,7 +80,7 @@ async function finalFrame(page: Page, year: number, length: number, active: numb
   await page.getByRole('button', { name: 'Use my username' }).click()
   await page.getByLabel('GitHub username').fill('octocat')
   await page.getByLabel('Year', { exact: true }).selectOption(String(year))
-  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await page.getByRole('button', { name: 'Create my video' }).click()
   await page.getByRole('slider').evaluate((slider: HTMLInputElement) => {
     slider.value = String(Number(slider.max) - 2)
     slider.dispatchEvent(new Event('input'))
@@ -107,11 +107,11 @@ test('a 54-week calendar keeps both dates and a weekend story requires full pair
 }) => {
   await page.clock.setFixedTime(new Date('2028-12-31T12:00:00Z'))
   await finalFrame(page, 2028, 366, [0, 1])
-  await expect(page.locator('#transcript')).toContainText('2 days building software')
+  await expect(page.locator('#transcript')).toContainText('2 days active on GitHub')
   await expect(page.locator('#transcript')).not.toContainText('weekend')
-  await expect(
-    page.getByRole('img', { name: 'GitHub year in review' }),
-  ).toHaveAccessibleDescription(/2 days in a row. Jan 1 – Jan 2/)
+  await expect(page.getByRole('img', { name: 'GitHub recap video' })).toHaveAccessibleDescription(
+    /2 days in a row. Jan 1 – Jan 2/,
+  )
 })
 
 test('a scene chosen while the score loads starts on its own beat', async ({ page }) => {

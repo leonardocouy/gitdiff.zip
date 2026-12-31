@@ -9,21 +9,21 @@ Turn a GitHub year into a story a friend can follow with sound off. Show the dif
   2026 ▾  /  GITHUB RECAP
   Your year
   in code.                                        +
-  Revisit the changes you made on GitHub.                   ▦
+  Turn your GitHub activity into a video with music.                   ▦
                                                      −     ▦▦
   GitHub CLI     Username        Watch example             ▦▦▦
   [ $ gh api graphql …                Copy ]             ▦▦▦▦▦
-    Story focus                  All topics ▾         ▦▦▦▦▦▦▦▦▦▦
-  Paste the result              Choose file        ▦▦▦▦▦▦▦▦▦▦▦▦▦▦▦▦
+    Choose topics                  All selected ▾         ▦▦▦▦▦▦▦▦▦▦
+  Paste command output              Choose file        ▦▦▦▦▦▦▦▦▦▦▦▦▦▦▦▦
   [                                         ]
-  [           Unzip my year  →              ]
+  [           Create my video  →              ]
 ```
 
 Use the current UTC year by default. In January, show the year that just ended. Put the collapsible topic selector under the read-only command. Preserve a visible **Username** option. Keep the decorative pixel ridge beside the form on large screens and below it on small screens.
 
 All available checkboxes start selected. The master checkbox shows a mixed state for subsets. With no topics selected, disable copying and creation. Update the terminal and file commands together. Avoid guessing when a topic lacks evidence.
 
-Keep one player. Tap the edges, press an arrow key or choose a chapter from the transcript. Start sound only after a gesture. Let **Change focus** reuse the import. **Change year** clears the data and focuses the year control.
+Keep one player. Tap the edges, press an arrow key or choose a chapter from the transcript. Start sound only after a gesture. Let **Change topics** reuse the import. **Change year** clears the data and focuses the year control.
 
 Keep the repository link visible in the header. On small screens, show only the GitHub mark with an accessible label. Keep the MIT license, issue chooser and contribution guide in the footer. Open these links in a new tab so the current import stays available.
 

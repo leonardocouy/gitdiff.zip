@@ -1,6 +1,8 @@
 export type Day = { date: string; count: number; level: number }
 export type Range = { start: string; end: string }
 
+export class CalendarError extends Error {}
+
 export function todayUTC() {
   return new Date().toISOString().slice(0, 10)
 }
@@ -8,7 +10,7 @@ export function todayUTC() {
 export function yearRange(year: number, today = todayUTC()): Range {
   const currentYear = Number(today.slice(0, 4))
   if (!Number.isInteger(year) || year < 2008 || year > currentYear)
-    throw new Error('Select a year from 2008 through ' + currentYear + '.')
+    throw new CalendarError('Select a year from 2008 through ' + currentYear + '.')
   return { start: year + '-01-01', end: year === currentYear ? today : year + '-12-31' }
 }
 
@@ -17,8 +19,8 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function invalid(): never {
-  throw new Error(
-    'This calendar is incomplete or has inconsistent dates or counts. Export it again.',
+  throw new CalendarError(
+    'Calendar dates or counts don’t match. Run the command again and use the new output.',
   )
 }
 

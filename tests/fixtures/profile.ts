@@ -34,5 +34,5 @@ export async function enterProfile(page: Page) {
 export async function openReview(page: Page) {
   await page.route('**/api/calendar', (route) => route.fulfill({ json: profile }))
   await enterProfile(page)
-  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await page.getByRole('button', { name: 'Create my video' }).click()
 }

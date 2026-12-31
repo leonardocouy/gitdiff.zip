@@ -32,16 +32,16 @@ test('the extended story builds to one reveal, a personalized card and the origi
     'Year card',
     'Skyline',
   ])
-  expect(text).toContain('PRs opened — 186 in 2024, 413 in 2025.')
-  expect(text).toContain('PRs merged — 172 in 2024, 348 in 2025.')
+  expect(text).toContain('Changes proposed — 186 in 2024, 413 in 2025.')
+  expect(text).toContain('Changes merged — 172 in 2024, 348 in 2025.')
   expect(text).toContain('Issues opened — 19 in 2024, 58 in 2025.')
-  expect(text).toContain('316 code reviews. Across 246 pull requests. 155 reviews in 2024.')
+  expect(text).toContain('316 code reviews across 246 proposed changes. 155 reviews in 2024.')
   expect(text).toContain('My top 5 languages across 348 code changes.')
   expect(text).toContain('TypeScript, 134. Python, 48. JavaScript, 16. Rust, 5. Go, 2.')
   expect(text).toContain('2.6× as many contributions as in 2024.')
   expect(text).toContain('Active days — 196 in 2024, 294 in 2025.')
   expect(text).toContain('24 projects')
-  expect(text).toContain('83 of 348 merged PRs were marked as fixes. fix: 79. hotfix: 4.')
+  expect(text).toContain('83 of 348 merged changes were marked as fixes. fix: 79. hotfix: 4.')
   expect(text).toContain('12× as many Python changes')
   expect(text).toContain(film.title)
   expect(text).toContain('7,947 GitHub contributions')
@@ -72,7 +72,7 @@ test('a public calendar fills a long year without inventing developer activity',
   })
   expect(film.scenes.length).toBeGreaterThanOrEqual(10)
   const text = describe(film).transcript
-  expect(text).toContain('Jan 1. My first day of code')
+  expect(text).toContain('Jan 1. My first contribution')
   expect(text).toContain('67 days in a row')
   expect(text).not.toMatch(/projects|TypeScript|review|marked fix/)
   const sparse = finishFilm(prepareFilm(compose(fixture(2025, [0, 0, 3, 0]))), {
@@ -192,9 +192,9 @@ test('quick search shows five named languages, distinct reviewed changes and a b
     'My top 5 project languages across 100 visible commits. TypeScript, 21. C++, 17. Go, 16. Python, 9. Ruby, 8.',
   )
   expect(text).not.toContain('Java, 5.')
-  expect(text).toContain('PRs merged — 8 in 2024, 167 in 2025.')
-  expect(text).toContain('18 pull requests opened in 2025 that I reviewed.')
-  expect(text).toContain('15 of 100 sampled PRs were marked as fixes.')
+  expect(text).toContain('Changes merged — 8 in 2024, 167 in 2025.')
+  expect(text).toContain('18 changes proposed in 2025 that I reviewed.')
+  expect(text).toContain('15 of 100 sampled changes were marked as fixes.')
   expect(text).not.toMatch(/15 of 167|reviews\. Across|on Fridays/)
   expect(JSON.stringify(input.brief)).not.toMatch(/TypeScript|Ruby|2024|2025/)
   expect(film.evidence).toContain('A review may have happened later.')
@@ -226,7 +226,32 @@ test('one measured language gets a singular caption instead of empty ranks', () 
     }),
     { ...choice, surprise: 'streak' },
   )
-  expect(describe(film).lines.find((line) => line.includes('My #1'))).toBe(
-    'My #1 language across 348 code changes. Python, 14.',
+  expect(describe(film).lines).toContain('My top language across 348 code changes. Python, 14.')
+})
+
+test('one fix and one review read naturally without implying a bug count', () => {
+  const input = prepareFilm(compose(exampleDays()), {
+    work: { opened: 1, reviewed: 1, reviews: 1, issues: 0 },
+    insights: {
+      version: 1,
+      current: {
+        ...exampleInsights.current,
+        matched: 1,
+        projects: 1,
+        merged: 1,
+        fix: 1,
+        hotfix: 0,
+        repairWeekdays: [0, 0, 0, 1, 0, 0, 0],
+        files: { python: 1 },
+        duets: [],
+      },
+      previous: null,
+    },
+  })
+  const { transcript } = describe(
+    finishFilm(input, { ...choice, favorite: 'month', surprise: 'repair' }),
   )
+  expect(transcript).toContain('1 code review on 1 proposed change.')
+  expect(transcript).toContain('My merged change was marked as a fix.')
+  expect(transcript).not.toMatch(/1 of 1 |1 bugs?|1 reviews|1 changes/)
 })

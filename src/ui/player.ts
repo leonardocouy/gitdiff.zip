@@ -135,7 +135,7 @@ export function player(film: Film, signal: AbortSignal, onScene: (index: number)
     }
     if (!draw) loading = undefined
     canvas.setAttribute('aria-busy', 'false')
-    result.textContent = 'Could not play this preview. Check your connection and press Play again.'
+    result.textContent = 'The video didn’t play. Check your connection and try again.'
   }
   function playReady() {
     position(time)

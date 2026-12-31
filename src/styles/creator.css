@@ -242,6 +242,7 @@
   min-width: 0;
   padding-right: 18px;
 }
+#quick-help,
 #topics small,
 #focus-hint,
 #import-help summary,
@@ -251,6 +252,9 @@
   font-size: 0.875rem;
   line-height: 1.45;
   font-weight: 500;
+}
+#quick-help {
+  margin-bottom: 6px;
 }
 #topics small {
   display: block;
@@ -314,6 +318,9 @@ input::placeholder {
 }
 .source {
   margin-top: 12px;
+}
+.source a {
+  display: inline-block;
 }
 #import-help details {
   margin-top: 0;

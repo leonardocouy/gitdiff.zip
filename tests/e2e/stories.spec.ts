@@ -25,10 +25,13 @@ test('an enriched import shares only numerical comparisons once and plays an aut
   const data = JSON.parse(ownerFile.buffer.toString())
   data.insights = { version: 1, current: syntheticPeriod, previous: syntheticPrevious }
   await importFile(page, fileOf(data))
-  await expect(page.getByText(/OpenRouter uses/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'What OpenRouter sees' })).toHaveAttribute(
+    'href',
+    '/privacy#ai',
+  )
   expect(requests).toHaveLength(0)
   const sent = page.waitForRequest('**/api/direct')
-  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await page.getByRole('button', { name: 'Create my video' }).click()
   const request = await sent
   expect(request.headers().referer).toBeUndefined()
   expect(request.headers().cookie).toBeUndefined()
@@ -49,10 +52,10 @@ test('an enriched import shares only numerical comparisons once and plays an aut
       repair: { count: 12, of: 100, peak: 7 },
     },
   })
-  await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Export full MP4' })).toBeEnabled()
   await expect(page.locator('#review select,#review input[type=radio]')).toHaveCount(0)
   await expect(page.locator('#transcript')).toContainText(
-    /294 days.*TypeScript.*12 of 100 merged PRs.*7 on Thursdays.*7,947.*My toolbox/,
+    /294 days.*TypeScript.*12 of 100 merged changes.*7 on Thursdays.*7,947.*My toolbox/,
   )
   await expect(page.locator('#score')).toHaveText('Sweep · Electro')
   const song = page.waitForRequest('**/music/radar.m4a')
@@ -75,7 +78,7 @@ test('username lookup sends no identity or calendar to the director', async ({ p
   })
   await enterProfile(page)
   const sent = page.waitForRequest('**/api/direct')
-  await page.getByRole('button', { name: 'Unzip my year' }).click()
+  await page.getByRole('button', { name: 'Create my video' }).click()
   const data = (await sent).postData()!
   expect(data).not.toMatch(/octocat|2025|date|username|level|weeks|TypeScript/)
   expect(JSON.parse(data).surprises.weekend).toEqual({ count: 22, of: 52 })
@@ -90,12 +93,12 @@ test('the visitor can retry after an outage or unsupported choice without anothe
 }) => {
   await page.goto('/')
   await page.getByLabel('Year', { exact: true }).selectOption('2025')
-  await page.getByLabel('Paste the result').fill(ownerFile.buffer.toString())
-  const make = page.getByRole('button', { name: 'Unzip my year' })
+  await page.getByLabel('Paste command output').fill(ownerFile.buffer.toString())
+  const make = page.getByRole('button', { name: 'Create my video' })
   for (const [status, pattern] of [
-    [502, /input is still here/],
+    [502, /Try again with the same data/],
     [429, /1 minute/],
-    [200, /input is still here/],
+    [200, /Try again with the same data/],
   ] as const) {
     await page.route(
       '**/api/direct',
@@ -156,11 +159,11 @@ test('example playback and making a fresh video do not trigger paid inference', 
   })
   await page.goto('/example')
   await expect(page.locator('#transcript')).toContainText(
-    /Just a little side quest.*294 days.*TypeScript.*12×.*4 in 2024 → 48 in 2025.*7,947/,
+    /Which language took off.*294 days.*TypeScript.*12×.*4 in 2024 → 48 in 2025.*7,947/,
   )
   await page.getByRole('slider').press('End')
   await page.locator('#film[aria-busy=false]').waitFor()
-  await page.getByRole('link', { name: 'Unzip my year' }).click()
+  await page.getByRole('link', { name: 'Create my video' }).click()
   await expect(page.locator('#quick')).toHaveValue(/^gh api graphql/)
   expect(posts).toEqual([])
 })

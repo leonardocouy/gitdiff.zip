@@ -6,7 +6,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ baseURL: process.env.BASE_URL, reducedMotion: 'reduce' })
   await page.goto('/example')
-  await page.getByRole('button', { name: 'Save full MP4' }).waitFor()
+  await page.getByRole('button', { name: 'Export full MP4' }).waitFor()
   await page.locator('#save:enabled').waitFor()
   const still = () =>
     page.evaluate(() => {

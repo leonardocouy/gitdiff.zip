@@ -57,8 +57,8 @@ export function describe({ story, scenes }: Film) {
     if (art.kind === 'card') {
       const stat = !art.showRun
         ? countLabel(story.summary.total, 'contribution')
-        : 'Longest streak, ' + countLabel(story.summary.longestRun, 'day')
-      return line + ' ' + story.daysLabel + ' active. ' + stat + '.'
+        : 'Longest streak · ' + countLabel(story.summary.longestRun, 'day')
+      return line + ' ' + countLabel(story.summary.active, 'active day') + '. ' + stat + '.'
     }
     if (art.kind === 'date' && typeof slide[0] !== 'number')
       return line + ' ' + countLabel(art.day.count, 'contribution') + '.'

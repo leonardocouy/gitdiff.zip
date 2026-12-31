@@ -1,5 +1,5 @@
 import { focuses } from './focus'
-import { isRecord, type Range } from './validate'
+import { CalendarError, isRecord, type Range } from './validate'
 
 export const names = {
   ts: 'TypeScript',
@@ -76,7 +76,9 @@ export function previousRange(range: Range): Range | null {
 }
 
 function invalid(): never {
-  throw new Error('This calendar has inconsistent activity details. Export it again.')
+  throw new CalendarError(
+    'This calendar has inconsistent activity details. Run the command again and use the new output.',
+  )
 }
 
 function count(value: unknown): value is number {

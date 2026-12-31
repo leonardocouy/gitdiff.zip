@@ -29,9 +29,9 @@ async function creator(page: Page) {
   await page.locator('#focus summary').click()
   return {
     toggle: (name: string) => page.getByRole('checkbox', { name, exact: true }),
-    create: page.getByRole('button', { name: 'Unzip my year' }),
+    create: page.getByRole('button', { name: 'Create my video' }),
     command: page.getByLabel('GitHub CLI command'),
-    paste: page.getByLabel('Paste the result'),
+    paste: page.getByLabel('Paste command output'),
   }
 }
 
@@ -57,7 +57,7 @@ test('the default includes all topics and a keyboard user can choose several bef
   expect(subset).toContain('primaryLanguage')
   expect(subset).toContain('reviewed-by:')
   expect(subset).not.toMatch(/title|mergedAt|is:issue|2024-/)
-  await page.getByText('Save the focused result as a file').click()
+  await page.getByText('Save as JSON').click()
   await expect(page.getByRole('region', { name: 'File command' })).toContainText(subset)
   await expect(page.getByRole('link', { name: 'download gitdiff.mjs' })).toHaveCount(0)
   await toggle('Select all').press('Space')
@@ -90,7 +90,7 @@ test('a full import makes a different second film without another paste, lookup 
   await expect(page.locator('#transcript')).toContainText('TypeScript')
   await page.locator('#cards summary').click()
   await expect(page.getByRole('link', { name: 'Download ZIP' })).toBeVisible()
-  await page.getByRole('button', { name: 'Change focus' }).click()
+  await page.getByRole('button', { name: 'Change topics' }).click()
   await expect(page.locator('#focus summary')).toBeFocused()
   await expect(page.locator('#pack')).not.toHaveAttribute('href', /blob:/)
   await expect(page.locator('#previews canvas')).toHaveCount(0)
@@ -109,7 +109,7 @@ test('a full import makes a different second film without another paste, lookup 
   await expect(page.locator('#transcript')).toContainText('41 code reviews')
   await expect(page.locator('#transcript')).toContainText('marked as fixes')
   await expect(page.locator('#transcript')).not.toContainText(
-    /TypeScript|streak|weekends|2024|PRs opened/,
+    /TypeScript|streak|weekends|2024|Changes proposed/,
   )
   await expect(page.locator('#score')).toContainText('Full Tilt')
   expect(posted).toEqual(['/api/direct', '/api/direct'])
@@ -136,7 +136,9 @@ test('a focused upload names its topics and blocks an expanded request until the
   expect(Object.keys(data.surprises).sort()).toEqual(['leader', 'review'])
   await expect(page.locator('#transcript')).toContainText('TypeScript')
   await expect(page.locator('#transcript')).toContainText('41 code reviews')
-  await expect(page.locator('#transcript')).not.toContainText(/hotfix|2024|busiest|PRs opened/)
+  await expect(page.locator('#transcript')).not.toContainText(
+    /hotfix|2024|busiest|Changes proposed/,
+  )
 })
 
 test('no review activity gives a local explanation and a calendar-only retry', async ({ page }) => {
@@ -201,7 +203,7 @@ test('a comparison-only cut can save both years with work categories excluded', 
   await expect(table.getByRole('row', { name: 'Active days 139 294' })).toBeVisible()
   await expect(table.getByRole('row', { name: 'Contributions 1,806 7,947' })).toBeVisible()
   const ready = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Comparison PNG' }).click()
+  await page.getByRole('button', { name: 'Save comparison PNG' }).click()
   expect((await ready).suggestedFilename()).toBe('gitdiff-2024-2025.png')
 })
 
@@ -229,7 +231,7 @@ test('a year mismatch can reuse a file or paste without submitting it', async ({
   await expect(create).toBeFocused()
   await expect(year).toHaveValue('2025')
   await expect(paste).toHaveValue('')
-  await expect(page.locator('#focus-name')).toHaveText('All topics')
+  await expect(page.locator('#focus-name')).toHaveText('All selected')
   expect(requests).toEqual([])
   await create.click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your 2025 video')

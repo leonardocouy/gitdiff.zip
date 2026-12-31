@@ -21,7 +21,7 @@ test('cancelled native sharing preserves the file until the profile changes', as
   })
   await mockDirector(page, { song: 'vinyl' })
   await openReview(page)
-  await page.getByRole('button', { name: 'Save full MP4' }).click()
+  await page.getByRole('button', { name: 'Export full MP4' }).click()
   await page
     .getByRole('button', { name: 'Share full video', exact: true })
     .click({ timeout: 90000 })
@@ -38,7 +38,7 @@ test('cancelled native sharing preserves the file until the profile changes', as
   })
   const url = await download.getAttribute('href')
   await page.getByRole('button', { name: 'Next scene', exact: true }).click()
-  await page.getByRole('button', { name: 'Save scene 2', exact: true }).click()
+  await page.getByRole('button', { name: 'Export scene 2', exact: true }).click()
   const sceneLink = page.getByRole('link', { name: 'Download scene 2', exact: true })
   await page.getByRole('button', { name: 'Share scene 2' }).click({ timeout: 30000 })
   await expect(page.getByRole('status')).toHaveText('Scene 2 is ready.')
@@ -64,7 +64,7 @@ test('cancelled native sharing preserves the file until the profile changes', as
       ),
     ).toBe(false)
   await page.getByLabel('GitHub username').fill('another-user')
-  await page.getByRole('button', { name: 'Unzip my year' }).click()
-  await expect(page.getByRole('button', { name: 'Save full MP4' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Create my video' }).click()
+  await expect(page.getByRole('button', { name: 'Export full MP4' })).toBeEnabled()
   await expect(download).toHaveCount(0)
 })

@@ -28,7 +28,7 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
       Your year
       <br /> in code<span>.</span>
     </h1>
-    <p class="intro">Revisit the changes you made on GitHub.</p>
+    <p class="intro">Turn your GitHub activity into a video with music.</p>
     <form id="lookup" method="post" autocomplete="off">
       <div class="methods" role="group" aria-label="Data source">
         <button id="mode-cli" type="button" disabled aria-pressed="true">
@@ -48,9 +48,7 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
         </a>
       </div>
       <div id="cli-field">
-        <span id="quick-help" class="sr-only">
-          Run this command in a terminal with GitHub CLI.
-        </span>
+        <p id="quick-help">Sign in to GitHub CLI, then run this in your terminal.</p>
         <div class="quick-command">
           <span aria-hidden="true">$</span>
           <input
@@ -68,14 +66,14 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
         <details id="focus">
           <summary>
             <Fragment set:html={icons.sliders.toSVG({ height: 16 })} />
-            Story focus
+            Choose topics
             <span id="focus-name" aria-live="polite">
-              All topics
+              All selected
             </span>
             <Fragment set:html={icons['chevron-down'].toSVG({ height: 16 })} />
           </summary>
           <fieldset id="topics" disabled>
-            <legend class="sr-only">Choose topics for your story</legend>
+            <legend class="sr-only">Choose topics for your video</legend>
             <label class="all-topics">
               <input type="checkbox" id="all-topics" checked />
               Select all
@@ -91,12 +89,10 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
               </label>
             ))}
           </fieldset>
-          <p id="focus-hint" role="status">
-            AI picks highlights from all topics. Every command includes your calendar.
-          </p>
+          <p id="focus-hint" role="status"></p>
         </details>
         <div class="input-source">
-          <label for="calendar-json">Paste the result</label>
+          <label for="calendar-json">Paste command output</label>
           <button id="choose-file" type="button" class="link" disabled>
             <Fragment set:html={icons['file-directory-open-fill'].toSVG({ height: 16 })} /> Choose
             file
@@ -116,7 +112,7 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
           autocomplete="off"
           autocapitalize="none"
           spellcheck="false"
-          placeholder="Paste the JSON from your terminal"
+          placeholder='{"totalContributions":1280,…}'
         ></textarea>
         <p id="file-info" role="status"></p>
       </div>
@@ -134,47 +130,52 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
             spellcheck="false"
             autocorrect="off"
             type="text"
-            placeholder="GitHub username"
+            placeholder="octocat"
           />
         </label>
         <button class="primary" type="submit" id="create" disabled>
-          <span>Unzip my year</span>
+          <span>Create my video</span>
           <Fragment set:html={icons['arrow-right'].toSVG({ height: 20 })} />
         </button>
       </div>
       <p id="error" role="alert"></p>
-      <p class="source">OpenRouter uses summary counts to choose highlights and music.</p>
+      <p class="source">
+        AI uses your counts to pick highlights and music.{' '}
+        <a href="/privacy#ai">What OpenRouter sees</a>
+      </p>
       <p role="status" class="sr-only" id="loading"></p>
-      <span id="stalled">If stuck, reload the page.</span>
+      <span id="stalled">If the form doesn’t load, reload the page.</span>
       <div id="import-help" hidden>
         <details>
           <summary>
-            <span id="export-label">Save a file or run a full scan</span>
+            <span id="export-label">File and scan options</span>
           </summary>
-          <h2>Save the quick result</h2>
+          <h2>Save the output as JSON</h2>
           <p>
-            In Bash or Zsh, run this command to save a private JSON file. Choose it above. Existing
-            files stay untouched.{' '}
+            Run this in Bash or Zsh to save a private JSON file. The command won’t overwrite files.
+            Select <strong>Choose file</strong> to open it.{' '}
             <a href={repository.command} target="_blank" rel="noopener noreferrer">
               Inspect the command on GitHub
             </a>
           </p>
           <pre tabindex="0" role="region" aria-label="File command"><code id="command"></code></pre>
-          <button type="button" class="secondary" id="copy">
-            <Fragment set:html={icons.copy.toSVG()} /> <span>Copy file command</span>
+          <button type="button" class="secondary" id="copy" aria-label="Copy file command">
+            <Fragment set:html={icons.copy.toSVG()} />{' '}
+            <span aria-live="polite">Copy file command</span>
           </button>
           <div id="full-scan">
-            <h2>Scan all topics</h2>
+            <h2>Run a full scan</h2>
             <p>
-              For submitted reviews, fix counts and languages in changed files,{' '}
+              The full scan checks merged changes, languages and submitted reviews across all
+              topics.{' '}
               <a href="/gitdiff.mjs" download="gitdiff.mjs">
-                download gitdiff.mjs
-              </a>
-              . Inspect it first. Run it with Bun and GitHub CLI in the download folder.
+                Download gitdiff.mjs
+              </a>{' '}
+              and review it. Sign in to GitHub CLI, then run this with Bun in the download folder.
             </p>
             <pre><code id="scan-command"></code></pre>
             <p>
-              Choose <code id="scan-file"></code> above.{' '}
+              Use <strong>Choose file</strong> to open <code id="scan-file"></code>.{' '}
               <a href="/how-it-works#detailed-export">How the scan works</a>
             </p>
           </div>
@@ -182,7 +183,7 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
       </div>
       <noscript>
         <p>
-          Enable JavaScript to create a video. You can still read the{' '}
+          Turn on JavaScript to create a video. You can still read the{' '}
           <a href="/example">example transcript</a>.
         </p>
       </noscript>

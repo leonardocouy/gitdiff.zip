@@ -29,7 +29,7 @@ export async function review(
     const button = document.createElement('button')
     button.type = 'button'
     button.textContent = String(i + 1).padStart(2, '0') + '  ' + film.scenes[i]!.label
-    button.setAttribute('aria-label', 'Go to scene ' + button.textContent)
+    button.setAttribute('aria-label', 'Scene ' + button.textContent)
     button.addEventListener(
       'click',
       () => {
@@ -40,7 +40,7 @@ export async function review(
       options,
     )
     item.appendChild(button)
-    item.appendChild(document.createTextNode(line))
+    item.appendChild(document.createTextNode(' ' + line))
     return item
   })
   transcript.replaceChildren(...links)
