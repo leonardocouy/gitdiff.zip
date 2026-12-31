@@ -1,6 +1,6 @@
 # Release and recover a Worker
 
-Start with `bun run verify` on a clean local build. Read the [quality checks](quality.md) and confirm authorization for the target. Staging is public to anyone with the URL. Its pages and robots rules discourage indexing.
+Every push to `main` starts [Release](../../.github/workflows/release.yml). A merge can publish to production. For a manual release, confirm the target and run `bun run verify` on a clean local build. Read the [quality checks](quality.md). Staging is public to anyone with the URL. Its pages and robots rules discourage indexing.
 
 See the [December 17 staging report](../releases/2026-12-17.md) for measured results and version history. Read current traffic from Cloudflare before any switch.
 
@@ -19,8 +19,8 @@ Use `src/config/deployment.ts` and `cloudflare.config.ts` as the source of truth
 | `DEPLOY_TARGET`                                 | Release operator or workflow input. Choose staging or production explicitly.                                                                           |
 | `SITE_URL`                                      | Release operator or environment variable in GitHub Actions. Use the exact HTTPS origin.                                                                |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Protected deployment environment for CI. Use the intended account and minimum Worker release permissions. Local users can use their authenticated CLI. |
-| `POSTHOG_PROJECT_TOKEN`                         | Worker secret from the release environment. Local deployment can read the linked project through Hog.                                                  |
-| `OPENROUTER_API_KEY`                            | Protected Worker secret for the director. Supply it to the deployment command only.                                                                    |
+| `POSTHOG_PROJECT_TOKEN`                         | Worker secret. A local bootstrap can read the linked project through Hog. Hosted releases inherit it.                                                  |
+| `OPENROUTER_API_KEY`                            | Worker secret for the director. Supply it only for local bootstrap or key rotation. Hosted releases inherit it.                                        |
 | `GITDIFF_INGEST_KEY`, `GITDIFF_DIRECTOR_KEY`    | Internal to the deployment child process. Keep only the placeholder in `scripts/worker-secrets.env`.                                                   |
 | `BASE_URL`                                      | Browser test runner. The preview runner and smoke script set it.                                                                                       |
 | `PORT`                                          | Optional local Compose port.                                                                                                                           |
@@ -84,8 +84,16 @@ After reviewing the target and version, repeat the last command without `--dry-r
 
 ## Repository workflow
 
-`.github/workflows/ci.yml` checks pull requests and main. The manual release workflow verifies the local build first. It builds again for the selected environment, reads the previous version and publishes the reviewed output. A failed smoke test requests restoration when a previous 100% version exists.
+1. Pull requests run [Verify](../../.github/workflows/ci.yml) without deployment credentials. Each push to `main`, including a squash merge, starts Release and calls Verify once. Both the quality and Docker jobs must pass.
+2. Release builds for production, runs browser and MP4 checks, then dry-runs a version upload. It serializes runs for the same environment. An active rollout can finish its smoke test and recovery.
+3. The [release script](../../.github/scripts/release.sh) records the version serving all traffic. It uploads the tested build, checks both inherited secrets and selects the exact version from the upload receipt. Only the current `main` commit can switch production traffic.
+4. The smoke test compares deployed assets, checks the public routes, loads a public GitHub calendar and downloads an MP4. It intercepts the AI response and disables production analytics. Verify a live decision separately with fictional counts.
+5. If the smoke test fails, Release restores the previous version only while the failed version still serves all traffic. Inspect the run summary and current traffic after a failure. For a split, an intervening deployment or a rejected restore, follow [manual recovery](#restore-an-existing-version).
 
-The release smoke test uses the real public calendar and an intercepted director decision to avoid paid CI calls. Verify a live decision separately in an authorized environment.
+Use **Actions → Release → Run workflow** for a staging rehearsal or a production retry. Select `main` for production. Revert a faulty commit through a pull request to keep the next release from shipping it again. Run `bash tests/release/traffic.sh` with Bash and jq to test the switch and rollback offline.
 
-Before using hosted Actions, configure environment protection, variables and secrets for each target. Inspect deployment state after any failure. CI cannot prove device sharing or search visibility.
+### GitHub environments
+
+Restrict the `production` environment to the `main` branch. Set `SITE_URL` to `https://gitdiff.zip`. Store `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as environment secrets. Give the account token [Editor access to the individual Worker](https://developers.cloudflare.com/workers/authorization/workers/) only. Rotate it before expiry. Use separate credentials and the preview origin for `staging`.
+
+Hosted releases require an existing Worker with both runtime secrets and one version serving 100% of traffic. They leave custom domains and routes unchanged. Use the local commands above to bootstrap a Worker, rotate runtime secrets or change routing. Forks must configure their own targets before dispatching a release.

@@ -1,5 +1,7 @@
 name: Release
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       target:
@@ -10,18 +12,24 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: release-${{ inputs.target }}
+  group: release-${{ inputs.target || 'production' }}
   cancel-in-progress: false
 jobs:
   verify:
     uses: ./.github/workflows/ci.yml
   release:
     needs: verify
+    if: >-
+      success() && !github.event.deleted &&
+      (github.event_name == 'workflow_dispatch' || !github.event.repository.fork) &&
+      (inputs.target == 'staging' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment: ${{ inputs.target }}
+    timeout-minutes: 25
+    environment:
+      name: ${{ inputs.target || 'production' }}
+      url: ${{ vars.SITE_URL }}
     env:
-      DEPLOY_TARGET: ${{ inputs.target }}
+      DEPLOY_TARGET: ${{ inputs.target || 'production' }}
       SITE_URL: ${{ vars.SITE_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,38 +41,23 @@ jobs:
           bun run build
           bun run test:e2e
           bun run test:media
-      - name: Record the previous version
-        id: previous
+          bun run deploy --version-only
+      - name: Upload and promote the verified version
+        id: publish
         env:
+          GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          worker=$(bun scripts/target.ts)
-          echo "worker=$worker" >> "$GITHUB_OUTPUT"
-          scripts=$(bunx cf workers scripts search --name "$worker")
-          if jq -e --arg name "$worker" 'any(.[]; .script_name == $name)' <<<"$scripts" > /dev/null; then
-            version=$(bunx cf workers deployments list --worker "$worker" | jq -er '.deployments[0].versions[] | select(.percentage == 100) | .version_id')
-            echo "version=$version" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Review and publish the prebuilt Worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
-        run: |
-          bun run deploy
-          bun run deploy --publish
+        run: bash .github/scripts/release.sh publish
       - name: Verify the public routes and export
         id: smoke
+        if: steps.publish.outputs.version != ''
         run: bun run smoke
       - name: Restore the previous version after a failed smoke test
-        if: failure() && steps.smoke.outcome == 'failure' && steps.previous.outputs.version != ''
+        if: failure() && steps.smoke.outcome == 'failure'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          WORKER: ${{ steps.previous.outputs.worker }}
-          PREVIOUS: ${{ steps.previous.outputs.version }}
-        run: |
-          versions=$(jq -cn --arg id "$PREVIOUS" '[{version_id:$id,percentage:100}]')
-          bunx cf workers deployments create --worker "$WORKER" --strategy percentage --versions "$versions"
+          VERSION: ${{ steps.publish.outputs.version }}
+          PREVIOUS: ${{ steps.publish.outputs.previous }}
+        run: bash .github/scripts/release.sh rollback
