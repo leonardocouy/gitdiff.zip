@@ -4,8 +4,15 @@ import project from '../posthog.json' with { type: 'json' }
 const { DEPLOY_TARGET, SITE_URL, POSTHOG_PROJECT_TOKEN, OPENROUTER_API_KEY } = process.env
 const target = deployment(DEPLOY_TARGET, SITE_URL)
 const args = process.argv.slice(2)
-if (!target.deployed || args.some((arg) => !['--publish', '--from-hog'].includes(arg)))
-  throw new Error('Set DEPLOY_TARGET and SITE_URL. Usage: bun run deploy [--from-hog] [--publish]')
+const versionOnly = args.includes('--version-only')
+if (
+  !target.deployed ||
+  (versionOnly && args.includes('--from-hog')) ||
+  args.some((arg) => !['--publish', '--from-hog', '--version-only'].includes(arg))
+)
+  throw new Error(
+    'Set DEPLOY_TARGET and SITE_URL. Usage: bun run deploy [--from-hog | --version-only] [--publish]',
+  )
 const output = '.cloudflare/output/v1/workers/default/'
 const manifest = await Bun.file(output + 'worker.config.json').json()
 const html = await Bun.file(output + 'assets/index.html').text()
@@ -31,21 +38,24 @@ function tokenFromHog() {
     throw new Error('Unexpected PostHog project or region.')
   return info.api_token as string | undefined
 }
-if (!OPENROUTER_API_KEY) throw new Error('Supply OPENROUTER_API_KEY to deploy the director.')
-const token = args.includes('--from-hog') ? tokenFromHog() : POSTHOG_PROJECT_TOKEN
-if (!token) throw new Error('Supply POSTHOG_PROJECT_TOKEN or use --from-hog.')
 const revision = Bun.spawnSync(['git', 'rev-parse', '--short', 'HEAD']).stdout.toString().trim()
-const flags = [
-  '--prebuilt',
-  '--secrets-file',
-  'scripts/worker-secrets.env',
-  '--message',
-  'Git revision ' + revision,
-]
+const flags = ['--prebuilt', '--message', 'Git revision ' + revision]
 if (!args.includes('--publish')) flags.push('--dry-run')
 console.log('Deploy target', target.worker, target.origin, revision)
-const run = Bun.spawn(['bunx', 'cf', 'deploy', ...flags], {
-  env: { ...process.env, GITDIFF_INGEST_KEY: token, GITDIFF_DIRECTOR_KEY: OPENROUTER_API_KEY },
+
+// A version upload inherits the existing Worker’s secrets and leaves its routes unchanged.
+const command = versionOnly ? ['workers', 'versions', 'create'] : ['deploy']
+const env = { ...process.env }
+if (!versionOnly) {
+  if (!OPENROUTER_API_KEY) throw new Error('Supply OPENROUTER_API_KEY to deploy the director.')
+  const token = args.includes('--from-hog') ? tokenFromHog() : POSTHOG_PROJECT_TOKEN
+  if (!token) throw new Error('Supply POSTHOG_PROJECT_TOKEN or use --from-hog.')
+  env.GITDIFF_INGEST_KEY = token
+  env.GITDIFF_DIRECTOR_KEY = OPENROUTER_API_KEY
+  flags.push('--secrets-file', 'scripts/worker-secrets.env')
+}
+const run = Bun.spawn(['bunx', 'cf', ...command, ...flags], {
+  env,
   stdio: ['ignore', 'inherit', 'inherit'],
 })
 process.exitCode = await run.exited

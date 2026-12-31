@@ -1,8 +1,6 @@
 name: Verify
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_call:
 permissions:
   contents: read
@@ -15,6 +13,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/toolchain
+      - name: Check release and rollback behavior
+        run: bash tests/release/traffic.sh
       - name: Check generated credits
         run: |
           bun run licenses

@@ -36,7 +36,7 @@ Make a story of up to 12 scenes from a validated calendar. The director selects 
 - Keep `gitdiff.zip` in `src/config/site.ts`. Keep the Worker and repository names in their existing configuration. Use staging for authorized rehearsals.
 - Define topic checkboxes in `src/calendar/focus.ts`. Keep all available topics checked on first load. Apply exclusions to the query, import, model choices, scenes, transcript and comparison.
 - Use `src/story/theme.ts` for the palette and `src/story/brand.ts` for the cards. Load the ZIP writer only on request. Keep the public share image free of personal data.
-- Publish only when authorized. Check the target, inspect the dry run and record the previous version.
+- A push or merge to `main` publishes to production after both checks pass. Confirm authorization before merging. Check the release and smoke test. For manual releases, inspect the dry run and record the previous version.
 
 ## UI writing
 
