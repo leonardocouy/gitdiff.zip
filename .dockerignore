@@ -9,5 +9,8 @@
 !src/**
 !public/
 !public/**
+!scripts/local-db.ts
+!migrations/
+!migrations/*.sql
 !scripts/gh/
 !scripts/gh/*.ts

@@ -21,6 +21,8 @@ if (
   manifest.workersDev !== !target.production ||
   manifest.domains?.[0] !== target.domain ||
   manifest.domains?.length > 1 ||
+  manifest.env.RECAPS?.id !== target.database ||
+  manifest.env.PUBLISH_LIMIT?.type !== 'rate-limit' ||
   manifest.env.POSTHOG_PROJECT_TOKEN?.type !== 'secret' ||
   manifest.env.OPENROUTER_API_KEY?.type !== 'secret' ||
   !html.includes('rel="canonical" href="' + target.origin + '/"') ||

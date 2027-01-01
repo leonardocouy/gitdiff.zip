@@ -1,17 +1,28 @@
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import icons from '@primer/octicons'
 import cloudflare from '@astrojs/cloudflare'
 import sitemap from '@astrojs/sitemap'
 import { defineConfig } from 'astro/config'
 import { deployment } from './src/config/deployment'
 
+const pageHeaders = readFileSync(new URL('./public/_headers', import.meta.url), 'utf8')
+  .trim()
+  .split('\n')
+  .slice(1)
+  .map((line) => line.trim().split(': '))
 const target = deployment(process.env.DEPLOY_TARGET, process.env.SITE_URL)
 
 export default defineConfig({
   site: target.origin,
   session: false,
   trailingSlash: 'never',
-  adapter: cloudflare({ imageService: 'compile' }),
+  adapter: cloudflare({
+    imageService: 'compile',
+    persistState: process.env.GITDIFF_PREVIEW_STATE
+      ? { path: process.env.GITDIFF_PREVIEW_STATE }
+      : true,
+  }),
   integrations: [sitemap()],
   build: { format: 'file', inlineStylesheets: 'always' },
   vite: {
@@ -31,6 +42,12 @@ export default defineConfig({
       },
     ],
     define: {
+      'import.meta.env.WORDMARK': JSON.stringify(
+        readFileSync(new URL('./public/logos/gitdiff-on-dark.svg', import.meta.url), 'utf8')
+          .replace(/^.*?<title>.*?<\/title>/, '')
+          .replace(/<\/svg>\s*$/, ''),
+      ),
+      'import.meta.env.PAGE_HEADERS': JSON.stringify(pageHeaders),
       'import.meta.env.BRANCH_PATH': JSON.stringify(
         icons['git-branch'].heights[16]!.path.split('"')[1],
       ),

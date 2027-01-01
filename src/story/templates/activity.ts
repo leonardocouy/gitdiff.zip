@@ -151,7 +151,7 @@ export function comparison(c: Pen, rows: Metric[], year: string) {
   }
 }
 
-export function reviews(c: Pen, angle: Angle) {
+export function reviews(c: Pen, angle: Pick<Angle, 'marks'>) {
   const previous = angle.marks.previousReviews
   return ({ since, enter, beat, pulse }: Shot) => {
     c.translate(540, 1238 + (1 - enter) * 152)

@@ -15,6 +15,8 @@ Run `bun run verify` from a local checkout. Install Chrome, unzip, FFmpeg and FF
 | Example poster                                | `bun run artwork`             | Review the example cover and rebuild. The kit supplies the separate social card.                                                               |
 | Bundled libraries and fonts                   | `bun run licenses`            | Review `public/licenses.txt` and changes to the sources.                                                                                       |
 
+Run `bun run test:worker` for D1 access and social preview checks. It also runs at the start of `bun run test:e2e`. Use only generated keys and fictional data.
+
 Run browser suites sequentially. They share a Playwright output directory. The director fixture intercepts live creation requests.
 
 The test runner starts a fresh Astro preview on an available loopback port. It stops that process on completion. Use synthetic calendars. Keep private files out of traces, screenshots and CI artifacts.

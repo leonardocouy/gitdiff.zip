@@ -5,7 +5,7 @@ import { chapters, type Scene, type Metric } from './chapters'
 import { countLabel, type Story } from './compose'
 import type { Brief, Decision, Surprise } from './director'
 
-const endings: Record<Surprise, Record<Decision['tone'], string>> = {
+export const endings: Record<Surprise, Record<Decision['tone'], string>> = {
   comparison: {
     dry: 'Same me. New numbers.',
     playful: 'Plot twist.',
@@ -156,7 +156,9 @@ function comparisonCard(
 }
 export type Comparison = NonNullable<ReturnType<typeof comparisonCard>>
 
-export function finishFilm(input: ReturnType<typeof prepareFilm>, decision: Decision) {
+export type Prepared = ReturnType<typeof prepareFilm>
+
+export function finishFilm(input: Prepared, decision: Decision) {
   const { story, features, twists } = input
   const favorite = features.find((f) => f.kind === decision.favorite)
   const edit = twists.find((s) => s.kind === decision.surprise)
@@ -174,7 +176,7 @@ export function finishFilm(input: ReturnType<typeof prepareFilm>, decision: Deci
     input.selected.includes('rhythm'),
   )
   return {
-    story: { ...story, edit },
+    story,
     scenes,
     title: decision.title,
     comparison: comparisonCard(scenes, input.facts, input.selected),

@@ -35,7 +35,9 @@ Under **Check the numbers**, **Save comparison PNG** exports the rows in the tab
 
 Use the same `brandCard` function for the opening, closing and share cards. The opening adds the selected question. The last 1.6 seconds of the skyline animate the plus and minus on paper. Seek to 2.8 seconds into that scene to inspect the actual calendar. Keep the final still on the skyline.
 
-The ridge uses a seed made from the local counts. It does not plot a statistic. Never request a login for that seed. The share ZIP includes three sets of three PNGs, generated in sequence. Load `client-zip` only when **Share cards** opens. Clean up object URLs and preview canvases on exit. Test a device without a video encoder.
+The ridge and skyline use activity levels so a public link can recreate the artwork without daily counts. It does not plot a statistic. Never request a login for that seed. The share ZIP includes three sets of three PNGs, generated in sequence. Load `client-zip` only when **Share cards** opens. Clean up object URLs and preview canvases on exit. Test a device without a video encoder.
+
+For iPhone Safari, encode scene and comparison PNGs as blobs. Keep the object URL valid until the next save or until the player closes. Check the downloaded pixels as well as the file name. See [sharing](sharing.md) for published playback.
 
 ## Change the music
 

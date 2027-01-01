@@ -230,6 +230,7 @@ export function player(film: Film, signal: AbortSignal, onScene: (index: number)
     (event) => {
       if (
         movie.inert ||
+        document.querySelector('dialog[open]') ||
         get('review').hidden ||
         event.target === scrub ||
         event.metaKey ||
@@ -267,7 +268,7 @@ export function player(film: Film, signal: AbortSignal, onScene: (index: number)
     if (!draw) await prepare()
     if (signal.aborted || current !== index) return
     jump(index)
-    return canvas.toDataURL('image/png')
+    return canvas
   }
-  return { load, pause, jump, snapshot, loadMix }
+  return { load, pause, jump, snapshot, loadMix, scene: () => current }
 }

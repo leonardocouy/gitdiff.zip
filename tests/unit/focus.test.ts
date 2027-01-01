@@ -7,6 +7,9 @@ import { compose } from '../../src/story/compose'
 import { readBrief, readDecision } from '../../src/story/director'
 import { exampleDays, exampleInsights } from '../../src/story/example'
 import { finishFilm, prepareFilm } from '../../src/story/film'
+import { readPublication } from '../../src/server/publication'
+import { publishable, replay } from '../../src/story/publication'
+import { recut } from '../../src/story/recut'
 import { describe } from '../../src/story/transcript'
 
 const story = compose(exampleDays())
@@ -63,6 +66,13 @@ test('the same full scan can support any selection without leaking omitted topic
         tone: 'warm',
         song: 'rally',
       })
+      const cut = readPublication(JSON.parse(JSON.stringify(publishable(film))))
+      if (!cut)
+        throw new Error('Invalid publication for ' + topics.join(', ') + ' with ' + twist.kind)
+      const published = replay(cut)
+      expect(describe(published)).toEqual(describe(film))
+      const { next } = recut(published)
+      expect(readBrief(next)).toEqual(next)
       const text = [describe(film).transcript, film.evidence, JSON.stringify(film.comparison)].join(
         ' ',
       )

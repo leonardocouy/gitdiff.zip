@@ -1,6 +1,7 @@
 import { isRecord, todayUTC, validateCalendar, yearRange, type Range } from '../calendar/validate'
 import { previousRange } from '../calendar/evidence'
 import { reply } from './http'
+import { namePattern } from '../story/links'
 
 type Lookup = { username: string; range: Range }
 
@@ -8,7 +9,7 @@ export function lookupInput(input: unknown, today = todayUTC()): Lookup | null {
   if (!isRecord(input) || typeof input.username !== 'string' || typeof input.year !== 'number')
     return null
   const username = input.username.trim().replace(/^@/, '')
-  if (username.length > 39 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(username)) return null
+  if (username.length > 39 || !namePattern.test(username)) return null
   try {
     return { username, range: yearRange(input.year, today) }
   } catch {

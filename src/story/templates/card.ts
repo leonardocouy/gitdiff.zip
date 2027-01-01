@@ -39,7 +39,7 @@ function split(title: string) {
 
 export function yearCard(c: Pen, story: Story, title: string, weeks: number, showRun: boolean) {
   const [first, last] = split(title)
-  const seed = story.days.reduce((hash, day) => (Math.imul(hash, 31) + day.count) >>> 0, 17)
+  const seed = story.days.reduce((hash, day) => (Math.imul(hash, 31) + day.level) >>> 0, 17)
   const rows = Array.from({ length: 9 }, (_, row) =>
     Array.from({ length: 5 }, (_, col) => {
       if (row === 0) return col === 1 || (col === 2 && seed % 2 === 1)

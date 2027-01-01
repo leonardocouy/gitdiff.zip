@@ -9,8 +9,9 @@ interface Props {
   title?: string
   description?: string
   noindex?: boolean
+  preview?: string
 }
-const { title = site.title, description = site.description, noindex = false } = Astro.props
+const { title = site.title, description = site.description, noindex = false, preview } = Astro.props
 const origin = Astro.site!
 const pageTitle = title + ' · ' + site.name
 const colors = {
@@ -19,7 +20,7 @@ const colors = {
 }
 const path = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
 const canonical = new URL(path, origin)
-const image = new URL('/social.png', origin)
+const image = new URL(preview ?? '/social.png', origin)
 const home = path === '/'
 const metadata = {
   '@context': 'https://schema.org',
@@ -96,7 +97,10 @@ const metadata = {
     <meta
       property="og:image:alt"
       content={
-        site.name + ' · 2026 · You made a diff. A mountain built from green contribution squares.'
+        preview
+          ? description
+          : site.name +
+            ' · 2026 · You made a diff. A mountain built from green contribution squares.'
       }
     />
     <meta name="twitter:card" content="summary_large_image" />

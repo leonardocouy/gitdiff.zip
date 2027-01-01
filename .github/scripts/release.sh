@@ -55,8 +55,9 @@ version=$(jq -ser --arg worker "$worker" '
   | select(length == 1) | .[0].version_id | select(type == "string" and length > 0)
 ' "$receipt")
 bunx cf workers versions get "$version" --worker "$worker" |
-  jq -e '[.bindings[] | select(.type == "secret_text") | .name] |
-    contains(["OPENROUTER_API_KEY","POSTHOG_PROJECT_TOKEN"])' >/dev/null
+  jq -e 'any(.bindings[]; .name == "RECAPS" and .type == "d1") and
+    ([.bindings[] | select(.type == "secret_text") | .name] |
+      contains(["OPENROUTER_API_KEY","POSTHOG_PROJECT_TOKEN"]))' >/dev/null
 
 check_main
 switch_traffic "$previous" "$version" "Git revision ${GITHUB_SHA:0:7}"

@@ -27,7 +27,8 @@ function illustration(c: Pen, film: Film, art: Art): Illustration {
     case 'opening':
       return {
         cue: 0,
-        paint: (q) => brandCard(c, story, 'cover', 'story', q.since, story.edit.hook.join(' ')),
+        paint: (q) =>
+          brandCard(c, story, 'cover', 'story', q.since, film.scenes[0]!.slide.join(' ')),
       }
     case 'days':
       return { cue: 1, paint: circuit(c, story) }
@@ -48,7 +49,7 @@ function illustration(c: Pen, film: Film, art: Art): Illustration {
         : feature.weekends
           ? radar(c, story, feature.weekends)
           : feature.kind === 'projects'
-            ? orbit(c, story, feature.stats.count)
+            ? orbit(c, story, feature.count)
             : calendarMonth(c, story)
       return { cue: 2, paint }
     }

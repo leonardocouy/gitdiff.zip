@@ -20,7 +20,7 @@
   </a>
 </p>
 
-Turn a year on GitHub into a vertical video with music. Enter your username or import GitHub CLI data. Share the full video, a scene or a set of 9 images.
+Turn a year on GitHub into a vertical video with music. Enter your username or import GitHub CLI data. Compare cuts, publish a link or download the video, a scene or 9 images.
 
 [Create your recap](https://gitdiff.zip/) · [Watch with music](https://gitdiff.zip/example) · [Architecture](#architecture) · [Contribute](CONTRIBUTING.md)
 
@@ -47,9 +47,21 @@ Turn a year on GitHub into a vertical video with music. Enter your username or i
 2. Select **Username** for a public calendar. For languages, pull requests and reviews, use **GitHub CLI** and follow the steps below.
 3. Select **Create my video**. AI picks the highlights and music, sets the tone and names your year card.
 4. Tap either side of the video or use the arrow keys. Jump to a scene from **Video transcript**. Open **Check the numbers** to see how each count works.
-5. Select **Export full MP4** or **Export scene**, then download or share the file. For images, save a scene as a PNG or open **Share cards** and select **Download ZIP**.
+5. Select **Try another cut** for a different track and a new reveal when possible. Compare drafts in this tab. **Refresh activity** fetches a new public calendar.
+6. Choose **Share video** and **Publish link** to share your chosen cut. Clear the optional username for an anonymous link.
+7. Select **Export full MP4** or **Export scene**, then download or share the file. For images, save a scene as a PNG or open **Share cards** and select **Download ZIP**.
 
 Each scene lasts 4.8 seconds. The longest video runs for 57.6 seconds across 12 scenes. **Full Tilt** is the default track. AI can select another track to match your highlights.
+
+### Keep one link
+
+A link such as `gitdiff.zip/octocat-X3a29Lm82pQ4` opens the last cut you published. Anyone with the link can watch and download it. To open on a highlight, select a scene and check **Start at scene** in **Share link**.
+
+<img src="docs/readme/shared.png" width="560" alt="Link preview for a fictional Side Quest Specialist with 7,947 contributions across 294 active days in 2025.">
+
+Your browser remembers the link under **My published videos**. Open **Manage link** and save the private edit link somewhere safe. It grants permission to replace or remove the video on another device. We can’t recover a lost key. Usernames are unverified.
+
+Try a different cut or use **Manage link → Use new activity**. Nothing changes publicly until you choose **Update link → Replace published video**. To take the video down, use **Manage link → Unpublish → Remove link**.
 
 ### Use GitHub CLI
 
@@ -71,9 +83,9 @@ The scan checks authors, counts reviews by submission date and ranks languages b
 
 ### What leaves your device?
 
-Each valid submission sends topic codes and counts through the Cloudflare Worker to OpenRouter. The model receives no names, dates, titles or file paths. Changing topics, watching the example and exporting files make no AI requests.
+Creating a video or requesting a new cut sends topic codes and counts through the Cloudflare Worker to OpenRouter. Another cut includes the previous track code. The model receives no names, dates, titles or file paths. Changing topics, watching the example and exporting files make no AI requests.
 
-For a public calendar, the Worker sends the username and year to GitHub. For an import, your browser reads the JSON locally. The app uses no database. See [privacy](https://gitdiff.zip/privacy), [how AI chooses highlights](docs/agents/director.md) and [why totals can differ](docs/adr/0002-visibility.md).
+For a public calendar, the Worker sends the username and year to GitHub. For an import, your browser reads the JSON locally. Only **Publish link** or **Replace published video** saves the selected scenes, activity heatmap and soundtrack code in Cloudflare D1. The original JSON and exported files stay on your device. See [privacy](https://gitdiff.zip/privacy), [how AI chooses highlights](docs/agents/director.md) and [why totals can differ](docs/adr/0002-visibility.md).
 
 ## Run locally
 
@@ -115,13 +127,15 @@ The full suite uses Chrome, WebKit, unzip, FFmpeg and FFprobe. On a compatible M
 
 ## Architecture
 
-Your browser reads CLI files and renders videos on your device. A Cloudflare Worker handles both API routes. For a public calendar, the Worker sends your username and year to GitHub.
+Your browser reads CLI files and renders videos on your device. A Cloudflare Worker handles calendar lookups, AI choices, anonymous events and publishing. For a public calendar, the Worker sends your username and year to GitHub.
 
 <p align="center">
   <img src="docs/readme/architecture.svg" width="570" alt="The browser gets a public calendar through /api/calendar or reads a CLI export locally. It exchanges a summary for story choices through /api/direct and exports MP4, PNG or ZIP files locally.">
 </p>
 
 The [director](src/server/director.ts) sends counts and topic codes to OpenRouter. The model chooses highlights and music. The example uses a [recorded choice](src/story/example.ts) and needs no API key. The [renderer](src/story/render.ts) draws the same frames for playback and [MP4 export](src/export/mp4.ts).
+
+The [sharing guide](docs/agents/sharing.md) covers edit keys, D1 migrations, public playback and link previews. Local development uses a local D1 database.
 
 ## Contribute
 

@@ -4,7 +4,7 @@ import type { Brief, Decision } from '../../src/story/director'
 
 export function mockDirector(page: Page, pick: Partial<Decision> = {}) {
   return page.route('**/api/direct', (route) => {
-    const { surprises, favorites } = route.request().postDataJSON() as Brief
+    const { surprises, favorites, previousSong } = route.request().postDataJSON() as Brief
     const json: Decision = {
       title: 'Calendar Captain',
       favorite: favorites.languages
@@ -12,7 +12,7 @@ export function mockDirector(page: Page, pick: Partial<Decision> = {}) {
         : (Object.keys(favorites)[0] as Decision['favorite']),
       surprise: Object.keys(surprises)[0] as Decision['surprise'],
       tone: 'warm',
-      song: defaultSong.id,
+      song: previousSong === defaultSong.id ? 'arcade' : defaultSong.id,
       ...pick,
     }
     return route.fulfill({ json })

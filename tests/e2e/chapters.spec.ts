@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { expect } from '@playwright/test'
+import sharp from 'sharp'
 import { test } from '../fixtures/director'
 import { openReview } from '../fixtures/profile'
 
@@ -89,13 +90,21 @@ test('a phone without H.264 can save the selected scene as a full-resolution sti
   await save.click()
   const download = await pending
   expect(download.suggestedFilename()).toEqual('gitdiff-2025-scene-10.png')
+  expect(new URL(download.url()).origin).toBe(new URL(page.url()).origin)
   const image = await readFile(await download.path())
   expect(image.readUInt32BE(16)).toBe(1080)
   expect(image.readUInt32BE(20)).toBe(1920)
   const preview = await page
     .locator('#film')
     .evaluate((c: HTMLCanvasElement) => c.toDataURL().split(',')[1])
-  expect(image.toString('base64') === preview).toBe(true)
+  const pixels = (png: Buffer) => sharp(png).ensureAlpha().raw().toBuffer()
+  const expected = await pixels(Buffer.from(preview!, 'base64'))
+  expect((await pixels(image)).equals(expected)).toBe(true)
+  const second = page.waitForEvent('download')
+  await save.click()
+  const repeat = await second
+  expect(repeat.suggestedFilename()).toBe(download.suggestedFilename())
+  expect((await pixels(await readFile(await repeat.path()))).equals(expected)).toBe(true)
   expect(requests).toEqual([])
 })
 
@@ -119,6 +128,7 @@ test('the comparison image works without playback, a video encoder or an extra r
   await page.getByRole('button', { name: 'Save comparison PNG' }).click()
   const download = await pending
   expect(download.suggestedFilename()).toBe('gitdiff-2024-2025.png')
+  expect(new URL(download.url()).origin).toBe(new URL(page.url()).origin)
   const png = await readFile(await download.path())
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920])
   await expect(page.locator('#scene-label')).toHaveText('Opening')

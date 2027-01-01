@@ -7,11 +7,13 @@ import {
   type Focus,
 } from '../calendar/focus'
 import { track } from '../analytics/track'
+import { editFor, listLinks } from './library'
+import { linkName, type Edit } from '../story/links'
 import { exportCommand, quickCommand } from '../calendar/command'
 import { CalendarYearError, importCalendar } from '../calendar/import'
-import { readPrior } from '../calendar/evidence'
-import { CalendarError, isRecord, validateCalendar, yearRange } from '../calendar/validate'
-import { compose, countLabel, shortDate } from '../story/compose'
+import { lookup, chooseCut, RequestError, errors } from './direct'
+import { CalendarError } from '../calendar/validate'
+import { compose, shortDate } from '../story/compose'
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const root = get('creator')
@@ -238,46 +240,9 @@ async function readOwnerFile(upload: File) {
     if (!signal.aborted) updateSubmit()
   }
 }
-class LookupError extends Error {}
-const errors: Record<number, string> = {
-  400: 'Check your GitHub username and year.',
-  404: 'We couldn’t find that public profile. Check the username or use GitHub CLI.',
-  504: 'GitHub took too long to respond. Try again.',
-}
-function retryMessage(header: string | null) {
-  const seconds =
-    header && /^\d+$/.test(header)
-      ? Number(header)
-      : Math.ceil((Date.parse(header ?? '') - Date.now()) / 1000)
-  if (!Number.isSafeInteger(seconds) || seconds <= 0) return 'Too many requests. Try again later.'
-  const unit = seconds % 60 === 0 ? 'minute' : 'second'
-  const count = unit === 'minute' ? seconds / 60 : seconds
-  return 'Too many requests. Try again in ' + countLabel(count, unit) + '.'
-}
-async function lookup(year: number, signal: AbortSignal) {
-  const response = await fetch('/api/calendar', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: username.value, year }),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-  })
-  if (response.status === 429)
-    throw new LookupError(retryMessage(response.headers.get('Retry-After')))
-  if (!response.ok)
-    throw new LookupError(
-      errors[response.status] ?? 'GitHub didn’t return a calendar. Try again or use GitHub CLI.',
-    )
-  const payload: unknown = await response.json()
-  if (!isRecord(payload))
-    throw new LookupError('GitHub returned an incomplete calendar. Try again.')
-  const range = yearRange(year)
-  return {
-    days: validateCalendar(payload.days, payload.total, range),
-    prior: 'prior' in payload ? readPrior(payload.prior, range) : undefined,
-  }
-}
 function back(refocus = false) {
   root.hidden = false
+  listLinks()
   if (refocus) {
     operation?.abort()
     operation = undefined
@@ -307,7 +272,7 @@ form.onsubmit = async (event) => {
   if (!importing) track('recap_started')
   let data: Awaited<ReturnType<typeof lookup>> | NonNullable<typeof local>
   try {
-    data = importing ? local! : await lookup(Number(year.value), signal)
+    data = importing ? local! : await lookup(username.value, Number(year.value), signal)
   } catch (err) {
     if (signal.aborted) return
     if (!importing) track('lookup_failed')
@@ -316,7 +281,7 @@ form.onsubmit = async (event) => {
         ? errors[504]!
         : err instanceof TypeError
           ? 'Check your connection and try again.'
-          : err instanceof LookupError
+          : err instanceof RequestError
             ? err.message
             : 'We couldn’t read the public calendar. Try again or use GitHub CLI.'
     updateSubmit()
@@ -334,43 +299,29 @@ form.onsubmit = async (event) => {
   }
   let preparing = false
   try {
-    const [{ review }, { prepareFilm, finishFilm }, { readDecision }] = await Promise.all([
-      import('./review'),
+    const [{ studio }, { prepareFilm }, { draft }] = await Promise.all([
+      import('./studio'),
       import('../story/film'),
-      import('../story/director'),
+      import('../story/recut'),
     ])
     if (signal.aborted) return
     preparing = true
     const input = prepareFilm(compose(days), data, importing ? selected : undefined)
     createLabel.textContent = 'Choosing highlights…'
     get('loading').textContent = 'AI is choosing highlights and music…'
-    const response = await fetch('/api/direct', {
-      method: 'POST',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input.brief),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(16000)]),
-    })
+    const choice = await chooseCut(input.brief, signal)
     if (signal.aborted) return
-    if (response.status === 429) {
-      error.textContent = retryMessage(response.headers.get('Retry-After'))
-      updateSubmit()
-      return
-    }
-    const choice = response.ok ? readDecision(await response.json(), input.brief) : null
-    if (signal.aborted) return
-    if (!choice) {
-      error.textContent =
-        response.status === 503
-          ? 'AI is unavailable. Try again later with the same data.'
-          : 'AI couldn’t choose your highlights. Try again with the same data.'
-      updateSubmit()
-      return
-    }
     createLabel.textContent = 'Loading video…'
     get('loading').textContent = 'Your video is loading…'
-    await review(finishFilm(input, choice), source, back, signal)
+    await studio(draft(input, choice), {
+      source,
+      back,
+      signal,
+      edit: target,
+      onChange: setTarget,
+      name: importing ? '' : username.value.trim().replace(/^@/, ''),
+      refresh: importing ? undefined : () => lookup(username.value, Number(year.value), signal),
+    })
     if (signal.aborted) return
     root.hidden = true
     window.scrollTo(0, 0)
@@ -384,15 +335,45 @@ form.onsubmit = async (event) => {
       error.scrollIntoView({ block: 'nearest' })
       return
     }
-    error.textContent = preparing
-      ? 'We couldn’t create your video. Try again with the same data.'
-      : 'The video player didn’t load. Check your connection and reload the page.'
+    error.textContent =
+      err instanceof RequestError
+        ? err.message
+        : preparing
+          ? 'We couldn’t create your video. Try again with the same data.'
+          : 'The video player didn’t load. Check your connection and reload the page.'
     updateSubmit()
   }
 }
 for (const link of document.querySelectorAll('.example-link'))
   link.addEventListener('click', () => track('example_opened'))
+const params = new URLSearchParams(location.hash.slice(1))
+const slug = params.get('update')
+let target: Edit | undefined
+function setTarget(edit?: Edit) {
+  target = edit
+  const notice = get('update-target')
+  notice.hidden = !edit
+  if (!edit) return
+  const link = notice.querySelector('a')!
+  link.href = '/' + edit.slug
+  link.textContent = edit.slug
+  notice.querySelector('button')!.onclick = () => setTarget()
+}
 choose('cli')
+listLinks()
+if (slug) {
+  history.replaceState(null, '', location.pathname)
+  const owner = editFor({ slug, revision: Number(params.get('v')) })
+  if (owner) {
+    setTarget(owner)
+    if (linkName(slug)) {
+      username.value = linkName(slug)
+      choose('profile')
+    }
+  } else {
+    error.textContent = 'Open your private edit link in this browser to update the video.'
+  }
+}
 get('stalled').hidden = true
 for (const id of ['mode-cli', 'mode-profile', 'choose-file'])
   get<HTMLButtonElement>(id).disabled = false

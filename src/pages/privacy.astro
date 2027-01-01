@@ -8,13 +8,15 @@ import { repository, site } from '../config/site'
   description="See what stays on your device, which counts go to OpenRouter, and when gitdiff.zip contacts GitHub or PostHog."
 >
   <p class="lead">
-    {site.name} creates your video in your browser. Your JSON, video and images stay on your device
-    unless you share them. AI receives counts that can include private activity.
+    {site.name} renders videos in your browser. Your files stay on your device. AI receives counts
+    that can include private activity. You decide whether to publish a link.
   </p>
   <h2 id="ai">What does OpenRouter see?</h2>
   <p>
-    When you select <strong>Create my video</strong>, our Cloudflare Worker sends counts and topic
-    codes to OpenRouter and the AI provider. This applies to both input methods.
+    <strong>Create my video</strong>, <strong>Try another cut</strong> and{' '}
+    <strong>Refresh activity</strong> send counts and topic codes through our Cloudflare Worker to
+    OpenRouter and the AI provider. For another cut, we include the current track’s code to avoid a
+    repeat.
   </p>
   <p>
     The model sees totals, active days, days covered and possible highlights, such as activity on 22
@@ -28,8 +30,8 @@ import { repository, site } from '../config/site'
   </p>
   <p>
     We request <a href="https://openrouter.ai/docs/guides/features/zdr">zero data retention</a> and
-    don’t store prompts or replies. Each retry or new video sends another summary. No AI request
-    runs when you change topics, watch the example, play scenes or download files.
+    don’t save the request or raw reply. Each retry sends another summary. Changing topics, watching
+    a video, publishing a link and downloading files make no AI requests.
   </p>
   <h2>What if I use a username?</h2>
   <p>
@@ -38,8 +40,8 @@ import { repository, site } from '../config/site'
     contribution counts if the owner allows it.
   </p>
   <p>
-    We don’t log usernames, save calendars or publish results. There’s no database or account to
-    create. Cloudflare processes web requests and uses your IP address to limit repeated requests.
+    A lookup creates no public link. You don’t need an account. Cloudflare processes web requests
+    and uses your IP address to limit repeated requests.
   </p>
   <h2 id="imports">What’s in my JSON file?</h2>
   <p>
@@ -56,10 +58,28 @@ import { repository, site } from '../config/site'
     Your clipboard or terminal may keep a copy. The app reads JSON locally and skips analytics for
     imported videos.
   </p>
+  <h2 id="links">What becomes public?</h2>
+  <p>
+    <strong>Publish link</strong> saves the selected scenes, their statistics, the track code and
+    the daily activity heatmap in Cloudflare D1. The heatmap shows which dates had contributions and
+    how busy they were. A scene can show an exact date, count or language. We don’t upload your JSON
+    file, MP4 or unused topics.
+  </p>
+  <p>
+    Anyone with the link can watch, download or forward the video. Social apps can display its
+    title, year, totals and heatmap. We ask search engines to skip the page. We don’t verify the
+    optional username or the activity.
+  </p>
+  <p>
+    Your browser saves a private edit key in local storage. Our database keeps a hash of the key.
+    Anyone with the private edit link can replace or remove the video. Save it somewhere safe before
+    you clear browser data. We can’t recover a lost key.
+  </p>
   <h2>What does PostHog collect?</h2>
   <p>
     We use <a href="https://posthog.com/privacy">PostHog</a> to count visits to the example from the
-    creator. For public recaps, we also count requests, errors, exports, downloads and shares.
+    creator. For videos made with a public username, we also count requests, errors, exports,
+    downloads and file shares. We skip analytics on shared video pages.
   </p>
   <p>
     We send the action, its time and a random ID that changes on every page load. Our Worker adds
@@ -77,8 +97,11 @@ import { repository, site } from '../config/site'
     tab to clear the form and its data. Delete saved files separately.
   </p>
   <p>
-    Sharing opens your device’s share menu. You choose where to send the file. The destination’s
-    privacy policy applies.
+    Closing a tab or clearing browser data leaves published videos online. To remove one, open it
+    from <strong>My published videos</strong> or your private edit link. Select{' '}
+    <strong>Share link</strong>, <strong>Manage link</strong>, <strong>Unpublish</strong>, then{' '}
+    <strong>Remove link</strong>. We delete the public record. Saved files, backups and previews
+    cached by other services can remain.
   </p>
   <p>
     <a href="/how-it-works">How it works</a> · <a href="/licenses.txt">Credits and licenses</a>

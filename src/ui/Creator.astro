@@ -29,6 +29,12 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
       <br /> in code<span>.</span>
     </h1>
     <p class="intro">Turn your GitHub activity into a video with music.</p>
+    <p id="update-target" hidden>
+      Updating <a></a>{' '}
+      <button type="button" class="change">
+        Start a new link
+      </button>
+    </p>
     <form id="lookup" method="post" autocomplete="off">
       <div class="methods" role="group" aria-label="Data source">
         <button id="mode-cli" type="button" disabled aria-pressed="true">
@@ -192,6 +198,10 @@ const years = Array.from({ length: current - 2007 }, (_, index) => current - ind
         </p>
       </noscript>
     </form>
+    <details id="my-links" hidden>
+      <summary>My published videos</summary>
+      <ul></ul>
+    </details>
   </div>
   <div class="ridge" aria-hidden="true">
     <img src="/ridge.svg" alt="" width="1080" height="792" />

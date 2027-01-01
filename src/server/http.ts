@@ -4,14 +4,14 @@ export function reply(data: unknown, status = 200, retry?: string | null) {
   return Response.json(data, { status, headers })
 }
 
-export async function readPost(request: Request): Promise<unknown> {
+export async function readPost(request: Request, limit = 1024): Promise<unknown> {
   if (
     request.headers.get('origin') !== new URL(request.url).origin ||
     request.headers.get('content-type')?.split(';')[0]?.trim() !== 'application/json'
   )
     return null
   const length = Number(request.headers.get('content-length'))
-  if (!Number.isInteger(length) || length < 1 || length > 1024) return null
+  if (!Number.isInteger(length) || length < 1 || length > limit) return null
   try {
     return await request.json()
   } catch {

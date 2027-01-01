@@ -16,6 +16,7 @@ const notices = [
   '',
   'The example calendar is synthetic. GitHub is a trademark of its owner. This independent project is not affiliated with GitHub.',
   '',
+  'Link previews use @cf-wasm/resvg and @resvg/resvg-wasm under MPL 2.0. Their source is available at https://github.com/cf-wasm/cf-wasm and https://github.com/thx/resvg-js.',
   'Mediabunny source code is available under MPL 2.0 at https://github.com/Vanilagy/mediabunny.',
 ]
 for (const name of ['@primer/octicons', 'client-zip', 'mediabunny', 'posthog-node']) {
