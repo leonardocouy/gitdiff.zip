@@ -22,11 +22,12 @@ When no standalone favorite remains, `overview` uses the existing active-day sce
 
 ## Contract
 
-Only **Create my video** on the creator requests a decision. The example uses a recorded decision over synthetic inputs. The browser sends JSON to `POST /api/direct` with no credentials or referrer. The Worker enforces the same-origin check, a 1 KiB limit and a rate limit of eight requests per minute per connecting IP.
+**Create my video**, **Try another cut** and **Refresh activity** request a decision. Reopening a link replays the published choice. The example uses a recorded decision over synthetic inputs. The browser sends JSON to `POST /api/direct` with no credentials or referrer. The Worker enforces the same-origin check, a 1 KiB limit and a rate limit of eight requests per minute per connecting IP.
 
 | Field                     | Meaning                                                                               |
 | ------------------------- | ------------------------------------------------------------------------------------- |
 | `active`, `days`, `total` | Active dates, dates covered and contributions.                                        |
+| `previousSong`            | For another cut, exclude the current track from the schema and the accepted response. |
 | `restricted`              | Optional count of contributions whose details are restricted in the short CLI result. |
 | `favorites`               | Languages, projects, month, weekend activity or basic calendar context.               |
 | `surprises`               | Language highlights, PRs, comparisons, repairs, reviews or rhythm.                    |
@@ -37,6 +38,8 @@ Only **Create my video** on the creator requests a decision. The example uses a 
 The Worker sends that brief to `openai/gpt-6-luna` through OpenRouter. Use the [fixed schema](https://openrouter.ai/docs/guides/features/structured-outputs) and [zero-retention routing](https://openrouter.ai/docs/guides/features/zdr). Reject extra fields. The output contains a supported favorite, surprise, score choice, tone and a creative title.
 
 The default score is **Full Tilt** (drum and bass, 150 BPM). The director can choose another track when it fits the reveal better. The Worker resolves the explicit `default` choice to the same song ID that the example uses. Missing or unknown scores invalidate the decision. Both the Worker and browser validate the decision.
+
+For another cut, omit the current reveal when alternatives exist. Use the full brief in the creator and only published scenes on a reopened [edit link](sharing.md).
 
 The title is the only free text. Allow two to four words and at most 26 characters. Reject digits, markup, newlines and links. The title names the card. Keep it separate from factual captions. Only the browser maps a language to its name, supplies the dates and computes all displayed values.
 

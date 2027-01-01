@@ -6,7 +6,7 @@ The staging smoke test prints UTC action times in event order. Match each timest
 
 Matching browser files cannot confirm a Worker update. If timestamps differ during rollout, check traffic and repeat the export after propagation. Record both results in the release report.
 
-The gitdiff.zip name does not change the linked PostHog project. Checkbox selections and imported stories generate no analytics events.
+The gitdiff.zip name does not change the linked PostHog project. Checkbox selections, imported stories, link management and shared video pages generate no analytics events. Never send edit keys, slugs, titles or link destinations to PostHog.
 
 ## Event contract
 

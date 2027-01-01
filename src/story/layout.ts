@@ -22,7 +22,10 @@ export function arrange(story: Story) {
   // Keep the approved full-bleed city for busy calendars. Give sparse ones a margin on every side.
   const span = (skylineColumns + rows - 2) * 40 + 70
   const zoom = story.summary.active * 2 < days.length ? Math.min(1, (width - 112) / span) : 1
-  const unit = Math.max(18, 122 / Math.sqrt(story.summary.total))
+  const unit = Math.max(
+    28,
+    Math.min(90, 12 * Math.sqrt(story.summary.total / story.summary.active)),
+  )
   const skyline = days
     .map((day) => {
       const column = (day.index % skylineColumns) - (skylineColumns - 1) / 2
@@ -34,7 +37,7 @@ export function arrange(story: Story) {
         x,
         y,
         from: byDate.get(day.index),
-        rise: Math.min(y - 938, 7 + Math.sqrt(day.count) * unit),
+        rise: Math.min(y - 938, 7 + day.level * unit),
       }
     })
     .sort((a, b) => a.y - b.y)

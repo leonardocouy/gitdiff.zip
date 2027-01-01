@@ -35,8 +35,9 @@ bunx() {
       }' ;;
     'cf workers versions get candidate --worker demo')
       jq -cn --arg SCENARIO "$SCENARIO" '{
-        bindings: (if $SCENARIO=="missing-secret" then [] else
-          ["POSTHOG_PROJECT_TOKEN","OPENROUTER_API_KEY"] | map({name:.,type:"secret_text"}) end)
+        bindings: ((if $SCENARIO=="missing-secret" then [] else
+          ["POSTHOG_PROJECT_TOKEN","OPENROUTER_API_KEY"] | map({name:.,type:"secret_text"}) end) +
+          (if $SCENARIO=="missing-database" then [] else [{type:"d1",name:"RECAPS"}] end))
       }' ;;
     'cf workers deployments create --worker demo --body '*)
       jq -er '.versions[0] | select(.percentage==100) | .version_id' <<< "$8" > "$sandbox/live" ;;
@@ -58,7 +59,7 @@ reject() {
 
 echo verified > "$sandbox/main"
 echo old > "$sandbox/live"
-for failure in split missing-secret failed-upload; do
+for failure in split missing-secret missing-database failed-upload; do
   reject "$failure" publish
   [[ "$(cat "$sandbox/live")" == old ]]
 done

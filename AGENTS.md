@@ -18,6 +18,7 @@ Make a story of up to 12 scenes from a validated calendar. The director selects 
 | Story, soundtrack, MP4            | `src/story/render.ts`, `src/export/mp4.ts`     | [Video](docs/agents/video.md)             |
 | Form, player or visual direction  | `src/ui/`, `src/styles/`                       | [Design](DESIGN.md)                       |
 | Metadata, access and speed        | `src/layouts/`, `src/pages/`                   | [Quality](docs/agents/quality.md)         |
+| Publishing, recuts and edit links | `src/ui/studio.ts`, `src/server/recaps.ts`     | [Sharing](docs/agents/sharing.md)         |
 | Public events                     | `src/analytics/`, `src/server/posthog.ts`      | [PostHog](docs/agents/analytics.md)       |
 | Staging, production or recovery   | `cloudflare.config.ts`, `scripts/deploy.ts`    | [Release](docs/agents/release.md)         |
 
@@ -29,13 +30,13 @@ Make a story of up to 12 scenes from a validated calendar. The director selects 
 - Use `chapters.ts` for scene order. Keep the opening, reveal, year card, skyline and sign-off. Update the transcript, poster and tests together.
 - Use `timeline.ts` for every cut. Check both the full film and single scenes. A scene image must work without an encoder.
 - Match both years to the same cutoff. Keep search matches, reviewed PRs and submitted reviews separate. Label partial samples.
-- Keep imported dates and completed videos on the device. Never put identity or calendar data into a URL or event.
-- Send only validated numeric summaries and topic codes to OpenRouter. Keep names and dated activity out. Never add model calls to preview or export.
+- Keep imports, drafts and exports local. Publish only the approved cut on explicit confirmation. Only an optional public name and random suffix belong in the path. Keep edit keys and activity out of events.
+- Send only validated numeric summaries, topic codes and an optional previous track code to OpenRouter. Keep names and dated activity out. Never add model calls to preview or export.
 - Use `tests/fixtures/director.ts` when testing creation. The suite must work without a provider key.
 - Exclude real calendars, recordings, tokens and local environments from Git, Docker, logs and CI artifacts.
 - Keep `gitdiff.zip` in `src/config/site.ts`. Keep the Worker and repository names in their existing configuration. Use staging for authorized rehearsals.
 - Define topic checkboxes in `src/calendar/focus.ts`. Keep all available topics checked on first load. Apply exclusions to the query, import, model choices, scenes, transcript and comparison.
-- Use `src/story/theme.ts` for the palette and `src/story/brand.ts` for the cards. Load the ZIP writer only on request. Keep the public share image free of personal data.
+- Use `src/story/theme.ts` for the palette and `src/story/brand.ts` for the cards. Load the ZIP writer only on request. Keep the default site image fictional. Derive a published preview only from the approved cut.
 - A push or merge to `main` publishes to production after both checks pass. Confirm authorization before merging. Check the release and smoke test. For manual releases, inspect the dry run and record the previous version.
 
 ## UI writing

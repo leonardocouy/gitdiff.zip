@@ -15,6 +15,13 @@ export default defineConfig({
       ...(target.deployed || process.env.OPENROUTER_API_KEY
         ? { OPENROUTER_API_KEY: bindings.secret() }
         : {}),
+      RECAPS: bindings.d1({
+        id: target.database,
+      }),
+      PUBLISH_LIMIT: bindings.rateLimit({
+        namespace: target.production ? '87047' : '87048',
+        simple: { limit: 10, period: 60 },
+      }),
       DIRECTOR_LIMIT: bindings.rateLimit({
         namespace: target.production ? '87045' : '87046',
         simple: { limit: 8, period: 60 },

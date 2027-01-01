@@ -57,7 +57,7 @@ export type Angle = (
   }
 }
 
-export type EditedStory = Story & { edit: Angle }
+export type EditedStory = Story & { edit: Pick<Angle, 'kind' | 'marks'> }
 function winner<T>(entries: readonly T[], value: (entry: T) => number) {
   const max = Math.max(...entries.map(value))
   const top = entries.filter((entry) => value(entry) === max)

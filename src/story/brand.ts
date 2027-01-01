@@ -26,14 +26,14 @@ export const formats = { story: [1080, 1920], feed: [1080, 1350], wide: [1200, 6
 export type Format = keyof typeof formats
 export type Card = 'cover' | 'activity' | 'closing'
 
-// Adapted from the kit's decorative ridge. Local calendar counts replace the handle seed.
+// Adapted from the kit's decorative ridge. The visible heatmap seeds the design.
 function ridge(c: Pen, story: Story, format: Format, cover: boolean, time: number) {
   const wide = format === 'wide'
   const [width, height] = formats[format]
   const columns = wide ? 60 : 45,
     unit = width / columns
   let seed = 21
-  for (const day of story.days) seed = (Math.imul(seed, 31) + day.count) >>> 0
+  for (const day of story.days) seed = (Math.imul(seed, 31) + day.level) >>> 0
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return seed / 4294967296

@@ -1,0 +1,65 @@
+---
+import { env } from 'cloudflare:workers'
+import Base from '../layouts/Base.astro'
+import Review from '../ui/Review.astro'
+import { loadRecap } from '../server/recaps'
+import { replay } from '../story/publication'
+import { countLabel } from '../story/compose'
+
+export const prerender = false
+const entry = await loadRecap(env.RECAPS, Astro.params.slug!)
+const film = entry && replay(entry.cut)
+for (const [name, value] of import.meta.env.PAGE_HEADERS) Astro.response.headers.set(name, value)
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+if (!film) Astro.response.status = 404
+const title = film ? film.title + ' · ' + film.story.year + ' GitHub recap' : 'Video not found'
+const description = film
+  ? 'Watch a GitHub year in ' +
+    countLabel(film.scenes.length, 'scene') +
+    '. ' +
+    countLabel(film.story.summary.total, 'contribution') +
+    ' across ' +
+    countLabel(film.story.summary.active, 'active day') +
+    '.'
+  : 'This video is unavailable. Check the link or make a video from your own GitHub activity.'
+---
+
+<Base
+  title={title}
+  description={description}
+  noindex
+  preview={entry ? '/preview/' + entry.slug + '/' + entry.revision + '.png' : undefined}
+>
+  {film ? (
+    <>
+      <Review published={film} />
+      <script
+        is:inline
+        id="published-film"
+        type="application/json"
+        set:html={JSON.stringify(entry).replace(/</g, '\\u003c')}
+      />
+    </>
+  ) : (
+    <div class="missing">
+      <h1>Video not found</h1>
+      <p>Check the link. The creator may have removed the video.</p>
+      <a class="primary" href="/">
+        Create my video
+      </a>
+    </div>
+  )}
+</Base>
+<script>
+  import '../ui/shared'
+</script>
+<style>
+  .missing {
+    text-align: center;
+  }
+  .missing p {
+    margin: 1rem auto 1.5rem;
+    color: var(--gray);
+  }
+</style>

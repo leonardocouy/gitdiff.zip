@@ -73,6 +73,10 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
     expect(html.includes('name="robots" content="noindex')).toBe(!target.production)
     expect(sitemap).toContain('<loc>' + origin + path + '</loc>')
   }
+  const missing = await request.get(origin + '/recap-000000000000')
+  expect(missing.status()).toBe(404)
+  expect(missing.headers()['x-robots-tag']).toContain('noindex')
+  expect(await missing.text()).toContain('Video not found')
   const invalid = await request.post(origin + '/api/calendar', {
     headers: { Origin: origin },
     data: { username: 'not/valid', year: 2025 },
@@ -103,7 +107,7 @@ test('the deployed build reads a public calendar and exports a valid MP4', async
     timeout: 15000,
   })
   await page.getByRole('button', { name: 'Export full MP4' }).click()
-  const result = page.getByRole('status')
+  const result = page.getByRole('status', { name: 'Video status' })
   await expect(result).not.toHaveText('Creating your MP4…', { timeout: 85000 })
   await expect(result).toHaveText('Your video is ready.')
   const pending = page.waitForEvent('download')

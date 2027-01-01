@@ -9,6 +9,10 @@ export function deployment(target = 'local', siteUrl?: string) {
     throw new Error('A production custom domain cannot include a port')
   return {
     origin: url.origin,
+    database:
+      target === 'production'
+        ? 'a0749f8c-c70a-47a4-9e44-ecff72b2211c'
+        : '9810347c-967d-495b-a71f-3b12c977a347',
     domain: target === 'production' ? url.hostname : undefined,
     deployed: target !== 'local',
     production: target === 'production',

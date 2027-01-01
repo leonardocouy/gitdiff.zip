@@ -47,6 +47,12 @@ Share tokens from `src/story/theme.ts` with the page and renderer. Use the local
 
 The ridge is decorative. It uses a stable seed derived from local counts. Its peaks have no statistical meaning. The skyline represents actual dates. Use a lit block for every active date, including low counts.
 
+## Sharing and recuts
+
+Keep the video visible when switching cuts. Highlight the selected cut and label the published version. Show the reveal, title and track on each card. Keep the public action separate from file export.
+
+Use a centered dialog on desktop and a bottom sheet on phones. Show the chosen cut before publishing. Keep the public URL and scene shortcut together. Put private editing and removal under **Manage link**. See the [sharing guide](docs/agents/sharing.md).
+
 ## Share cards
 
 Each ZIP contains a cover, active-day count and sign-off in three sizes. Story is 1080 × 1920, feed is 1080 × 1350 and wide is 1200 × 630. Keep names out of file paths. Use the same drawing functions in the video and the ZIP. The static link preview uses the generic 2026 artwork. Review it when the edition changes.

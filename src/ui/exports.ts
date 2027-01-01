@@ -107,6 +107,8 @@ export function downloads(
   const full = buttons('')
   const clip = buttons('scene-')
   function busy(active: boolean) {
+    const studio = document.getElementById('studio')
+    if (studio) studio.inert = active
     movie.inert = get('transcript').inert = image.disabled = compare.disabled = active
     get('encoding').hidden = !active
     get('full-file').hidden = get('scene-file').hidden = active

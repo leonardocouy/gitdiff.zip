@@ -11,6 +11,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
+    { name: 'worker', testMatch: '**/worker/**' },
     {
       name: 'release',
       testMatch: '**/release/**',
@@ -27,7 +28,7 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { browserName: 'chromium', channel: 'chrome' },
-      testIgnore: ['**/media/**', '**/release/**'],
+      testIgnore: ['**/media/**', '**/release/**', '**/worker/**'],
     },
     {
       name: 'webkit',
@@ -37,7 +38,7 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
       },
-      testIgnore: ['**/media/**', '**/release/**'],
+      testIgnore: ['**/media/**', '**/release/**', '**/worker/**'],
     },
     {
       name: 'media-webkit',

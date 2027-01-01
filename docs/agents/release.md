@@ -12,6 +12,8 @@ See the [December 17 staging report](../releases/2026-12-17.md) for measured res
 | Staging    | `github-wrapped-preview` | HTTPS origin, `noindex` and staging events.                           |
 | Production | `github-wrapped`         | Approved HTTPS origin, crawlable pages and production events.         |
 
+Before the first release or any schema change, apply the [D1 migrations](sharing.md#database-setup) to each target separately. Verify staging first. Rolling the Worker back leaves D1 unchanged.
+
 Use `src/config/deployment.ts` and `cloudflare.config.ts` as the source of truth. The product name is gitdiff.zip. Keep the existing Worker identifiers. Before production, confirm the origin, routing and [phone results](video.md#phone-release-checks). The production build uses the `SITE_URL` hostname as its [Worker custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). It disables `workers.dev` for production. Staging uses only its `workers.dev` address.
 
 | Setting                                         | Owner and purpose                                                                                                                                      |
@@ -87,7 +89,7 @@ After reviewing the target and version, repeat the last command without `--dry-r
 1. Pull requests run [Verify](../../.github/workflows/ci.yml) without deployment credentials. Each push to `main`, including a squash merge, starts Release and calls Verify once. Both the quality and Docker jobs must pass.
 2. Release builds for production, runs browser and MP4 checks, then dry-runs a version upload. It serializes runs for the same environment. An active rollout can finish its smoke test and recovery.
 3. The [release script](../../.github/scripts/release.sh) records the version serving all traffic. It uploads the tested build, checks both inherited secrets and selects the exact version from the upload receipt. Only the current `main` commit can switch production traffic.
-4. The smoke test compares deployed assets, checks the public routes, loads a public GitHub calendar and downloads an MP4. It intercepts the AI response and disables production analytics. Verify a live decision separately with fictional counts.
+4. The smoke test compares deployed assets, checks the public routes and a missing D1 link, loads a public GitHub calendar and downloads an MP4. It intercepts the AI response and disables production analytics. Verify a live decision separately with fictional counts.
 5. If the smoke test fails, Release restores the previous version only while the failed version still serves all traffic. Inspect the run summary and current traffic after a failure. For a split, an intervening deployment or a rejected restore, follow [manual recovery](#restore-an-existing-version).
 
 Use **Actions → Release → Run workflow** for a staging rehearsal or a production retry. Select `main` for production. Revert a faulty commit through a pull request to keep the next release from shipping it again. Run `bash tests/release/traffic.sh` with Bash and jq to test the switch and rollback offline.

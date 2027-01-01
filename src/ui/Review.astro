@@ -1,4 +1,6 @@
 ---
+import Studio from './Studio.astro'
+import type { Film } from '../story/film'
 import icons from '@primer/octicons'
 import { exampleFilm } from '../story/example'
 import { songs } from '../story/songs'
@@ -7,23 +9,24 @@ import { frames, width, height, duration } from '../story/timeline'
 
 interface Props {
   example?: boolean
+  published?: Film
 }
-const { example = false } = Astro.props
-const film = example ? exampleFilm() : undefined
+const { example = false, published } = Astro.props
+const film = example ? exampleFilm() : published
 const info = film ? describe(film) : undefined
 const song = songs.find((s) => s.id === film?.song)
 ---
 
-<section id="review" class="stage" hidden={!example} aria-labelledby="review-title">
+<section id="review" class="stage" hidden={!film} aria-labelledby="review-title">
   <div class="review-copy">
     <div class="review-heading">
       <h1 id="review-title" tabindex="-1">
-        {example ? 'Example video' : 'Your video'}
+        {example ? 'Example video' : (published?.title ?? 'Your video')}
       </h1>
       <p id="summary">{info?.total}</p>
       <p class="period">
         <span id="dates">{info?.dates}</span> ·{' '}
-        <span id="origin">{example ? 'Example data' : ''}</span>
+        <span id="origin">{example ? 'Example data' : published ? 'Shared video' : ''}</span>
       </p>
     </div>
     <p class="score">
@@ -31,9 +34,10 @@ const song = songs.find((s) => s.id === film?.song)
       <span id="score">{song && song.track + ' · ' + song.genre}</span>
       <span id="runtime">{info?.runtime}</span>
     </p>
+    {!example && <Studio />}
     <div class="actions">
       <div id="full-file" class="file-tools">
-        <button class="primary" type="button" id="save" disabled>
+        <button class={example ? 'primary' : 'secondary'} type="button" id="save" disabled>
           <Fragment set:html={icons.download.toSVG({ height: 19 })} /> Export full MP4
         </button>
         <a class="primary" id="download" hidden>
@@ -75,21 +79,26 @@ const song = songs.find((s) => s.id === film?.song)
         </button>
       </div>
     </div>
-    <p id="result" role="status"></p>
+    <p id="result" role="status" aria-label="Video status"></p>
     <div class="review-links">
       {example ? (
         <a href="/" id="make" class="change">
           Create my video <Fragment set:html={icons['arrow-right'].toSVG()} />
         </a>
       ) : (
-        <>
-          <button type="button" id="refocus" class="change" hidden>
-            <Fragment set:html={icons.sliders.toSVG({ height: 16 })} /> Change topics
-          </button>
-          <button type="button" id="edit" class="change">
-            <Fragment set:html={icons['arrow-left'].toSVG()} /> Change year
-          </button>
-        </>
+        !published && (
+          <>
+            <button type="button" id="refocus" class="change" hidden>
+              <Fragment set:html={icons.sliders.toSVG({ height: 16 })} /> Change topics
+            </button>
+            <button type="button" id="refresh" class="change" hidden>
+              <Fragment set:html={icons.sync.toSVG({ height: 16 })} /> Refresh activity
+            </button>
+            <button type="button" id="edit" class="change">
+              <Fragment set:html={icons['arrow-left'].toSVG()} /> Change year
+            </button>
+          </>
+        )
       )}
       <button type="button" id="image" class="change" disabled>
         <Fragment set:html={icons.image.toSVG({ height: 17 })} />
@@ -119,7 +128,7 @@ const song = songs.find((s) => s.id === film?.song)
         ))}
       </ol>
     </details>
-    <details id="explain">
+    <details id="explain" hidden={!!published}>
       <summary>Check the numbers</summary>
       <div id="comparison" hidden>
         <table>

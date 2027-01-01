@@ -100,6 +100,11 @@ test('a phone without H.264 can save the selected scene as a full-resolution sti
   const pixels = (png: Buffer) => sharp(png).ensureAlpha().raw().toBuffer()
   const expected = await pixels(Buffer.from(preview!, 'base64'))
   expect((await pixels(image)).equals(expected)).toBe(true)
+  const second = page.waitForEvent('download')
+  await save.click()
+  const repeat = await second
+  expect(repeat.suggestedFilename()).toBe(download.suggestedFilename())
+  expect((await pixels(await readFile(await repeat.path()))).equals(expected)).toBe(true)
   expect(requests).toEqual([])
 })
 

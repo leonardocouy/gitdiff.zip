@@ -41,7 +41,7 @@ test('cancelled native sharing preserves the file until the profile changes', as
   await page.getByRole('button', { name: 'Export scene 2', exact: true }).click()
   const sceneLink = page.getByRole('link', { name: 'Download scene 2', exact: true })
   await page.getByRole('button', { name: 'Share scene 2' }).click({ timeout: 30000 })
-  await expect(page.getByRole('status')).toHaveText('Scene 2 is ready.')
+  await expect(page.getByRole('status', { name: 'Video status' })).toHaveText('Scene 2 is ready.')
   await expect(sceneLink).toHaveAttribute('download', 'gitdiff-2025-scene-02.mp4')
   const sceneURL = await sceneLink.getAttribute('href')
   expect(sceneURL).not.toBe(url)

@@ -19,7 +19,7 @@ For live creation, supply `OPENROUTER_API_KEY` only to the server. For example, 
 - Run `bun run format` and `bun run check`. Expect formatting, lint, Worker types, Astro diagnostics, Bun tests and a production build.
 - Build before preview checks. `bun run test:e2e` uses Chrome and WebKit. The [quality guide](quality.md) covers installation and media tools.
 - Use Ctrl+C to stop a foreground dev server. For background mode, use `bun run dev --background`, `bun run astro dev status` and `bun run astro dev stop`. Stop only your server.
-- Use one Astro preview per checkout. Parallel workerd instances can contend for local state. Stop your preview before starting the automated preview runner.
+- The dev and preview commands apply local D1 migrations. Each automated preview creates and removes its own temporary database and rate limits. Run browser suites sequentially because they share a results directory.
 
 ## Docker
 

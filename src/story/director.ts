@@ -33,6 +33,7 @@ export type Count = {
 export type Brief = {
   active: number
   restricted?: number
+  previousSong?: SongId
   days: number
   total: number
   favorites: Partial<Record<Favorite, Count>>
@@ -75,8 +76,18 @@ function options<T extends string>(
   )
 }
 
+export function anotherBrief(brief: Brief, choice: Pick<Decision, 'surprise' | 'song'>): Brief {
+  const surprises = { ...brief.surprises }
+  if (Object.keys(surprises).length > 1) delete surprises[choice.surprise]
+  return { ...brief, surprises, previousSong: choice.song }
+}
+
 export function readBrief(value: unknown): Brief | null {
-  if (!isRecord(value) || Object.keys(value).length !== ('restricted' in value ? 6 : 5)) return null
+  if (!isRecord(value)) return null
+  const previousSong = songs.find((song) => song.id === value.previousSong)?.id
+  if ('previousSong' in value && !previousSong) return null
+  if (Object.keys(value).length !== 5 + Number('restricted' in value) + Number(!!previousSong))
+    return null
   const { active, days, total, favorites: top, surprises: twist, restricted } = value
   if (
     !count(active) ||
@@ -98,6 +109,7 @@ export function readBrief(value: unknown): Brief | null {
     favorites: top,
     surprises: twist,
     ...(restricted !== undefined ? { restricted } : {}),
+    ...(previousSong && { previousSong }),
   }
 }
 export function readDecision(value: unknown, brief: Brief): Decision | null {
@@ -111,7 +123,7 @@ export function readDecision(value: unknown, brief: Brief): Decision | null {
     return null
   const favorite = favorites.find((k) => k === value.favorite && brief.favorites[k])
   const surprise = surprises.find((k) => k === value.surprise && brief.surprises[k])
-  const song = songs.find((s) => s.id === value.song)
+  const song = songs.find((s) => s.id === value.song && s.id !== brief.previousSong)
   const tone = tones.find((t) => t === value.tone)
   return favorite && surprise && song && tone
     ? { title, favorite, surprise, song: song.id, tone }

@@ -45,7 +45,7 @@ test('cancel unlocks the editor while the first encoder download is pending', as
   await page.getByRole('button', { name: /Cancel/ }).click()
   try {
     await expect(save).toBeVisible({ timeout: 1500 })
-    await expect(page.getByRole('status')).toHaveText('Export cancelled.')
+    await expect(page.getByRole('status', { name: 'Video status' })).toHaveText('Export cancelled.')
   } finally {
     gate.release()
   }

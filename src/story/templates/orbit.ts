@@ -25,7 +25,7 @@ import {
   stroke,
   min,
 } from './common'
-import type { EditedStory } from '../angles'
+import type { Story } from '../compose'
 type Position = [number, number, number]
 
 function lattice(n: number) {
@@ -37,12 +37,10 @@ function lattice(n: number) {
   })
 }
 
-export function orbit(c: Pen, story: EditedStory, projectsCount?: number) {
+export function orbit(c: Pen, story: Story, projectsCount: number) {
   const days = lattice(story.summary.active)
-  const first = projectsCount ?? story.edit.marks.before
-  const second = projectsCount ?? story.edit.marks.after
-  const changes = lattice(first > 2000 ? 0 : first)
-  const projects = lattice(second > 180 ? 0 : second)
+  const changes = lattice(projectsCount > 2000 ? 0 : projectsCount)
+  const projects = lattice(projectsCount > 180 ? 0 : projectsCount)
   const field = lattice(3100)
   return ({ t, since, scene, pulse, beat }: Shot) => {
     const entering = ease(t, 0, 2)

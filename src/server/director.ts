@@ -21,7 +21,11 @@ export async function direct({ brief, token, signal, send = fetch }: RequestOpti
     title: { type: 'string', pattern: titlePattern, maxLength: titleLimit },
     favorite: field(Object.keys(brief.favorites)),
     surprise: field(Object.keys(brief.surprises)),
-    song: field(songs.map(({ id }) => (id === defaultSong.id ? 'default' : id))),
+    song: field(
+      songs
+        .filter((s) => s.id !== brief.previousSong)
+        .map(({ id }) => (id === defaultSong.id ? 'default' : id)),
+    ),
     tone: field(tones),
   }
   const request = new Request('https://openrouter.ai/api/v1/chat/completions', {
@@ -31,7 +35,13 @@ export async function direct({ brief, token, signal, send = fetch }: RequestOpti
     body: JSON.stringify({
       model: 'openai/gpt-6-luna',
       messages: [
-        { role: 'system', content: direction },
+        {
+          role: 'system',
+          content: brief.previousSong
+            ? direction +
+              '\nThis is a new cut of the same year. Find a fresh angle and nickname. Pick a different track from the allowed songs. This overrides the default track preference.'
+            : direction,
+        },
         { role: 'user', content: JSON.stringify(brief) },
       ],
       response_format: {

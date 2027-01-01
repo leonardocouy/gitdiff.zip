@@ -7,9 +7,16 @@ import type { EventName } from '../analytics/events'
 import { player } from './player'
 import { downloads } from './exports'
 
+export type Source =
+  | 'Public profile'
+  | 'Local file'
+  | 'Example data'
+  | 'GitHub CLI'
+  | 'Shared video'
+
 export async function review(
   film: Film,
-  source: 'Public profile' | 'Local file' | 'Example data' | 'GitHub CLI',
+  source: Source,
   back?: (refocus?: boolean) => void,
   signal?: AbortSignal,
 ) {
@@ -53,6 +60,7 @@ export async function review(
   })
   const updateFiles = downloads(film, listeners.signal, preview, measure)
   function close() {
+    signal?.removeEventListener('abort', close)
     listeners.abort()
     root.hidden = true
   }
@@ -88,7 +96,12 @@ export async function review(
       row.insertCell().textContent = format(count)
     }
   }
-  title.textContent = back ? 'Your ' + film.story.year + ' video' : 'Example video'
+  title.textContent =
+    source === 'Shared video'
+      ? film.title
+      : back
+        ? 'Your ' + film.story.year + ' video'
+        : 'Example video'
   get('origin').textContent = source
   get('dates').textContent = info.dates
   get('summary').textContent = info.total
@@ -123,5 +136,5 @@ export async function review(
     options,
   )
   if (back) title.focus({ preventScroll: true })
-  return close
+  return { close, pause: preview.pause, jump: preview.jump, scene: preview.scene }
 }

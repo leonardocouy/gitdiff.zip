@@ -27,10 +27,11 @@ import {
   arc,
 } from './common'
 import { format, type EditedStory } from '../angles'
+import type { Story } from '../compose'
 import { mondayFirst } from './stage'
 
-export function radar(c: Pen, story: EditedStory, activePairs?: readonly boolean[]) {
-  const { edit } = story
+export function radar(c: Pen, story: Story | EditedStory, activePairs?: readonly boolean[]) {
+  const edit = 'edit' in story ? story.edit : undefined
   const active = story.days.filter((d) => d.count)
   const weekdays = Array<number>(7).fill(0)
   for (const day of active) weekdays[day.weekday]!++

@@ -1,0 +1,129 @@
+---
+import icons from '@primer/octicons'
+import '../styles/studio.css'
+---
+
+<div id="studio" hidden>
+  <div id="cuts" role="group" aria-label="Compare cuts" hidden></div>
+  <div class="studio-actions">
+    <button type="button" id="publish" class="primary" aria-haspopup="dialog">
+      <Fragment set:html={icons.share.toSVG({ height: 18 })} />
+      <span>Share video</span>
+    </button>
+    <button type="button" id="recut" class="secondary">
+      <Fragment set:html={icons['git-branch'].toSVG({ height: 18 })} /> Try another cut
+    </button>
+    <a id="make" class="secondary" href="/" hidden>
+      Create my video <Fragment set:html={icons['arrow-right'].toSVG()} />
+    </a>
+  </div>
+  <p id="director-status" role="status" aria-label="Cut status"></p>
+</div>
+
+<dialog id="sharing" aria-labelledby="share-title">
+  <div class="share-heading">
+    <h2 id="share-title">Share video</h2>
+    <button type="button" id="dismiss-share" aria-label="Close" autofocus>
+      <Fragment set:html={icons.x.toSVG({ height: 22 })} />
+    </button>
+  </div>
+  <div class="share-summary">
+    <canvas id="link-card" width="1200" height="630" aria-hidden="true"></canvas>
+    <div>
+      <strong id="share-name"></strong>
+      <p id="share-stats"></p>
+      <p id="share-song"></p>
+    </div>
+  </div>
+  <form id="confirm-link">
+    <label id="name-field">
+      <span>
+        Username <span class="optional">(optional)</span>
+      </span>
+      <span class="link-input">
+        <span>{Astro.site!.host}/</span>
+        <input
+          id="link-name"
+          aria-label="Username for the link"
+          maxlength="39"
+          autocomplete="off"
+          placeholder="recap"
+          pattern="[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*"
+          spellcheck="false"
+          autocapitalize="none"
+        />
+        <span>–••••</span>
+      </span>
+    </label>
+    <p id="replace-note" hidden></p>
+    <p class="share-consent">
+      <Fragment set:html={icons.globe.toSVG({ height: 18 })} />
+      <span>
+        Anyone with the link can play and download this cut. Its scenes, stats and activity heatmap
+        become public.
+      </span>
+    </p>
+    <button type="submit" id="confirm-publish" class="primary">
+      Publish link
+    </button>
+    <button type="button" id="keep-current" class="change" hidden>
+      Share live link
+    </button>
+  </form>
+  <div id="live-link" hidden>
+    <div class="copy-row">
+      <input id="link-url" type="url" readonly aria-label="Public video link" />
+      <button type="button" class="primary" id="copy-link">
+        <Fragment set:html={icons.copy.toSVG({ height: 16 })} /> Copy link
+      </button>
+    </div>
+    <label id="share-from" hidden>
+      <input id="share-scene" type="checkbox" />
+      <span></span>
+    </label>
+    <div class="share-targets">
+      <button type="button" class="secondary" id="device-share" hidden>
+        <Fragment set:html={icons.share.toSVG({ height: 16 })} /> Share…
+      </button>
+      <a id="post-x" class="secondary" rel="noopener noreferrer" target="_blank">
+        X
+      </a>
+      <a id="post-in" class="secondary" rel="noopener noreferrer" target="_blank">
+        LinkedIn
+      </a>
+      <a id="post-wa" class="secondary" rel="noopener noreferrer" target="_blank">
+        WhatsApp
+      </a>
+    </div>
+    <a class="change" id="open-link" rel="noopener noreferrer" target="_blank">
+      View public video <Fragment set:html={icons['link-external'].toSVG({ height: 15 })} />
+    </a>
+    <details id="manage-link">
+      <summary>Manage link</summary>
+      <p id="key-info">
+        This browser remembers your edit link. Anyone with that private link can replace or remove
+        the video.
+      </p>
+      <button class="change" type="button" id="copy-edit">
+        <Fragment set:html={icons.lock.toSVG({ height: 16 })} /> Copy private edit link
+      </button>
+      <input id="manual-edit" aria-label="Private edit link" readonly hidden />
+      <a class="change" id="replace-data">
+        <Fragment set:html={icons.sync.toSVG({ height: 16 })} /> Use new activity
+      </a>
+      <button type="button" class="change remove" id="unpublish">
+        <Fragment set:html={icons.trash.toSVG({ height: 16 })} /> Unpublish
+      </button>
+      <div id="remove-confirm" hidden>
+        <p>Remove this public link? Saved copies will still work.</p>
+        <button type="button" id="remove" class="secondary remove">
+          Remove link
+        </button>
+        <button type="button" id="keep" class="secondary">
+          Keep video
+        </button>
+      </div>
+    </details>
+  </div>
+  <p role="status" id="share-status" aria-label="Link status"></p>
+</dialog>

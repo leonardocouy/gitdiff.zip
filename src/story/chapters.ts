@@ -2,15 +2,18 @@ import { format, type Angle, type Facts, type Feature, type Slide, type Metric }
 import { countLabel, shortDate, type Story } from './compose'
 import { maxScenes } from './timeline'
 
-export type Day = Story['days'][number]
+export type Day = Pick<Story['days'][number], 'date' | 'count'>
 export type { Metric } from './angles'
 export type Art =
   | { kind: 'opening' | 'days' | 'skyline' }
   | { kind: 'date'; day: Day }
   | { kind: 'chart'; values: number[]; peak: number; period: 'month' | 'weekday' }
-  | { kind: 'milestone'; day: Day; target: number }
-  | { kind: 'feature'; feature: Feature }
-  | { kind: 'angle'; angle: Exclude<Angle, { kind: 'leader' | 'pulls' | 'comparison' }> }
+  | { kind: 'milestone'; target: number }
+  | { kind: 'feature'; feature: Pick<Feature, 'kind' | 'ranks' | 'weekends'> & { count: number } }
+  | {
+      kind: 'angle'
+      angle: Pick<Exclude<Angle, { kind: 'leader' | 'pulls' | 'comparison' }>, 'kind' | 'marks'>
+    }
   | { kind: 'changes' | 'comparison'; year: string; rows: Metric[] }
   | { kind: 'card'; title: string; weeks: number; showRun: boolean }
 
@@ -19,6 +22,7 @@ export type Scene = {
   slide: Slide
   art: Art
   evidence?: string
+  question?: Slide
 }
 
 const featureLabels = {
@@ -44,17 +48,26 @@ function featureScene(feature: Feature): Scene {
   return {
     label: featureLabels[feature.kind],
     slide: feature.slide,
-    art: { kind: 'feature', feature },
+    art: {
+      kind: 'feature',
+      feature: {
+        kind: feature.kind,
+        count: feature.stats.count,
+        ranks: feature.ranks,
+        weekends: feature.weekends,
+      },
+    },
     evidence: feature.evidence,
   }
 }
 
 function angleScene(angle: Angle): Scene {
-  if (angle.kind === 'leader') return featureScene(angle.feature)
+  if (angle.kind === 'leader') return { ...featureScene(angle.feature), question: angle.hook }
   if ('rows' in angle)
     return {
       label: angle.kind === 'pulls' ? 'Pull requests' : 'Year over year',
       slide: angle.reveal,
+      question: angle.hook,
       art: {
         kind: angle.kind === 'pulls' ? 'changes' : 'comparison',
         year: angle.year,
@@ -65,7 +78,17 @@ function angleScene(angle: Angle): Scene {
   return {
     label: angleLabels[angle.kind],
     slide: angle.reveal,
-    art: { kind: 'angle', angle },
+    question: angle.hook,
+    art: {
+      kind: 'angle',
+      angle: {
+        kind: angle.kind,
+        marks:
+          angle.kind === 'review'
+            ? { before: 0, after: angle.marks.after, previousReviews: angle.marks.previousReviews }
+            : angle.marks,
+      },
+    },
     evidence: angle.evidence,
   }
 }
@@ -110,7 +133,7 @@ function milestone(story: Story): Scene | undefined {
     return {
       label: 'Milestone',
       slide: [target, 'contributions', 'by ' + shortDate(day.date) + '.'],
-      art: { kind: 'milestone', target, day },
+      art: { kind: 'milestone', target },
       evidence: 'I reached ' + format(target) + ' on ' + shortDate(day.date) + '.',
     }
   }
@@ -262,13 +285,13 @@ export function chapters(
   const start: Scene = {
     label: 'First day',
     slide: [shortDate(first.date), 'My first contribution', story.period + '.'],
-    art: { kind: 'date', day: first },
+    art: { kind: 'date', day: { date: first.date, count: first.count } },
     evidence: shortDate(first.date) + ' was my first active day in ' + story.year + '.',
   }
   const best: Scene = {
     label: 'Peak day',
     slide: [peak.count, 'contributions on', shortDate(peak.date) + '.'],
-    art: { kind: 'date', day: peak },
+    art: { kind: 'date', day: { date: peak.date, count: peak.count } },
     evidence: shortDate(peak.date) + ' had my highest daily contribution count.',
   }
   const other = (kind: Angle['kind']) => {
