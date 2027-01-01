@@ -171,6 +171,9 @@ test('the share dialog fits a short viewport and returns keyboard focus', async 
   const dialog = page.getByRole('dialog', { name: 'Share video' })
   await expect(dialog).toBeVisible()
   await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused()
+  await dialog.evaluate(async (element) => {
+    await Promise.all(element.getAnimations().map((animation) => animation.finished))
+  })
   await accessible(page)
   const publish = dialog.getByRole('button', { name: 'Publish link' })
   await publish.focus()
@@ -178,6 +181,18 @@ test('the share dialog fits a short viewport and returns keyboard focus', async 
   await page.setViewportSize({ width: 320, height: 560 })
   await page.evaluate(() => document.fonts.ready)
   await fits(page)
+  const address = dialog.locator('.link-input')
+  const prefix = address.locator('span').first()
+  await prefix.evaluate((el) => {
+    el.textContent = 'github-wrapped-preview.example.workers.dev/'
+  })
+  const input = dialog.getByLabel('Username for the link')
+  await input.fill('demo-hacker')
+  const fieldHeight = await input.evaluate((el) => el.clientHeight)
+  for (const label of await address.locator('span').all()) {
+    expect(await label.evaluate((el) => el.clientHeight)).toBeLessThanOrEqual(fieldHeight)
+  }
+  expect(await input.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(100)
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
   await page.keyboard.press('Escape')
   await expect(share).toBeFocused()

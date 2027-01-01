@@ -118,6 +118,7 @@ html:has(dialog[open]) {
   border-radius: 20px;
   box-shadow: 0 24px 110px #0008;
   overscroll-behavior: contain;
+  scroll-padding-block: 12px;
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -193,6 +194,26 @@ html:has(dialog[open]) {
 .link-input {
   gap: 2px;
   padding-right: 12px;
+}
+.link-input > span {
+  flex: none;
+  white-space: nowrap;
+}
+.link-input > span:first-child {
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.link-input:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+#link-name:focus-visible {
+  outline: none;
+}
+#link-name::placeholder {
+  opacity: 1;
+  color: var(--gray);
 }
 #sharing input {
   background: transparent;
@@ -317,7 +338,6 @@ html:has(dialog[open]) {
   }
   @keyframes appear {
     from {
-      opacity: 0;
       transform: translateY(12px);
     }
   }

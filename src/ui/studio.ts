@@ -142,7 +142,7 @@ export async function studio(
           location.replace('/')
           return
         }
-        status.textContent = owner ? '' : 'The video is private again.'
+        status.textContent = owner ? '' : 'Public link removed.'
         update()
       },
     })
